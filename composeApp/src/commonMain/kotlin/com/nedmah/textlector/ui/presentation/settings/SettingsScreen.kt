@@ -19,8 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +41,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.VoiceGender
 import com.nedmah.textlector.getPlatform
+import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
+import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.settings.components.EngineRow
 import com.nedmah.textlector.ui.presentation.settings.components.FontSizeOption
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsSection
@@ -56,7 +56,6 @@ import textlector.composeapp.generated.resources.ic_chevron_right
 import textlector.composeapp.generated.resources.ic_female
 import textlector.composeapp.generated.resources.ic_language
 import textlector.composeapp.generated.resources.ic_male
-import textlector.composeapp.generated.resources.ic_success
 import textlector.composeapp.generated.resources.settings_dark_mode
 import textlector.composeapp.generated.resources.settings_engine_piper_subtitle
 import textlector.composeapp.generated.resources.settings_engine_piper_title
@@ -398,26 +397,17 @@ private fun SettingsScreen(
                     }
                 }
                 Box(modifier = Modifier.align(Alignment.BottomEnd)) {
-                    DropdownMenu(
+                    LectorDropdownMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false },
+                        onDismissRequest = { expanded = false }
                     ) {
                         listOf("ru" to "Русский", "en" to "English").forEach { (code, label) ->
-                            DropdownMenuItem(
-                                text = { Text(label) },
+                            LectorDropdownMenuItem(
+                                text = label,
+                                selected = prefs.language == code,
                                 onClick = {
                                     onIntent(SettingsIntent.SetLanguage(code))
                                     expanded = false
-                                },
-                                trailingIcon = {
-                                    if (prefs.language == code) {
-                                        Icon(
-                                            painter = painterResource(Res.drawable.ic_success),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
                                 }
                             )
                         }
@@ -444,7 +434,7 @@ private fun SettingsScreen(
                     checked = prefs.isDarkMode ?: isSystemInDarkTheme(),
                     onCheckedChange = { onIntent(SettingsIntent.SetDarkMode(it)) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                         checkedTrackColor = MaterialTheme.colorScheme.primary
                     )
                 )

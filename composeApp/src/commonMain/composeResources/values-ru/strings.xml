@@ -95,4 +95,9 @@
     <!-- Delete Dialog -->
     <string name="delete_dialog_title">Удалить документ?</string>
     <string name="delete_dialog_message">Это действие нельзя отменить.</string>
+
+    <string name="reader_back_to_current">К текущему месту</string>
+    <string name="reader_read_from_here">Читать отсюда</string>
+    <string name="reader_copy">Копировать</string>
+    <string name="reader_share">Поделиться</string>
 </resources>

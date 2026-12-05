@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -41,13 +39,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.domain.model.Document
+import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
+import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -131,7 +130,7 @@ private fun DeleteBackground() {
         Icon(
             painter = painterResource(Res.drawable.ic_delete),
             contentDescription = "Delete",
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onError,
             modifier = Modifier.padding(end = 20.dp)
         )
     }
@@ -155,7 +154,7 @@ private fun FavoriteBackground(isFavorite: Boolean) {
                 else Res.drawable.ic_star_empty
             ),
             contentDescription = "Favorite",
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.padding(start = 20.dp)
         )
     }
@@ -295,44 +294,25 @@ private fun DocActionsMenu(
                 modifier = Modifier.size(20.dp)
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.action_rename)) },
-                leadingIcon = {
-                    Icon(painterResource(Res.drawable.ic_edit), null, Modifier.size(20.dp))
-                },
+        LectorDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            LectorDropdownMenuItem(
+                text = stringResource(Res.string.action_rename),
+                icon = painterResource(Res.drawable.ic_edit),
                 onClick = { expanded = false; onRename() }
             )
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (isFavorite) Res.string.action_remove_favorite
-                            else Res.string.action_add_favorite
-                        )
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        painterResource(
-                            if (isFavorite) Res.drawable.ic_star_filled else Res.drawable.ic_star_empty
-                        ),
-                        null,
-                        Modifier.size(20.dp)
-                    )
-                },
+            LectorDropdownMenuItem(
+                text = stringResource(
+                    if (isFavorite) Res.string.action_remove_favorite else Res.string.action_add_favorite
+                ),
+                icon = painterResource(
+                    if (isFavorite) Res.drawable.ic_star_filled else Res.drawable.ic_star_empty
+                ),
                 onClick = { expanded = false; onFavorite() }
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error) },
-                leadingIcon = {
-                    Icon(
-                        painterResource(Res.drawable.ic_delete),
-                        null,
-                        Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                },
+            LectorDropdownMenuItem(
+                text = stringResource(Res.string.action_delete),
+                icon = painterResource(Res.drawable.ic_delete),
+                destructive = true,
                 onClick = { expanded = false; onDelete() }
             )
         }

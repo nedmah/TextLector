@@ -86,9 +86,7 @@ fun ReaderScreen(
                 canGoPrevious = playerState.currentParagraphIndex > 0,
                 elapsed = formatMinutes(playerState.elapsedMinutes),
                 remaining = "-${formatMinutes(playerState.remainingMinutes)}",
-                onPlay = {
-                    onPlayerIntent(PlayerIntent.Play)
-                         },
+                onPlay = { onPlayerIntent(PlayerIntent.Play) },
                 onPause = { onPlayerIntent(PlayerIntent.Pause) },
                 onNext = { onPlayerIntent(PlayerIntent.NextParagraph) },
                 onPrevious = { onPlayerIntent(PlayerIntent.PreviousParagraph) },
@@ -119,11 +117,12 @@ fun ReaderScreen(
                     currentParagraphIndex = playerState.currentParagraphIndex,
                     isPlaying = playerState.isPlaying,
                     fontSize = readerState.fontSize,
-                    onParagraphClick = { index ->
+                    onReadFromHere = { index ->
                         onPlayerIntent(PlayerIntent.SeekToParagraph(index))
-                        if (!playerState.isPlaying) {
-                            onPlayerIntent(PlayerIntent.Play)
-                        }
+                        if (!playerState.isPlaying) onPlayerIntent(PlayerIntent.Play)
+                    },
+                    onTogglePlayback = {
+                        onPlayerIntent(if (playerState.isPlaying) PlayerIntent.Pause else PlayerIntent.Play)
                     },
                     modifier = Modifier.widthIn(max = 720.dp)
                 )

@@ -1,7 +1,7 @@
 package com.nedmah.textlector.domain.repository
 
-import com.nedmah.textlector.domain.model.PiperModelPath
 import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.PiperModelPath
 import com.nedmah.textlector.domain.model.VoiceId
 import com.nedmah.textlector.domain.model.VoiceModel
 import kotlinx.coroutines.flow.Flow

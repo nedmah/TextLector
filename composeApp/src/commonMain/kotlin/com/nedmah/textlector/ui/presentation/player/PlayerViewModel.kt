@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val PLAYER_LOGS = true
 
@@ -243,7 +244,7 @@ class PlayerViewModel(
     private fun scheduleSaveProgress(index: Int) {
         saveProgressJob?.cancel()
         saveProgressJob = viewModelScope.launch {
-            delay(3_000L)
+            delay(3000.milliseconds)
             val documentId = _state.value.document?.id ?: return@launch
             saveProgressUseCase(documentId, index)
         }

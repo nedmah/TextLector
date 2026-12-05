@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
-import javax.swing.JFileChooser
-import javax.swing.filechooser.FileNameExtensionFilter
 
 private const val FB2_MIME = "application/x-fictionbook+xml"
 

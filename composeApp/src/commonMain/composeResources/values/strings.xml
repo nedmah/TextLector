@@ -93,4 +93,9 @@
     <!-- Delete Dialog -->
     <string name="delete_dialog_title">Delete document?</string>
     <string name="delete_dialog_message">This action cannot be undone.</string>
+
+    <string name="reader_back_to_current">Back to current</string>
+    <string name="reader_read_from_here">Read from here</string>
+    <string name="reader_copy">Copy</string>
+    <string name="reader_share">Share</string>
 </resources>

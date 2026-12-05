@@ -8,12 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
-import platform.Foundation.NSFileCoordinator
-import platform.Foundation.NSString
 import platform.Foundation.NSURL
-import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.dataWithContentsOfURL
-import platform.Foundation.stringWithContentsOfURL
 
 actual class FileReader {
 
