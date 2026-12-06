@@ -13,7 +13,7 @@ data class VoiceAvailability(
 ) {
 
     fun readingLanguages(): List<String> =
-        (VoiceRegistry.all.map { it.language } + SupertonicModel.languages + systemLanguages)
+        (PiperVoices.all.map { it.language } + SupertonicModel.languages + systemLanguages)
             .distinct()
             .sorted()
 
@@ -21,7 +21,7 @@ data class VoiceAvailability(
         if (language in SupertonicModel.languages) {
             SupertonicModel.styles.forEach { add(VoiceChoice.Supertonic(it)) }
         }
-        VoiceRegistry.all
+        PiperVoices.all
             .filter { it.language == language }
             .forEach { add(VoiceChoice.Piper(it.id)) }
         if (language in systemLanguages) add(VoiceChoice.System)

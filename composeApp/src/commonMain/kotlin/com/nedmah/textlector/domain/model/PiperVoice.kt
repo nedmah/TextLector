@@ -1,6 +1,6 @@
 package com.nedmah.textlector.domain.model
 
-data class PiperModelPath(
+data class PiperModelPaths(
     val onnxPath: String,
     val tokensPath: String,
     val espeakDataPath: String
@@ -14,7 +14,7 @@ sealed class ModelState {
 }
 
 
-data class VoiceModel(
+data class PiperVoice(
     val id: String,
     val name: String,
     val displayName: String,
@@ -27,7 +27,7 @@ data class VoiceModel(
     val sizeBytes: Long
 )
 
-object VoiceRegistry {
+object PiperVoices {
     private const val HF_BASE = "https://huggingface.co/csukuangfj"
     const val ESPEAK_DATA_URL =
         "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.tar.bz2"
@@ -37,7 +37,7 @@ object VoiceRegistry {
     private const val SIZE_MEDIUM = 63_000_000L
     private const val SIZE_HIGH = 114_000_000L
 
-    val all: List<VoiceModel> = listOf(
+    val all: List<PiperVoice> = listOf(
         piper("ru_RU-ruslan-medium", "Ruslan", VoiceGender.MALE),
         piper("ru_RU-irina-medium", "Irina", VoiceGender.FEMALE),
         piper("en_US-ryan-medium", "Ryan", VoiceGender.MALE),
@@ -93,11 +93,11 @@ object VoiceRegistry {
         piper("zh_CN-huayan-medium", "Huayan", VoiceGender.FEMALE),
     )
 
-    fun getById(id: String): VoiceModel = all.first { it.id == id }
+    fun getById(id: String): PiperVoice = all.first { it.id == id }
 
-    fun findById(id: String): VoiceModel? = all.firstOrNull { it.id == id }
+    fun findById(id: String): PiperVoice? = all.firstOrNull { it.id == id }
 
-    fun resolve(language: String, gender: VoiceGender): VoiceModel =
+    fun resolve(language: String, gender: VoiceGender): PiperVoice =
         all.firstOrNull { it.language == language && it.gender == gender }
             ?: all.firstOrNull { it.language == language }
             ?: getById(FALLBACK_ID)
@@ -108,9 +108,9 @@ object VoiceRegistry {
         gender: VoiceGender,
         sizeBytes: Long = SIZE_MEDIUM,
         language: String = id.substringBefore('_'),
-    ): VoiceModel {
+    ): PiperVoice {
         val repo = "vits-piper-$id"
-        return VoiceModel(
+        return PiperVoice(
             id = id,
             name = name,
             displayName = "$name (${id.take(2).uppercase()})",

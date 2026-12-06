@@ -4,8 +4,7 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
-import com.nedmah.textlector.domain.model.VoiceModel
-import com.nedmah.textlector.domain.model.VoiceRegistry
+import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
@@ -73,7 +72,7 @@ class SwitchableTtsEngine(
 
     /**
      * Languages of the system voice installed on the device.
-     * Neural engines are not asked: their languages come from [VoiceRegistry] and [SupertonicModel].
+     * Neural engines are not asked: their languages come from [PiperVoices] and [SupertonicModel].
      */
     override suspend fun availableLanguages(): Set<String> = nativeEngine.availableLanguages()
 

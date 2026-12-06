@@ -1,7 +1,6 @@
 package com.nedmah.textlector.common.platform.tts
 
 import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.VoiceModel
 import com.nedmah.textlector.domain.model.VoiceRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow

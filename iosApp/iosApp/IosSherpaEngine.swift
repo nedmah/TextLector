@@ -29,7 +29,7 @@ import ComposeApp
     }
 
     func loadVoice(request: VoiceRequest) async throws {
-        guard let model = request.piperModel,
+        guard let model = request.piperVoice,
               let path = repository.getModelPath(id: model.id) else {
             return
         }

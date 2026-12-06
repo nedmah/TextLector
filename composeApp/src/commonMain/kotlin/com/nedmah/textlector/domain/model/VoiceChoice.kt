@@ -4,6 +4,10 @@ private const val SYSTEM_KEY = "system"
 private const val PIPER_PREFIX = "piper:"
 private const val SUPERTONIC_PREFIX = "supertonic:"
 
+enum class VoiceGender { MALE, FEMALE}
+
+enum class TtsEngineType { SYSTEM, PIPER, SUPERTONIC }
+
 sealed interface VoiceChoice {
 
     companion object {
@@ -12,7 +16,7 @@ sealed interface VoiceChoice {
             value == SYSTEM_KEY -> System
             value.startsWith(PIPER_PREFIX) ->
                 value.removePrefix(PIPER_PREFIX)
-                    .takeIf { VoiceRegistry.findById(it) != null }
+                    .takeIf { PiperVoices.findById(it) != null }
                     ?.let(::Piper)
 
             value.startsWith(SUPERTONIC_PREFIX) ->
@@ -31,7 +35,7 @@ sealed interface VoiceChoice {
         ): VoiceChoice =
             saved?.takeIf { it.supports(language) } ?: when (lastEngine) {
                 TtsEngineType.SYSTEM -> System
-                TtsEngineType.PIPER -> Piper(VoiceRegistry.resolve(language, lastGender).id)
+                TtsEngineType.PIPER -> Piper(PiperVoices.resolve(language, lastGender).id)
                 TtsEngineType.SUPERTONIC -> Supertonic(SupertonicModel.defaultStyle(lastGender))
             }
     }
@@ -53,13 +57,13 @@ sealed interface VoiceChoice {
     val gender: VoiceGender?
         get() = when (this) {
             System -> null
-            is Piper -> VoiceRegistry.findById(modelId)?.gender
+            is Piper -> PiperVoices.findById(modelId)?.gender
             is Supertonic -> SupertonicModel.gender(style)
         }
 
     fun supports(language: String): Boolean = when (this) {
         System -> true
-        is Piper -> VoiceRegistry.findById(modelId)?.language == language
+        is Piper -> PiperVoices.findById(modelId)?.language == language
         is Supertonic -> language in SupertonicModel.languages
     }
 

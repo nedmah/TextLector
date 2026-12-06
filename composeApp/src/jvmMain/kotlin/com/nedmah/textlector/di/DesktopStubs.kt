@@ -4,7 +4,6 @@ import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.tts.SherpaOnnxTtsEngine
 import com.nedmah.textlector.domain.model.ModelState
 import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.VoiceModel
 import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import kotlinx.coroutines.flow.Flow

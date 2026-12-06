@@ -7,8 +7,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platfrom.tts.WavCodec
 import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.PiperModelPaths
 import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import kotlinx.coroutines.CancellationException
@@ -35,7 +34,7 @@ class DesktopPiperTtsEngine(
     private var paragraphs: List<Paragraph> = emptyList()
 
     override suspend fun loadVoice(request: VoiceRequest) {
-        val model = request.piperModel ?: return
+        val model = request.piperVoice ?: return
         loadingJob = engineScope.launch {
             ttsMutex.withLock {
                 if (model.id == currentVoiceId) return@withLock
@@ -89,7 +88,7 @@ class DesktopPiperTtsEngine(
         currentVoiceId = null
     }
 
-    private fun buildOfflineTts(path: PiperModelPath): OfflineTts {
+    private fun buildOfflineTts(path: PiperModelPaths): OfflineTts {
         SherpaNativeLoader.ensureLoaded()
         val vits = OfflineTtsVitsModelConfig.builder()
             .setModel(path.onnxPath)

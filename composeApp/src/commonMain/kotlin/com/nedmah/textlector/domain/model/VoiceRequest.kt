@@ -2,7 +2,7 @@ package com.nedmah.textlector.domain.model
 
 data class VoiceRequest(
     val language: String,
-    val piperModel: VoiceModel?,
+    val piperVoice: PiperVoice?,
     val supertonicStyle: String,
 ) {
     val supertonicLanguage: String

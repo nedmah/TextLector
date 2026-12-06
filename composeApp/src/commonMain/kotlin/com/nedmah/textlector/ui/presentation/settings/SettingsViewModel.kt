@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.domain.model.ModelState
-import com.nedmah.textlector.domain.model.VoiceRegistry
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase

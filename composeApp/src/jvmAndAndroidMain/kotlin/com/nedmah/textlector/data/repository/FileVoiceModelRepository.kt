@@ -3,9 +3,9 @@ package com.nedmah.textlector.data.repository
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
 import com.nedmah.textlector.domain.model.ModelState
-import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceModel
-import com.nedmah.textlector.domain.model.VoiceRegistry
+import com.nedmah.textlector.domain.model.PiperModelPaths
+import com.nedmah.textlector.domain.model.PiperVoice
+import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -28,12 +28,12 @@ class FileVoiceModelRepository(
     private val modelsDir = File(filesDir, "tts_models").also { it.mkdirs() }
     private val espeakDir = File(modelsDir, "espeak-ng-data")  // keep this file separately bc it duplicates in models
 
-    private val stateFlows = VoiceRegistry.all.associate { model ->
+    private val stateFlows = PiperVoices.all.associate { model ->
         model.id to MutableStateFlow(resolveInitialState(model.id))
     }
 
     private fun resolveInitialState(id: String): ModelState {
-        val model = VoiceRegistry.getById(id)
+        val model = PiperVoices.getById(id)
         val onnxFile = File(modelsDir, "${model.modelDirName}/${model.onnxFileName}")
         return if (onnxFile.exists() && espeakDir.exists()) ModelState.Ready
         else ModelState.NotDownloaded
@@ -42,7 +42,7 @@ class FileVoiceModelRepository(
     override fun getModelState(id: String): Flow<ModelState> =
         stateFlows.getValue(id).asStateFlow()
 
-    override fun downloadModel(model: VoiceModel): Flow<ModelState> = flow {
+    override fun downloadModel(model: PiperVoice): Flow<ModelState> = flow {
         val stateFlow = stateFlows.getValue(model.id)
 
         try {
@@ -80,13 +80,13 @@ class FileVoiceModelRepository(
         }
     }.flowOn(Dispatchers.IO)
 
-    override fun getModelPath(id: String): PiperModelPath? {
-        val model = VoiceRegistry.getById(id)
+    override fun getModelPath(id: String): PiperModelPaths? {
+        val model = PiperVoices.getById(id)
         val modelDir = File(modelsDir, model.modelDirName)
         val onnxFile = File(modelDir, model.onnxFileName)
         val tokensFile = File(modelDir, "tokens.txt")
         if (!onnxFile.exists() || !tokensFile.exists() || !espeakDir.exists()) return null
-        return PiperModelPath(
+        return PiperModelPaths(
             onnxPath = onnxFile.absolutePath,
             tokensPath = tokensFile.absolutePath,
             espeakDataPath = espeakDir.absolutePath
@@ -96,7 +96,7 @@ class FileVoiceModelRepository(
     override suspend fun deleteModel(id: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val model = VoiceRegistry.getById(id)
+                val model = PiperVoices.getById(id)
                 File(modelsDir, model.modelDirName).deleteRecursively()
                 stateFlows.getValue(id).value = ModelState.NotDownloaded
             }
@@ -107,7 +107,7 @@ class FileVoiceModelRepository(
     private suspend fun downloadAndExtractEspeak() {
         val tarFile = File(modelsDir, "espeak-ng-data.tar.bz2")
         try {
-            HttpFileDownloader.download(VoiceRegistry.ESPEAK_DATA_URL, tarFile)
+            HttpFileDownloader.download(PiperVoices.ESPEAK_DATA_URL, tarFile)
             extractTarBz2(tarFile, modelsDir)
         } finally {
             tarFile.delete() // no need for that archive now

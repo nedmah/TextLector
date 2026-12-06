@@ -12,7 +12,6 @@ import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.SupertonicModelPaths
 import com.nedmah.textlector.domain.model.VoiceGender
-import com.nedmah.textlector.domain.model.VoiceModel
 import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.coroutines.CancellationException

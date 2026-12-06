@@ -2,9 +2,9 @@ package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.ModelState
-import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceModel
-import com.nedmah.textlector.domain.model.VoiceRegistry
+import com.nedmah.textlector.domain.model.PiperModelPaths
+import com.nedmah.textlector.domain.model.PiperVoice
+import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +30,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         .first() as NSURL
     private val modelsDir = docsDir.URLByAppendingPathComponent("tts_models")!!
 
-    private val stateFlows = VoiceRegistry.all.associate { model ->
+    private val stateFlows = PiperVoices.all.associate { model ->
         model.id to MutableStateFlow(resolveInitialState(model.id))
     }
 
@@ -39,7 +39,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
     }
 
     private fun resolveInitialState(id: String): ModelState {
-        val model = VoiceRegistry.getById(id)
+        val model = PiperVoices.getById(id)
         val onnxFile = modelsDir
             .URLByAppendingPathComponent(model.modelDirName)!!
             .URLByAppendingPathComponent(model.onnxFileName)!!
@@ -51,7 +51,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
     override fun getModelState(id: String): Flow<ModelState> =
         stateFlows.getValue(id).asStateFlow()
 
-    override fun downloadModel(model: VoiceModel): Flow<ModelState> = flow {
+    override fun downloadModel(model: PiperVoice): Flow<ModelState> = flow {
         val stateFlow = stateFlows.getValue(model.id)
         try {
             val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
@@ -60,7 +60,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
             // espeak-ng-data
             val espeakDir = modelsDir.URLByAppendingPathComponent("espeak-ng-data")!!
             if (!fileManager.fileExistsAtPath(espeakDir.path!!)) {
-                downloadFile(VoiceRegistry.ESPEAK_DATA_URL, modelsDir, "espeak-ng-data.tar.bz2")
+                downloadFile(PiperVoices.ESPEAK_DATA_URL, modelsDir, "espeak-ng-data.tar.bz2")
                 val tarPath = modelsDir.URLByAppendingPathComponent("espeak-ng-data.tar.bz2")!!.path!!
                 val extracted = IosEngineHolder.tarExtractor?.extractTarBz2(
                     archivePath = tarPath,
@@ -96,14 +96,14 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         }
     }
 
-    override fun getModelPath(id: String): PiperModelPath? {
-        val model = VoiceRegistry.getById(id)
+    override fun getModelPath(id: String): PiperModelPaths? {
+        val model = PiperVoices.getById(id)
         val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
         val onnxFile = modelDir.URLByAppendingPathComponent(model.onnxFileName)!!
         val tokensFile = modelDir.URLByAppendingPathComponent("tokens.txt")!!
         if (!fileManager.fileExistsAtPath(onnxFile.path!!) ||
             !fileManager.fileExistsAtPath(tokensFile.path!!)) return null
-        return PiperModelPath(
+        return PiperModelPaths(
             onnxPath = onnxFile.path!!,
             tokensPath = tokensFile.path!!,
             espeakDataPath = espeakBundlePath()
@@ -111,7 +111,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
     }
 
     override suspend fun deleteModel(id: String): Result<Unit> = runCatching {
-        val model = VoiceRegistry.getById(id)
+        val model = PiperVoices.getById(id)
         val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
         fileManager.removeItemAtURL(modelDir, null)
         stateFlows.getValue(id).value = ModelState.NotDownloaded
