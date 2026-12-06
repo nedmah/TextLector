@@ -31,7 +31,7 @@ class AndroidSupertonicTtsEngine(
     private var tts: OfflineTts? = null
     private var loadedPaths: SupertonicModelPaths? = null
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
-    private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
     @Volatile
     private var lang = "en"
@@ -48,7 +48,7 @@ class AndroidSupertonicTtsEngine(
         engineScope.launch { ttsMutex.withLock { ensureTts() } } // warm up, model load takes a while
     }
 
-    override suspend fun generate(text: String, speed: Float): ByteArray = withContext(Dispatchers.IO) {
+    override suspend fun generate(text: String, speed: Float): ByteArray = withContext(SynthesisDispatcher) {
         try {
             val audio = ttsMutex.withLock {
                 val engine = ensureTts() ?: return@withContext ByteArray(0)
@@ -71,7 +71,7 @@ class AndroidSupertonicTtsEngine(
     }
 
     override suspend fun playAudio(audio: ByteArray) {
-        withContext(Dispatchers.IO) {
+        withContext(AudioOutputDispatcher) {
             AndroidTrackPlayer.play(audio) { track ->
                 audioTrack?.release()
                 audioTrack = track

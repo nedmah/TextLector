@@ -1,9 +1,9 @@
-package com.nedmah.textlector.ui.presentation.player
+package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.domain.model.Document
 import com.nedmah.textlector.domain.model.Paragraph
 
-data class PlayerState(
+data class PlaybackState(
     val document: Document? = null,
     val paragraphs: List<Paragraph> = emptyList(),
     val currentParagraphIndex: Int = 0,

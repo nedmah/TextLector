@@ -2,6 +2,7 @@ package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.DocumentRepositoryImpl
 import com.nedmah.textlector.data.repository.ParagraphRepositoryImpl
@@ -54,6 +55,21 @@ val dataModule = module {
 
     factory { UrlContentFetcher() }
 
+    // Playback
+    single {
+        val engine = get<TtsEngine>()
+        PlaybackController(
+            getDocumentUseCase = get(),
+            getParagraphsUseCase = get(),
+            saveProgressUseCase = get(),
+            updateLastOpenedUseCase = get(),
+            getPreferencesUseCase = get(),
+            requestReviewIfEligibleUseCase = get(),
+            ttsEngine = engine,
+            isBufferingFlow = (engine as SwitchableTtsEngine).isBuffering
+        )
+    }
+
     // UseCases
     factory { GetDocumentsUseCase(get()) }
     factory { GetDocumentUseCase(get()) }
@@ -77,20 +93,7 @@ val dataModule = module {
     factory { RequestReviewIfEligibleUseCase(get(), get()) }
 
     // ViewModels
-    single {
-        val engine = get<TtsEngine>()
-        val isBuffering = (engine as SwitchableTtsEngine).isBuffering
-        PlayerViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get<TtsEngine>(),
-            isBuffering
-        )
-    }
+    single { PlayerViewModel(get()) }
     viewModel {
         LibraryViewModel(
             get(),

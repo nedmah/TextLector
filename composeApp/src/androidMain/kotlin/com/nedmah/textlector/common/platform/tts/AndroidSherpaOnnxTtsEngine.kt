@@ -31,7 +31,7 @@ class AndroidSherpaOnnxTtsEngine(
     private var audioTrack: AudioTrack? = null
     private var currentVoiceId: VoiceId? = null
     private var loadingJob: Job? = null  // we need to read model and build a session before playing
-    private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
     private var paragraphs: List<Paragraph> = emptyList()
 
@@ -75,7 +75,7 @@ class AndroidSherpaOnnxTtsEngine(
     override suspend fun generate(text: String, speed: Float): ByteArray {
         loadingJob?.join()
         val engine = tts ?: return ByteArray(0)
-        return withContext(Dispatchers.IO) {
+        return withContext(SynthesisDispatcher) {
             try {
                 val audio = ttsMutex.withLock {
                     tts?.generate(text = text, sid = 0, speed = speed)
@@ -89,7 +89,7 @@ class AndroidSherpaOnnxTtsEngine(
     }
 
     override suspend fun playAudio(audio: ByteArray) {
-        withContext(Dispatchers.IO) {
+        withContext(AudioOutputDispatcher) {
             AndroidTrackPlayer.play(audio) { track ->
                 audioTrack?.release()
                 audioTrack = track

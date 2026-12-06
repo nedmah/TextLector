@@ -143,6 +143,11 @@ class SwitchableTtsEngine(
         // don't emit buffering false here because it interrupts, pause() in playerVM already cancels loading
     }
 
+    override fun stopPlayback() {
+        log("stopPlayback() called")
+        active.stop()
+    }
+
     override fun shutdown() {
         log("shutdown()")
         active.stop()

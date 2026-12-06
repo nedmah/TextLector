@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">TextLector</string>
+    <string name="notification_previous_paragraph">Previous paragraph</string>
+    <string name="notification_next_paragraph">Next paragraph</string>
 </resources>

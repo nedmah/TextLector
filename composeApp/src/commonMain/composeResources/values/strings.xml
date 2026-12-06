@@ -98,4 +98,8 @@
     <string name="reader_read_from_here">Read from here</string>
     <string name="reader_copy">Copy</string>
     <string name="reader_share">Share</string>
+
+    <string name="playback_error_document_not_found">Document not found</string>
+    <string name="playback_error_speak_failed">Couldn\'t read this paragraph. Check the voice in Settings.</string>
+
 </resources>

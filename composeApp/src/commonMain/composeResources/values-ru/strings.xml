@@ -100,4 +100,7 @@
     <string name="reader_read_from_here">Читать отсюда</string>
     <string name="reader_copy">Копировать</string>
     <string name="reader_share">Поделиться</string>
+
+    <string name="playback_error_document_not_found">Документ не найден</string>
+    <string name="playback_error_speak_failed">Не удалось озвучить абзац. Проверьте голос в настройках.</string>
 </resources>
