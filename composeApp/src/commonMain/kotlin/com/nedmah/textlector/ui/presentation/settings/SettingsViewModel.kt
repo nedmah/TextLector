@@ -37,7 +37,6 @@ class SettingsViewModel(
     init {
         observePreferences()
         observeSupertonicState()
-        viewModelScope.launch { println("[Settings] system languages: ${ttsEngine.availableLanguages()}") }
     }
 
     fun onIntent(intent: com.nedmah.textlector.ui.presentation.settings.SettingsIntent) {

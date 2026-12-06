@@ -16,6 +16,7 @@ sealed class ModelState {
 
 data class VoiceModel(
     val id: String,
+    val name: String,
     val displayName: String,
     val language: String,
     val gender: VoiceGender,
@@ -111,6 +112,7 @@ object VoiceRegistry {
         val repo = "vits-piper-$id"
         return VoiceModel(
             id = id,
+            name = name,
             displayName = "$name (${id.take(2).uppercase()})",
             language = language,
             gender = gender,
