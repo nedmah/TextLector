@@ -52,14 +52,17 @@ data class UserPreferences(
     val isDarkMode: Boolean?,
     val language: String,
     val engineType: TtsEngineType = TtsEngineType.SYSTEM,
+    val voice: VoiceChoice = VoiceChoice.resolve(language, null, engineType, speechVoice),
 ) {
-    fun resolveVoiceId(): VoiceId =
-        when (this.language) {
-            "ru" if this.speechVoice == VoiceGender.MALE -> VoiceId.RU_MALE
-            "ru" if this.speechVoice == VoiceGender.FEMALE -> VoiceId.RU_FEMALE
-            "en" if this.speechVoice == VoiceGender.MALE -> VoiceId.EN_MALE
-            else -> VoiceId.EN_FEMALE
-        }
+    fun resolveVoiceId(): String =
+        (voice as? VoiceChoice.Piper)?.modelId ?: VoiceRegistry.resolve(language, speechVoice).id
+
+    fun voiceRequest(): VoiceRequest = VoiceRequest(
+        language = language,
+        piperModel = VoiceRegistry.findById(resolveVoiceId()),
+        supertonicStyle = (voice as? VoiceChoice.Supertonic)?.style
+            ?: SupertonicModel.defaultStyle(speechVoice),
+    )
 
     val useSherpaEngine get() = engineType == TtsEngineType.PIPER
     val useSupertonicEngine get() = engineType == TtsEngineType.SUPERTONIC

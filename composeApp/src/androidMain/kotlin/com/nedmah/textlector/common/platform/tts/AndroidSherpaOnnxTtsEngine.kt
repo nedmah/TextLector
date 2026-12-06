@@ -9,8 +9,8 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platfrom.tts.WavCodec
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceId
 import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,13 +29,14 @@ class AndroidSherpaOnnxTtsEngine(
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
     private var audioTrack: AudioTrack? = null
-    private var currentVoiceId: VoiceId? = null
+    private var currentVoiceId: String? = null
     private var loadingJob: Job? = null  // we need to read model and build a session before playing
     private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
     private var paragraphs: List<Paragraph> = emptyList()
 
-    override suspend fun loadVoice(model: VoiceModel) {
+    override suspend fun loadVoice(request: VoiceRequest) {
+        val model = request.piperModel ?: return
         if (model.id == currentVoiceId) return
         loadingJob = engineScope.launch {
             ttsMutex.withLock {

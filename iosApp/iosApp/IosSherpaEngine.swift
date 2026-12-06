@@ -28,8 +28,9 @@ import ComposeApp
         bridge.speak(text: text, speed: speed)
     }
 
-    func loadVoice(model: VoiceModel) async throws {
-        guard let path = repository.getModelPath(id: model.id) else {
+    func loadVoice(request: VoiceRequest) async throws {
+        guard let model = request.piperModel,
+              let path = repository.getModelPath(id: model.id) else {
             return
         }
 

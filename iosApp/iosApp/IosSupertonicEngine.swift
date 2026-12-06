@@ -17,7 +17,7 @@ import SherpaOnnx
     private var tts: SherpaOnnxOfflineTtsWrapper?
     private var loadedPaths: SupertonicModelPaths?
     private var lang = "en"
-    private var speakerId = Int(SupertonicModel.shared.speakerId(gender: VoiceGender.male))
+    private var speakerId = Int(SupertonicModel.shared.speakerId(style: "M1"))
 
     private var paragraphs: [LectorParagraph] = []
 
@@ -25,10 +25,9 @@ import SherpaOnnx
         self.repository = repository
     }
 
-    // VoiceModel describes a Piper voice; Supertonic only needs its language and gender
-    func loadVoice(model: VoiceModel) async throws {
-        let lang = model.language
-        let speakerId = Int(SupertonicModel.shared.speakerId(gender: model.gender))
+    func loadVoice(request: VoiceRequest) async throws {
+        let lang = request.supertonicLanguage
+        let speakerId = Int(request.supertonicSpeakerId)
         ttsQueue.async {
             self.lang = lang
             self.speakerId = speakerId

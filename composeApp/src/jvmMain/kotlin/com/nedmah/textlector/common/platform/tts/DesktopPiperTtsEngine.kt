@@ -8,8 +8,8 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platfrom.tts.WavCodec
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceId
 import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -28,13 +28,14 @@ class DesktopPiperTtsEngine(
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // native object must not be released while generating, otherwise crash
-    private var currentVoiceId: VoiceId? = null
+    private var currentVoiceId: String? = null
     private var loadingJob: Job? = null
     private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val player = DesktopAudioPlayer()
     private var paragraphs: List<Paragraph> = emptyList()
 
-    override suspend fun loadVoice(model: VoiceModel) {
+    override suspend fun loadVoice(request: VoiceRequest) {
+        val model = request.piperModel ?: return
         loadingJob = engineScope.launch {
             ttsMutex.withLock {
                 if (model.id == currentVoiceId) return@withLock

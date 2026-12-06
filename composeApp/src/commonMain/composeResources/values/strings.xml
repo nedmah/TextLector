@@ -10,6 +10,7 @@
     <string name="action_more">More actions</string>
     <string name="action_add_favorite">Add to favorites</string>
     <string name="action_remove_favorite">Remove from favorites</string>
+    <string name="action_back">Back</string>
     <string name="app_name">TextLector</string>
     <string name="made_by">PROJECT WAS MADE BY @NEDMAH</string>
 
@@ -83,6 +84,13 @@
     <string name="settings_engine_supertonic_title">Supertonic</string>
     <string name="settings_engine_supertonic_subtitle">Best quality offline neural TTS (~145 MB)</string>
     <string name="settings_engine_supertonic_not_downloaded">~145 MB · not downloaded</string>
+    <string name="settings_category_voice">Voice</string>
+    <string name="settings_category_reading">Reading</string>
+    <string name="settings_category_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_font_size_summary">Font %1$d</string>
 
     <!-- Voice Model -->
     <string name="voice_model_ready">Voice model ready</string>

@@ -10,6 +10,7 @@
     <string name="action_more">Ещё</string>
     <string name="action_add_favorite">В избранное</string>
     <string name="action_remove_favorite">Убрать из избранного</string>
+    <string name="action_back">Назад</string>
     <string name="app_name">TextLector</string>
     <string name="made_by">ПРОЕКТ СОЗДАН @NEDMAH</string>
 
@@ -85,6 +86,13 @@
     <string name="settings_voice_language">Язык чтения</string>
     <string name="settings_voice_male">Мужской</string>
     <string name="settings_voice_female">Женский</string>
+    <string name="settings_category_voice">Голос</string>
+    <string name="settings_category_reading">Чтение</string>
+    <string name="settings_category_appearance">Оформление</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_font_size_summary">Шрифт %1$d</string>
 
     <!-- Voice Model -->
     <string name="voice_model_ready">Голосовая модель готова</string>

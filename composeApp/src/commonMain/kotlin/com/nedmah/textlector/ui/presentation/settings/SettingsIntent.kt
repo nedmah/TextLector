@@ -3,7 +3,7 @@ package com.nedmah.textlector.ui.presentation.settings
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.VoiceGender
 
-interface SettingsIntent {
+sealed interface SettingsIntent {
     data class SetSpeed(val speed: Float) :
         com.nedmah.textlector.ui.presentation.settings.SettingsIntent
     data class SetFontSize(val size: Int) :

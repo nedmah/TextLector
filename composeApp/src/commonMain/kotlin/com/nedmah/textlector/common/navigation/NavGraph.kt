@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.nedmah.textlector.ui.presentation.components.BottomNavBar
@@ -29,6 +30,10 @@ import com.nedmah.textlector.ui.presentation.components.ReadableWidthBox
 import com.nedmah.textlector.ui.presentation.components.SideNavBar
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
+import com.nedmah.textlector.ui.presentation.settings.SettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.appearance.AppearanceSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.reading.ReadingSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsScreenRoot
 import org.koin.compose.koinInject
 
 @Composable
@@ -40,11 +45,8 @@ fun TextLectorNavGraph() {
     val playerViewModel: PlayerViewModel = koinInject()
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
 
-    val showNavigation = currentBackStack?.destination?.route in listOf(
-        LibraryRoute::class.qualifiedName,
-        ImportRoute::class.qualifiedName,
-        SettingsRoute::class.qualifiedName
-    )
+    val currentDestination = currentBackStack?.destination
+    val showNavigation = topLevelDestinations.any { currentDestination.isTopLevel(it.route) }
 
     val miniPlayer: @Composable () -> Unit = {
         if (playerState.isLoaded) {
@@ -142,9 +144,24 @@ fun TextLectorNavGraph() {
                                 )
                             }
 
-                            composable<SettingsRoute> {
-                                ReadableWidthBox {
-                                    com.nedmah.textlector.ui.presentation.settings.SettingsScreenRoot()
+                            navigation<SettingsGraph>(startDestination = SettingsRoute) {
+                                composable<SettingsRoute> {
+                                    ReadableWidthBox {
+                                        SettingsScreenRoot(
+                                            onOpenVoice = { navController.navigate(VoiceSettingsRoute) },
+                                            onOpenReading = { navController.navigate(ReadingSettingsRoute) },
+                                            onOpenAppearance = { navController.navigate(AppearanceSettingsRoute) },
+                                        )
+                                    }
+                                }
+                                composable<VoiceSettingsRoute> {
+                                    ReadableWidthBox { VoiceSettingsScreenRoot(onBack = navController::popBackStack) }
+                                }
+                                composable<ReadingSettingsRoute> {
+                                    ReadableWidthBox { ReadingSettingsScreenRoot(onBack = navController::popBackStack) }
+                                }
+                                composable<AppearanceSettingsRoute> {
+                                    ReadableWidthBox { AppearanceSettingsScreenRoot(onBack = navController::popBackStack) }
                                 }
                             }
                         }

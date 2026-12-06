@@ -6,6 +6,7 @@ import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceModel
 import com.nedmah.textlector.domain.model.VoiceRegistry
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +58,7 @@ class SwitchableTtsEngine(
     private var active: TtsEngine = nativeEngine
     private var ttsQueue: TtsQueue? = null
     private var paragraphs: List<Paragraph> = emptyList()
+    private var lastRequest: VoiceRequest? = null
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -70,12 +72,18 @@ class SwitchableTtsEngine(
     }
 
     /**
+     * Languages of the system voice installed on the device.
+     * Neural engines are not asked: their languages come from [VoiceRegistry] and [SupertonicModel].
+     */
+    override suspend fun availableLanguages(): Set<String> = nativeEngine.availableLanguages()
+
+    /**
      * Delegates only to the active engine if it is a [SherpaOnnxTtsEngine].
      * Called from [com.nedmah.textlector.ui.presentation.settings.SettingsViewModel] after the model has loaded.
      */
-    override suspend fun loadVoice(model: VoiceModel) {
-        log("loadVoice: ${model.id}")
-        (active as? SherpaOnnxTtsEngine)?.loadVoice(model)
+    override suspend fun loadVoice(request: VoiceRequest) {
+        log("loadVoice: $request")
+        (active as? SherpaOnnxTtsEngine)?.loadVoice(request)
     }
 
     override fun setPlaylist(paragraphs: List<Paragraph>) {
@@ -157,19 +165,23 @@ class SwitchableTtsEngine(
         supertonicEngine.shutdown()
     }
 
-    private suspend fun handleEngineSwitch(prefs : UserPreferences) {
-        val targetEngine = when(prefs.engineType){
+    private suspend fun handleEngineSwitch(prefs: UserPreferences) {
+        val targetEngine = when (prefs.engineType) {
             TtsEngineType.SYSTEM -> nativeEngine
             TtsEngineType.PIPER -> sherpaEngine
             TtsEngineType.SUPERTONIC -> supertonicEngine
         }
+        val request = prefs.voiceRequest()
+        val voiceChanged = lastRequest != null && request != lastRequest
+        lastRequest = request
 
-        // if voice or language was changed
         if (active === targetEngine) {
-            if (targetEngine is SherpaOnnxTtsEngine) {  // supertonic implements SherpaOnnxTtsEngine too
-                val model = VoiceRegistry.getById(prefs.resolveVoiceId())
-                targetEngine.loadVoice(model)
-                if (ttsQueue == null) ttsQueue = TtsQueue(targetEngine)
+            targetEngine.loadVoice(request)
+            if (targetEngine is SherpaOnnxTtsEngine && ttsQueue == null) ttsQueue = TtsQueue(targetEngine)
+            if (voiceChanged) {
+                log("voice changed within ${prefs.engineType}")
+                ttsQueue?.clear()
+                _engineChanged.tryEmit(Unit)
             }
             return
         }
@@ -177,16 +189,10 @@ class SwitchableTtsEngine(
         log("switching to ${prefs.engineType}...")
         active.stop()
         active = targetEngine
+        targetEngine.loadVoice(request)
 
-        if (targetEngine is SherpaOnnxTtsEngine) {
-            val model = VoiceRegistry.getById(prefs.resolveVoiceId())
-            targetEngine.loadVoice(model)
-            ttsQueue?.shutdown()
-            ttsQueue = TtsQueue(targetEngine)
-        } else {
-            ttsQueue?.shutdown()
-            ttsQueue = null
-        }
+        ttsQueue?.shutdown()
+        ttsQueue = if (targetEngine is SherpaOnnxTtsEngine) TtsQueue(targetEngine) else null
 
         CrashReporter.log("Engine switched to ${prefs.engineType}", tag = "SwitchableTtsEngine")
         _engineChanged.tryEmit(Unit)

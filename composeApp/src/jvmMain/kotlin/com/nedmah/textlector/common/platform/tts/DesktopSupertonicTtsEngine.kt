@@ -13,6 +13,7 @@ import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.SupertonicModelPaths
 import com.nedmah.textlector.domain.model.VoiceGender
 import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -35,14 +36,13 @@ class DesktopSupertonicTtsEngine(
     private val player = DesktopAudioPlayer()
 
     @Volatile private var lang = "en"
-    @Volatile private var speakerId = SupertonicModel.speakerId(VoiceGender.MALE)
+    private var speakerId = SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
     private var paragraphs: List<Paragraph> = emptyList()
 
-    // VoiceModel describes only piper voice, supertonic needs its language and gender
-    override suspend fun loadVoice(model: VoiceModel) {
-        lang = model.language
-        speakerId = SupertonicModel.speakerId(model.gender)
+    override suspend fun loadVoice(request: VoiceRequest) {
+        lang = request.supertonicLanguage
+        speakerId = request.supertonicSpeakerId
         engineScope.launch { ttsMutex.withLock { ensureTts() } } // warm up, model load takes a while
     }
 

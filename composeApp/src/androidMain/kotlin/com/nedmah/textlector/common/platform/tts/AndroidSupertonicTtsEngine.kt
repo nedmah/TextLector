@@ -13,9 +13,9 @@ import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.SupertonicModelPaths
 import com.nedmah.textlector.domain.model.VoiceGender
 import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -36,15 +36,14 @@ class AndroidSupertonicTtsEngine(
     @Volatile
     private var lang = "en"
     @Volatile
-    private var speakerId = SupertonicModel.speakerId(VoiceGender.MALE)
+    private var speakerId = SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
     private var audioTrack: AudioTrack? = null
     private var paragraphs: List<Paragraph> = emptyList()
 
-    // VoiceModel describes a Piper voice; Supertonic only needs its language and gender
-    override suspend fun loadVoice(model: VoiceModel) {
-        lang = model.language
-        speakerId = SupertonicModel.speakerId(model.gender)
+    override suspend fun loadVoice(request: VoiceRequest) {
+        lang = request.supertonicLanguage
+        speakerId = request.supertonicSpeakerId
         engineScope.launch { ttsMutex.withLock { ensureTts() } } // warm up, model load takes a while
     }
 

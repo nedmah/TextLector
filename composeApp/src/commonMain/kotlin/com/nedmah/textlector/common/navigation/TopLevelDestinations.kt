@@ -2,6 +2,8 @@ package com.nedmah.textlector.common.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import textlector.composeapp.generated.resources.Res
@@ -21,7 +23,7 @@ data class TopLevelDestination(
 val topLevelDestinations = listOf(
     TopLevelDestination(LibraryRoute, Res.drawable.ic_library, Res.string.nav_library),
     TopLevelDestination(ImportRoute, Res.drawable.ic_import, Res.string.nav_import),
-    TopLevelDestination(SettingsRoute, Res.drawable.ic_settings, Res.string.nav_settings),
+    TopLevelDestination(SettingsGraph, Res.drawable.ic_settings, Res.string.nav_settings),
 )
 
 fun NavController.navigateToTopLevel(route: Any) = navigate(route) {
@@ -31,4 +33,4 @@ fun NavController.navigateToTopLevel(route: Any) = navigate(route) {
 }
 
 fun NavDestination?.isTopLevel(route: Any): Boolean =
-    this?.route?.contains(route::class.qualifiedName ?: "") == true
+    this?.hierarchy?.any { it.hasRoute(route::class) } == true

@@ -13,3 +13,15 @@ data object LibraryRoute
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data object SettingsGraph
+
+@Serializable
+data object VoiceSettingsRoute
+
+@Serializable
+data object ReadingSettingsRoute
+
+@Serializable
+data object AppearanceSettingsRoute

@@ -1,9 +1,9 @@
 package com.nedmah.textlector.common.platform.tts
 
-import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 
 interface SherpaOnnxTtsEngine : TtsEngine {
-    override suspend fun loadVoice(model: VoiceModel)
+    override suspend fun loadVoice(request: VoiceRequest)
     suspend fun generate(text: String, speed: Float): ByteArray
     suspend fun playAudio(audio: ByteArray)
 }

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.domain.model.ModelState
-import com.nedmah.textlector.domain.model.VoiceId
 import com.nedmah.textlector.domain.model.VoiceRegistry
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
@@ -38,6 +37,7 @@ class SettingsViewModel(
     init {
         observePreferences()
         observeSupertonicState()
+        viewModelScope.launch { println("[Settings] system languages: ${ttsEngine.availableLanguages()}") }
     }
 
     fun onIntent(intent: com.nedmah.textlector.ui.presentation.settings.SettingsIntent) {
@@ -84,7 +84,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun observeVoiceState(id: VoiceId) {
+    private fun observeVoiceState(id: String) {
         voiceStateJob?.cancel()
         voiceStateJob = viewModelScope.launch {
             modelRepository.getModelState(id).collect { modelState ->
@@ -101,8 +101,7 @@ class SettingsViewModel(
                 _state.update { it.copy(currentVoiceState = modelState) }
 
                 if (modelState is ModelState.Ready) {
-                    val model = VoiceRegistry.getById(id)
-                    ttsEngine.loadVoice(model)
+                    ttsEngine.loadVoice(_state.value.preferences.voiceRequest())
                 }
             }
         }
@@ -130,7 +129,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun currentVoiceId(): VoiceId {
+    private fun currentVoiceId(): String {
         val prefs = _state.value.preferences
         return prefs.resolveVoiceId()
     }

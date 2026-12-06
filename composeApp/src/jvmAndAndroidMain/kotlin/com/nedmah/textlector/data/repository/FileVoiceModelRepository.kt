@@ -4,7 +4,6 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
 import com.nedmah.textlector.domain.model.ModelState
 import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceId
 import com.nedmah.textlector.domain.model.VoiceModel
 import com.nedmah.textlector.domain.model.VoiceRegistry
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
@@ -29,18 +28,18 @@ class FileVoiceModelRepository(
     private val modelsDir = File(filesDir, "tts_models").also { it.mkdirs() }
     private val espeakDir = File(modelsDir, "espeak-ng-data")  // keep this file separately bc it duplicates in models
 
-    private val stateFlows = VoiceId.entries.associateWith {
-        MutableStateFlow(resolveInitialState(it))
+    private val stateFlows = VoiceRegistry.all.associate { model ->
+        model.id to MutableStateFlow(resolveInitialState(model.id))
     }
 
-    private fun resolveInitialState(id: VoiceId): ModelState {
+    private fun resolveInitialState(id: String): ModelState {
         val model = VoiceRegistry.getById(id)
         val onnxFile = File(modelsDir, "${model.modelDirName}/${model.onnxFileName}")
         return if (onnxFile.exists() && espeakDir.exists()) ModelState.Ready
         else ModelState.NotDownloaded
     }
 
-    override fun getModelState(id: VoiceId): Flow<ModelState> =
+    override fun getModelState(id: String): Flow<ModelState> =
         stateFlows.getValue(id).asStateFlow()
 
     override fun downloadModel(model: VoiceModel): Flow<ModelState> = flow {
@@ -81,7 +80,7 @@ class FileVoiceModelRepository(
         }
     }.flowOn(Dispatchers.IO)
 
-    override fun getModelPath(id: VoiceId): PiperModelPath? {
+    override fun getModelPath(id: String): PiperModelPath? {
         val model = VoiceRegistry.getById(id)
         val modelDir = File(modelsDir, model.modelDirName)
         val onnxFile = File(modelDir, model.onnxFileName)
@@ -94,7 +93,7 @@ class FileVoiceModelRepository(
         )
     }
 
-    override suspend fun deleteModel(id: VoiceId): Result<Unit> =
+    override suspend fun deleteModel(id: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val model = VoiceRegistry.getById(id)

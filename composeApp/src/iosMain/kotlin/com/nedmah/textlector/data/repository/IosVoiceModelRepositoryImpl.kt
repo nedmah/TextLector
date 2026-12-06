@@ -3,7 +3,6 @@ package com.nedmah.textlector.data.repository
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.ModelState
 import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceId
 import com.nedmah.textlector.domain.model.VoiceModel
 import com.nedmah.textlector.domain.model.VoiceRegistry
 import com.nedmah.textlector.domain.repository.VoiceModelRepository
@@ -31,15 +30,15 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         .first() as NSURL
     private val modelsDir = docsDir.URLByAppendingPathComponent("tts_models")!!
 
-    private val stateFlows = VoiceId.entries.associateWith {
-        MutableStateFlow(resolveInitialState(it))
+    private val stateFlows = VoiceRegistry.all.associate { model ->
+        model.id to MutableStateFlow(resolveInitialState(model.id))
     }
 
     init {
         fileManager.createDirectoryAtURL(modelsDir, true, null, null)
     }
 
-    private fun resolveInitialState(id: VoiceId): ModelState {
+    private fun resolveInitialState(id: String): ModelState {
         val model = VoiceRegistry.getById(id)
         val onnxFile = modelsDir
             .URLByAppendingPathComponent(model.modelDirName)!!
@@ -49,7 +48,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         else ModelState.NotDownloaded
     }
 
-    override fun getModelState(id: VoiceId): Flow<ModelState> =
+    override fun getModelState(id: String): Flow<ModelState> =
         stateFlows.getValue(id).asStateFlow()
 
     override fun downloadModel(model: VoiceModel): Flow<ModelState> = flow {
@@ -97,7 +96,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         }
     }
 
-    override fun getModelPath(id: VoiceId): PiperModelPath? {
+    override fun getModelPath(id: String): PiperModelPath? {
         val model = VoiceRegistry.getById(id)
         val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
         val onnxFile = modelDir.URLByAppendingPathComponent(model.onnxFileName)!!
@@ -111,7 +110,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         )
     }
 
-    override suspend fun deleteModel(id: VoiceId): Result<Unit> = runCatching {
+    override suspend fun deleteModel(id: String): Result<Unit> = runCatching {
         val model = VoiceRegistry.getById(id)
         val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
         fileManager.removeItemAtURL(modelDir, null)

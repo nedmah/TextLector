@@ -5,6 +5,7 @@ import com.nedmah.textlector.common.platform.tts.SherpaOnnxTtsEngine
 import com.nedmah.textlector.domain.model.ModelState
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -26,7 +27,7 @@ internal class StubOcrEngine : OcrEngine {
 }
 
 internal class SilentTtsEngine : SherpaOnnxTtsEngine {
-    override suspend fun loadVoice(model: VoiceModel) = Unit
+    override suspend fun loadVoice(request: VoiceRequest) = Unit
     override fun setPlaylist(paragraphs: List<Paragraph>) = Unit
     override suspend fun speak(index: Int, speed: Float) = Unit
     override suspend fun generate(text: String, speed: Float): ByteArray = ByteArray(0)
