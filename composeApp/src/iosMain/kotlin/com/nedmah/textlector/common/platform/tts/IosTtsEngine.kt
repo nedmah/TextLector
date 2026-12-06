@@ -37,9 +37,6 @@ class IosTtsEngine : TtsEngine {
     }
 
     init {
-        val audioSession = AVAudioSession.sharedInstance()
-        audioSession.setCategory(AVAudioSessionCategoryPlayback, null)
-        AVAudioSession.sharedInstance().setActive(true, null)
         synthesizer.delegate = delegate
     }
 

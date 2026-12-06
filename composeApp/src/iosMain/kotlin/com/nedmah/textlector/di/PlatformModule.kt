@@ -2,6 +2,8 @@ package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.file.FileReader
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
+import com.nedmah.textlector.common.platform.playback.IosNowPlaying
+import com.nedmah.textlector.common.platform.playback.IosPlaybackInterruptions
 import com.nedmah.textlector.common.platform.review.IosReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.tts.IosTtsEngine
@@ -24,6 +26,8 @@ actual val platformModule = module {
     single { FileReader() }
     single<VoiceModelRepository> { IosVoiceModelRepositoryImpl() }
     single<ReviewRequester> { IosReviewRequester() }
+    single(createdAtStart = true) { IosNowPlaying(get()) }
+    single(createdAtStart = true) { IosPlaybackInterruptions(get()) }
 
     single<TtsEngine> {
         SwitchableTtsEngine(
