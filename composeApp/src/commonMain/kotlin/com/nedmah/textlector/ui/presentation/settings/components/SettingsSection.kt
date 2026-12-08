@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.SupertonicModelState
+import com.nedmah.textlector.domain.model.SupertonicModel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
@@ -227,7 +227,7 @@ fun VoiceDownloadBanner(
 
 @Composable
 fun SupertonicDownloadBanner(
-    downloadState: SupertonicModelState,
+    downloadState: DownloadState,
     onDownload: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
@@ -250,22 +250,20 @@ fun SupertonicDownloadBanner(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = when (downloadState) {
-                    is SupertonicModelState.NotDownloaded -> stringResource(Res.string.settings_engine_supertonic_not_downloaded)
-                    is SupertonicModelState.Downloading -> {
-                        val downloaded = downloadState.bytesDownloaded / 1_048_576L
-                        val total = downloadState.totalBytes / 1_048_576L
+                    is DownloadState.NotDownloaded -> stringResource(Res.string.settings_engine_supertonic_not_downloaded)
+                    is DownloadState.Downloading -> {
+                        val total = SupertonicModel.totalBytes / 1_048_576L
+                        val downloaded = (downloadState.progress * total).toLong()
                         "$downloaded MB / $total MB"
                     }
-                    is SupertonicModelState.Ready -> stringResource(Res.string.voice_model_ready)
-                    is SupertonicModelState.Error -> "Error: ${downloadState.message}"
+                    is DownloadState.Ready -> stringResource(Res.string.voice_model_ready)
+                    is DownloadState.Error -> "Error: ${downloadState.message}"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (downloadState is SupertonicModelState.Downloading) {
-                val progress = if (downloadState.totalBytes > 0) {
-                    downloadState.bytesDownloaded.toFloat() / downloadState.totalBytes
-                } else 0f
+            if (downloadState is DownloadState.Downloading) {
+                val progress = downloadState.progress
 
                 Spacer(modifier = Modifier.height(6.dp))
                 LinearProgressIndicator(
@@ -283,8 +281,8 @@ fun SupertonicDownloadBanner(
         Spacer(modifier = Modifier.width(12.dp))
 
         when (downloadState) {
-            is SupertonicModelState.NotDownloaded,
-            is SupertonicModelState.Error -> {
+            is DownloadState.NotDownloaded,
+            is DownloadState.Error -> {
                 Text(
                     text = stringResource(Res.string.action_download),
                     style = MaterialTheme.typography.labelMedium,
@@ -295,14 +293,14 @@ fun SupertonicDownloadBanner(
                         .padding(4.dp)
                 )
             }
-            is SupertonicModelState.Downloading -> {
+            is DownloadState.Downloading -> {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            is SupertonicModelState.Ready -> {
+            is DownloadState.Ready -> {
                 Text(
                     text = stringResource(Res.string.action_delete),
                     style = MaterialTheme.typography.labelMedium,

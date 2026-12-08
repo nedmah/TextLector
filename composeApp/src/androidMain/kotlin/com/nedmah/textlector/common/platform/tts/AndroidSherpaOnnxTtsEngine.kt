@@ -43,7 +43,7 @@ class AndroidSherpaOnnxTtsEngine(
                 val path = modelRepository.getModelPath(model.id) ?: return@launch
                 tts?.release()
                 tts = null
-                tts = buildOfflineTts(path)
+                tts = runCatching { buildOfflineTts(path) }.getOrNull() ?: return@withLock
                 currentVoiceId = model.id
                 CrashReporter.log("loadVoice: ${model.id}", tag = "SherpaEngine")
             }

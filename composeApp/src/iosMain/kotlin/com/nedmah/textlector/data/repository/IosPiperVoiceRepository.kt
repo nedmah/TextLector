@@ -1,5 +1,6 @@
 package com.nedmah.textlector.data.repository
 
+import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
@@ -7,17 +8,24 @@ import com.nedmah.textlector.domain.model.PiperVoice
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLSession
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.downloadTaskWithURL
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -29,6 +37,8 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
         .URLsForDirectory(NSDocumentDirectory, NSUserDomainMask)
         .first() as NSURL
     private val modelsDir = docsDir.URLByAppendingPathComponent("tts_models")!!
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val downloadMutex = Mutex() // one download at a time bc voices share espeak-ng-data
 
     private val stateFlows = PiperVoices.all.associate { model ->
         model.id to MutableStateFlow(resolveInitialState(model.id))
@@ -51,8 +61,20 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
     override fun getModelState(id: String): Flow<DownloadState> =
         stateFlows.getValue(id).asStateFlow()
 
-    override fun downloadModel(model: PiperVoice): Flow<DownloadState> = flow {
-        val stateFlow = stateFlows.getValue(model.id)
+    override fun download(id: String) {
+        val stateFlow = stateFlows.getValue(id)
+        val current = stateFlow.value
+        if (current is DownloadState.Downloading || current is DownloadState.Ready) return
+        if (!stateFlow.compareAndSet(current, DownloadState.Downloading(0f))) return
+
+        scope.launch {
+            downloadMutex.withLock {
+                downloadVoice(PiperVoices.getById(id), stateFlow)
+            }
+        }
+    }
+
+    private suspend fun downloadVoice(model: PiperVoice, stateFlow: MutableStateFlow<DownloadState>) {
         try {
             val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
             fileManager.createDirectoryAtURL(modelDir, true, null, null)
@@ -77,7 +99,6 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
             val onnxFile = modelDir.URLByAppendingPathComponent(model.onnxFileName)!!
             if (!fileManager.fileExistsAtPath(onnxFile.path!!)) {
                 stateFlow.value = DownloadState.Downloading(0.1f)
-                emit(DownloadState.Downloading(0.1f))
                 downloadOnnxWithProgress(
                     url = model.onnxUrl,
                     destPath = onnxFile.path!!
@@ -87,12 +108,12 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
             }
 
             stateFlow.value = DownloadState.Ready
-            emit(DownloadState.Ready)
-
+        } catch (e: CancellationException) {
+            stateFlow.value = DownloadState.NotDownloaded
+            throw e
         } catch (e: Exception) {
-            val error = DownloadState.Error(e.message ?: "Download failed")
-            stateFlow.value = error
-            emit(error)
+            stateFlow.value = DownloadState.Error(e.message ?: "Download failed")
+            CrashReporter.recordException(e, "downloadModel failed: ${model.id}")
         }
     }
 

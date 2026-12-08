@@ -2,6 +2,7 @@ package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.SupertonicModelPaths
 import com.nedmah.textlector.domain.model.SupertonicModelState
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -26,19 +29,28 @@ class FileSupertonicRepository(
     private val modelDir = File(filesDir, SupertonicModel.DIR_NAME)
     private val legacyDir = File(filesDir, SupertonicModel.LEGACY_DIR_NAME)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val filesMutex = Mutex() // delete and download never run at the same time
 
-    private val _downloadState = MutableStateFlow(
-        if (isComplete()) SupertonicModelState.Ready else SupertonicModelState.NotDownloaded
+    private val _downloadState = MutableStateFlow<DownloadState>(
+        if (isComplete()) DownloadState.Ready else DownloadState.NotDownloaded
     )
 
-    override val downloadState: StateFlow<SupertonicModelState> = _downloadState.asStateFlow()
+    override val downloadState: StateFlow<DownloadState> = _downloadState.asStateFlow()
 
     init {
         // supertonic-kmp model (app <= 1.3.0) is incompatible with sherpa-onnx
         scope.launch { if (legacyDir.exists()) legacyDir.deleteRecursively() }
     }
 
-    override fun download(): Flow<SupertonicModelState> = flow {
+    override fun download() {
+        val current = _downloadState.value
+        if (current is DownloadState.Downloading || current is DownloadState.Ready) return
+        if (!_downloadState.compareAndSet(current, DownloadState.Downloading(0f))) return
+
+        scope.launch { filesMutex.withLock { downloadFiles() } }
+    }
+
+    private suspend fun downloadFiles() {
         try {
             modelDir.mkdirs()
             var completedBytes = 0L
@@ -46,36 +58,34 @@ class FileSupertonicRepository(
                 val dest = File(modelDir, file.name)
                 if (!dest.exists()) {
                     HttpFileDownloader.download(file.url, dest) { downloaded, _ ->
-                        _downloadState.value = SupertonicModelState.Downloading(
-                            bytesDownloaded = (completedBytes + downloaded)
-                                .coerceAtMost(SupertonicModel.totalBytes),
-                            totalBytes = SupertonicModel.totalBytes,
-                        )
+                        _downloadState.value = progressOf(completedBytes + downloaded)
                     }
                 }
                 completedBytes += dest.length()
             }
-            _downloadState.value = SupertonicModelState.Ready
+            _downloadState.value = DownloadState.Ready
         } catch (e: CancellationException) {
-            _downloadState.value = SupertonicModelState.NotDownloaded
+            _downloadState.value = DownloadState.NotDownloaded
             throw e
         } catch (e: Exception) {
             CrashReporter.recordException(e, "Supertonic download failed")
-            _downloadState.value = SupertonicModelState.Error(e.message ?: "Download failed")
-        }
-        emit(_downloadState.value)
-    }.flowOn(Dispatchers.IO)
-
-    override fun deleteModel() {
-        scope.launch {
-            modelDir.deleteRecursively()
-            _downloadState.value = SupertonicModelState.NotDownloaded
+            _downloadState.value = DownloadState.Error(e.message ?: "Download failed")
         }
     }
 
-    override fun getModelPaths(): SupertonicModelPaths? =
-        if (isComplete()) SupertonicModel.paths(modelDir.absolutePath) else null
+    override fun deleteModel() {
+        _downloadState.value = DownloadState.NotDownloaded // engine stops using the files right away
+        scope.launch { filesMutex.withLock { modelDir.deleteRecursively() } }
+    }
 
-    private fun isComplete() : Boolean = SupertonicModel.files.all { File(modelDir, it.name).exists() }
+    override fun getModelPaths(): SupertonicModelPaths? =
+        if (_downloadState.value is DownloadState.Ready && isComplete()) SupertonicModel.paths(modelDir.absolutePath) else null
+
+    private fun progressOf(bytes: Long) = DownloadState.Downloading(
+        (bytes.toFloat() / SupertonicModel.totalBytes).coerceIn(0f, 1f)
+    )
+
+    private fun isComplete(): Boolean =
+        SupertonicModel.files.all { File(modelDir, it.name).exists() }
 
 }

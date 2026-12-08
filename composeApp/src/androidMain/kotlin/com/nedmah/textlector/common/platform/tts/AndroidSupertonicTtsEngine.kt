@@ -29,13 +29,16 @@ class AndroidSupertonicTtsEngine(
 
     private var tts: OfflineTts? = null
     private var loadedPaths: SupertonicModelPaths? = null
-    private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
+    private val ttsMutex =
+        Mutex() // guards tts: native object must not be released while generating
     private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
     @Volatile
     private var lang = "en"
+
     @Volatile
-    private var speakerId = SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
+    private var speakerId =
+        SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
     private var audioTrack: AudioTrack? = null
     private var paragraphs: List<Paragraph> = emptyList()
@@ -43,30 +46,31 @@ class AndroidSupertonicTtsEngine(
     override suspend fun loadVoice(request: VoiceRequest) {
         lang = request.supertonicLanguage
         speakerId = request.supertonicSpeakerId
-        engineScope.launch { ttsMutex.withLock { ensureTts() } } // warm up, model load takes a while
+        engineScope.launch { ttsMutex.withLock { runCatching { ensureTts() } } } // warm up, model load takes a while
     }
 
-    override suspend fun generate(text: String, speed: Float): ByteArray = withContext(SynthesisDispatcher) {
-        try {
-            val audio = ttsMutex.withLock {
-                val engine = ensureTts() ?: return@withContext ByteArray(0)
-                val config = GenerationConfig(
-                    sid = speakerId,
-                    speed = speed,
-                    numSteps = SupertonicModel.NUM_STEPS,
-                    extra = mapOf("lang" to lang),
-                )
-                engine.generateWithConfig(text, config)
+    override suspend fun generate(text: String, speed: Float): ByteArray =
+        withContext(SynthesisDispatcher) {
+            try {
+                val audio = ttsMutex.withLock {
+                    val engine = ensureTts() ?: return@withContext ByteArray(0)
+                    val config = GenerationConfig(
+                        sid = speakerId,
+                        speed = speed,
+                        numSteps = SupertonicModel.NUM_STEPS,
+                        extra = mapOf("lang" to lang),
+                    )
+                    engine.generateWithConfig(text, config)
+                }
+                if (audio.samples.isEmpty()) ByteArray(0)
+                else WavCodec.fromSamples(audio.samples, audio.sampleRate)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e, "Supertonic generate failed")
+                ByteArray(0)
             }
-            if (audio.samples.isEmpty()) ByteArray(0)
-            else WavCodec.fromSamples(audio.samples, audio.sampleRate)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            CrashReporter.recordException(e, "Supertonic generate failed")
-            ByteArray(0)
         }
-    }
 
     override suspend fun playAudio(audio: ByteArray) {
         withContext(AudioOutputDispatcher) {

@@ -26,41 +26,39 @@ class SettingsViewModel(
     private val ttsEngine: TtsEngine
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(_root_ide_package_.com.nedmah.textlector.ui.presentation.settings.SettingsState())
+    private val _state = MutableStateFlow(SettingsState())
     val state = _state.asStateFlow()
 
     private var voiceStateJob: Job? = null
-    private var downloadJob: Job? = null
-
 
     init {
         observePreferences()
         observeSupertonicState()
     }
 
-    fun onIntent(intent: com.nedmah.textlector.ui.presentation.settings.SettingsIntent) {
+    fun onIntent(intent: SettingsIntent) {
         when (intent) {
-            is com.nedmah.textlector.ui.presentation.settings.SettingsIntent.SetSpeed ->
+            is SettingsIntent.SetSpeed ->
                 viewModelScope.launch { updatePreferencesUseCase.setSpeed(intent.speed) }
 
-            is com.nedmah.textlector.ui.presentation.settings.SettingsIntent.SetFontSize ->
+            is SettingsIntent.SetFontSize ->
                 viewModelScope.launch { updatePreferencesUseCase.setFontSize(intent.size) }
 
-            is com.nedmah.textlector.ui.presentation.settings.SettingsIntent.SetDarkMode ->
+            is SettingsIntent.SetDarkMode ->
                 viewModelScope.launch { updatePreferencesUseCase.setDarkMode(intent.enabled) }
 
-            is com.nedmah.textlector.ui.presentation.settings.SettingsIntent.SetVoice ->
+            is SettingsIntent.SetVoice ->
                 viewModelScope.launch { updatePreferencesUseCase.setVoice(intent.gender) }
 
-            is com.nedmah.textlector.ui.presentation.settings.SettingsIntent.SetLanguage ->
+            is SettingsIntent.SetLanguage ->
                 viewModelScope.launch { updatePreferencesUseCase.setLanguage(intent.language) }
 
             is SettingsIntent.SetAudioEngine ->
                 viewModelScope.launch { updatePreferencesUseCase.setEngineType(intent.type) }
 
-            is SettingsIntent.DownloadSherpaVoice -> downloadSherpaVoice()
+            is SettingsIntent.DownloadSherpaVoice -> downloadPiperVoiceUseCase(currentVoiceId())
             is SettingsIntent.DeleteSherpaVoice -> deleteSherpaVoice()
-            is SettingsIntent.DownloadSupertonic -> downloadSupertonic()
+            is SettingsIntent.DownloadSupertonic -> supertonicRepository.download()
             is SettingsIntent.DeleteSupertonic -> deleteSupertonic()
         }
     }
@@ -85,39 +83,20 @@ class SettingsViewModel(
     private fun observeVoiceState(id: String) {
         voiceStateJob?.cancel()
         voiceStateJob = viewModelScope.launch {
+            var previous: DownloadState? = null
             modelRepository.getModelState(id).collect { modelState ->
                 _state.update { it.copy(currentVoiceState = modelState) }
-            }
-        }
-    }
-
-    private fun downloadSherpaVoice() {
-        if (downloadJob?.isActive == true) return
-        val id = currentVoiceId() ?: return
-        downloadJob = viewModelScope.launch {
-            downloadPiperVoiceUseCase(id).collect { modelState ->
-                _state.update { it.copy(currentVoiceState = modelState) }
-
-                if (modelState is DownloadState.Ready) {
+                if (previous is DownloadState.Downloading && modelState is DownloadState.Ready) {
                     ttsEngine.loadVoice(_state.value.preferences.voiceRequest())
                 }
+                previous = modelState
             }
         }
     }
 
     private fun deleteSherpaVoice() {
         viewModelScope.launch {
-            val id = currentVoiceId() ?: return@launch
-            deletePiperVoiceUseCase(id)
-        }
-    }
-
-    private fun downloadSupertonic(){
-        if (downloadJob?.isActive == true) return
-        downloadJob = viewModelScope.launch {
-            supertonicRepository.download().collect { downloadState ->
-                _state.update { it.copy(supertonicDownloadState = downloadState) }
-            }
+            deletePiperVoiceUseCase(currentVoiceId())
         }
     }
 
@@ -127,9 +106,6 @@ class SettingsViewModel(
         }
     }
 
-    private fun currentVoiceId(): String {
-        val prefs = _state.value.preferences
-        return prefs.resolveVoiceId()
-    }
+    private fun currentVoiceId(): String = _state.value.preferences.resolveVoiceId()
 
 }

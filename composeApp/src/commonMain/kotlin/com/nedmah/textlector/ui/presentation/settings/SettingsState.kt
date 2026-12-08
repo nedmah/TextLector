@@ -16,7 +16,7 @@ data class SettingsState(
         engineType = TtsEngineType.SYSTEM
     ),
     val currentVoiceState: DownloadState = DownloadState.NotDownloaded,
-    val supertonicDownloadState: SupertonicModelState = SupertonicModelState.NotDownloaded,
+    val supertonicDownloadState: DownloadState = DownloadState.NotDownloaded,
 ) {
     val engineType get() = preferences.engineType
 }
