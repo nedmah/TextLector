@@ -38,6 +38,7 @@ import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.theme.LectorTheme
 import com.nedmah.textlector.ui.theme.LocalHighlightColor
+import com.nedmah.textlector.ui.theme.ReaderParagraphStyle
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -125,7 +126,7 @@ fun ParagraphItem(
 
             Text(
                 text = paragraph.text,
-                style = MaterialTheme.typography.bodyLarge,
+                style = ReaderParagraphStyle,
                 fontSize = fontSize.sp,
                 color = textColor,
                 lineHeight = 28.sp
