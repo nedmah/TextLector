@@ -1,14 +1,17 @@
 package com.nedmah.textlector.common.platform.tts
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -17,6 +20,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
@@ -44,7 +53,8 @@ class SwitchableTtsEngine(
     private val nativeEngine: TtsEngine,
     private val sherpaEngine: SherpaOnnxTtsEngine,
     private val supertonicEngine: SherpaOnnxTtsEngine,
-    private val preferencesRepository: PreferencesRepository
+    private val preferencesRepository: PreferencesRepository,
+    private val piperVoiceRepository: PiperVoiceRepository,
 ) : TtsEngine {
 
     private val _engineChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -57,6 +67,8 @@ class SwitchableTtsEngine(
     private var active: TtsEngine = nativeEngine
     private var ttsQueue: TtsQueue? = null
     private var paragraphs: List<Paragraph> = emptyList()
+
+    @Volatile
     private var lastRequest: VoiceRequest? = null
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -68,6 +80,7 @@ class SwitchableTtsEngine(
                 handleEngineSwitch(prefs)
             }
         }
+        scope.launch(Dispatchers.IO) { loadPiperVoiceWhenDownloaded() }
     }
 
     /**
@@ -78,7 +91,7 @@ class SwitchableTtsEngine(
 
     /**
      * Delegates only to the active engine if it is a [SherpaOnnxTtsEngine].
-     * Called from [com.nedmah.textlector.ui.presentation.settings.SettingsViewModel] after the model has loaded.
+     * Voice changes and finished Piper downloads are handled internally, see [loadPiperVoiceWhenDownloaded].
      */
     override suspend fun loadVoice(request: VoiceRequest) {
         log("loadVoice: $request")
@@ -195,5 +208,27 @@ class SwitchableTtsEngine(
 
         CrashReporter.log("Engine switched to ${prefs.engineType}", tag = "SwitchableTtsEngine")
         _engineChanged.tryEmit(Unit)
+    }
+
+    /**
+     * Downloads live in the repository and may finish while no screen is open.
+     * Loads the selected Piper voice as soon as it becomes ready.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun loadPiperVoiceWhenDownloaded() {
+        preferencesRepository.getPreferences()
+            .map { prefs ->
+                prefs.voiceRequest().piperVoice?.id?.takeIf { prefs.engineType == TtsEngineType.PIPER }
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { id -> id?.let(piperVoiceRepository::getModelState) ?: emptyFlow() }
+            .filterIsInstance<DownloadState.Ready>()
+            .collect {
+                val request = lastRequest ?: return@collect
+                if (active === sherpaEngine) {
+                    log("piper voice ready, loading ${request.piperVoice?.id}")
+                    sherpaEngine.loadVoice(request)
+                }
+            }
     }
 }

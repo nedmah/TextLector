@@ -49,7 +49,8 @@ actual val platformModule = module {
             nativeEngine = get<AndroidTtsEngine>(),
             sherpaEngine = get<AndroidSherpaOnnxTtsEngine>(),
             supertonicEngine = get<AndroidSupertonicTtsEngine>(),
-            preferencesRepository = get()
+            preferencesRepository = get(),
+            piperVoiceRepository = get(),
         )
     }
 

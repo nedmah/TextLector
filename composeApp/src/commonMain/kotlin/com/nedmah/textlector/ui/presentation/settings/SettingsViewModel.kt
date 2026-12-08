@@ -22,8 +22,7 @@ class SettingsViewModel(
     private val downloadPiperVoiceUseCase: DownloadPiperVoiceUseCase,
     private val deletePiperVoiceUseCase: DeletePiperVoiceUseCase,
     private val modelRepository: PiperVoiceRepository,
-    private val supertonicRepository: SupertonicRepository,
-    private val ttsEngine: TtsEngine
+    private val supertonicRepository: SupertonicRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -83,13 +82,8 @@ class SettingsViewModel(
     private fun observeVoiceState(id: String) {
         voiceStateJob?.cancel()
         voiceStateJob = viewModelScope.launch {
-            var previous: DownloadState? = null
             modelRepository.getModelState(id).collect { modelState ->
                 _state.update { it.copy(currentVoiceState = modelState) }
-                if (previous is DownloadState.Downloading && modelState is DownloadState.Ready) {
-                    ttsEngine.loadVoice(_state.value.preferences.voiceRequest())
-                }
-                previous = modelState
             }
         }
     }

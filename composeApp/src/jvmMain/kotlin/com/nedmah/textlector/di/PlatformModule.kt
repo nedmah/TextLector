@@ -44,6 +44,7 @@ actual val platformModule = module {
             sherpaEngine = get<DesktopPiperTtsEngine>(),
             supertonicEngine = get<DesktopSupertonicTtsEngine>(),
             preferencesRepository = get(),
+            piperVoiceRepository = get(),
         )
     }
 }

@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class AndroidSherpaOnnxTtsEngine(
     private val modelRepository: PiperVoiceRepository
@@ -29,6 +30,10 @@ class AndroidSherpaOnnxTtsEngine(
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
     private var audioTrack: AudioTrack? = null
     private var currentVoiceId: String? = null
+    private var loadedModelStamp = 0L // onnx lastModified: a re-downloaded voice must be rebuilt
+    @Volatile
+    private var requestedVoiceId: String? = null
+
     private var loadingJob: Job? = null  // we need to read model and build a session before playing
     private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
@@ -36,18 +41,8 @@ class AndroidSherpaOnnxTtsEngine(
 
     override suspend fun loadVoice(request: VoiceRequest) {
         val model = request.piperVoice ?: return
-        if (model.id == currentVoiceId) return
-        loadingJob = engineScope.launch {
-            ttsMutex.withLock {
-                if (model.id == currentVoiceId) return@withLock
-                val path = modelRepository.getModelPath(model.id) ?: return@launch
-                tts?.release()
-                tts = null
-                tts = runCatching { buildOfflineTts(path) }.getOrNull() ?: return@withLock
-                currentVoiceId = model.id
-                CrashReporter.log("loadVoice: ${model.id}", tag = "SherpaEngine")
-            }
-        }
+        requestedVoiceId = model.id
+        loadingJob = engineScope.launch { ttsMutex.withLock { ensureTts(model.id) } }
     }
 
     override fun setPlaylist(paragraphs: List<Paragraph>) {
@@ -56,12 +51,12 @@ class AndroidSherpaOnnxTtsEngine(
 
     override suspend fun speak(index: Int, speed: Float) {
         loadingJob?.join()
-        val engine = tts ?: return
+        val id = requestedVoiceId ?: return
         val text = paragraphs.getOrNull(index)?.text ?: return
 
         withContext(Dispatchers.IO) {
             val audio = ttsMutex.withLock {
-                tts?.generate(text = text, sid = 0, speed = speed)
+                ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
             } ?: return@withContext
             if (coroutineContext.isActive) {
                 AndroidTrackPlayer.play(audio.samples, audio.sampleRate) { track ->
@@ -74,11 +69,11 @@ class AndroidSherpaOnnxTtsEngine(
 
     override suspend fun generate(text: String, speed: Float): ByteArray {
         loadingJob?.join()
-        val engine = tts ?: return ByteArray(0)
+        val id = requestedVoiceId ?: return ByteArray(0)
         return withContext(SynthesisDispatcher) {
             try {
                 val audio = ttsMutex.withLock {
-                    tts?.generate(text = text, sid = 0, speed = speed)
+                    ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
                 } ?: return@withContext ByteArray(0)
                 WavCodec.fromSamples(audio.samples, audio.sampleRate)
             } catch (e: Exception) {
@@ -111,6 +106,25 @@ class AndroidSherpaOnnxTtsEngine(
         tts?.release()
         tts = null
         currentVoiceId = null
+    }
+
+    // must be called under ttsMutex. Rebuilds the model when voice was changed, deleted or redownloaded.
+    private fun ensureTts(id: String): OfflineTts? {
+        val path = modelRepository.getModelPath(id)
+        val stamp = path?.let { File(it.onnxPath).lastModified() } ?: 0L
+        if (tts != null && id == currentVoiceId && stamp == loadedModelStamp) return tts
+
+        tts?.release()
+        tts = null
+        currentVoiceId = null
+        loadedModelStamp = 0L
+        if (path == null) return null
+
+        tts = runCatching { buildOfflineTts(path) }.getOrNull() ?: return null
+        currentVoiceId = id
+        loadedModelStamp = stamp
+        CrashReporter.log("loadVoice: $id", tag = "SherpaEngine")
+        return tts
     }
 
     private fun buildOfflineTts(path: PiperModelPaths): OfflineTts {

@@ -34,7 +34,8 @@ actual val platformModule = module {
             nativeEngine = IosTtsEngine(),
             sherpaEngine = IosEngineHolder.sherpaEngine ?: error("SherpaEngine not initialized"),
             supertonicEngine = IosEngineHolder.supertonicEngine ?: error("SupertonicEngine not initialized"),
-            preferencesRepository = get()
+            preferencesRepository = get(),
+            piperVoiceRepository = get(),
         )
     }
     single<OcrEngine> {
