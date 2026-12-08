@@ -11,12 +11,26 @@ import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsIconRowInset
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsRow
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsScaffold
-import com.nedmah.textlector.ui.presentation.settings.voice.languageDisplayName
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
-import textlector.composeapp.generated.resources.*
+import textlector.composeapp.generated.resources.ic_book
+import textlector.composeapp.generated.resources.ic_palette
+import textlector.composeapp.generated.resources.ic_voice
+import textlector.composeapp.generated.resources.settings_category_appearance
+import textlector.composeapp.generated.resources.settings_category_reading
+import textlector.composeapp.generated.resources.settings_category_voice
+import textlector.composeapp.generated.resources.settings_engine_piper_title
+import textlector.composeapp.generated.resources.settings_engine_supertonic_title
+import textlector.composeapp.generated.resources.settings_engine_system_title
+import textlector.composeapp.generated.resources.settings_font_size_summary
+import textlector.composeapp.generated.resources.settings_theme_dark
+import textlector.composeapp.generated.resources.settings_theme_light
+import textlector.composeapp.generated.resources.settings_theme_system
+import textlector.composeapp.generated.resources.settings_title
+import textlector.composeapp.generated.resources.settings_voice_female
+import textlector.composeapp.generated.resources.settings_voice_male
 
 @Composable
 fun SettingsScreenRoot(
@@ -95,4 +109,11 @@ private fun appearanceSummary(prefs: UserPreferences): String {
         }
     )
     return "$theme · ${stringResource(Res.string.settings_font_size_summary, prefs.fontSize)}"
+}
+
+@Composable
+private fun languageDisplayName(code: String): String = when (code) {
+    "ru" -> "Русский"
+    "en" -> "English"
+    else -> code
 }

@@ -1,7 +1,6 @@
 package com.nedmah.textlector.ui.presentation.settings
 
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.SupertonicModelState
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceGender

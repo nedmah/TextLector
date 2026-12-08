@@ -13,8 +13,8 @@ import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.IosOcrDataRepository
 import com.nedmah.textlector.data.repository.IosPiperVoiceRepository
 import com.nedmah.textlector.domain.repository.OcrDataRepository
-import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
+import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.ObservableSettings
 import org.koin.dsl.module

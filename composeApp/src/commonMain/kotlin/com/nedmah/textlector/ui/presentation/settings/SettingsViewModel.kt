@@ -2,10 +2,8 @@ package com.nedmah.textlector.ui.presentation.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nedmah.textlector.common.platform.tts.TtsEngine
-import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
+import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.UpdatePreferencesUseCase
 import com.nedmah.textlector.domain.usecase.voice_model.DeletePiperVoiceUseCase

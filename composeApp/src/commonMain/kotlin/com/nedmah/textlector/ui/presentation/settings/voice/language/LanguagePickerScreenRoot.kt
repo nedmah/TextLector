@@ -120,7 +120,10 @@ private fun LanguageSearchField(query: String, onQueryChange: (String) -> Unit) 
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(Res.string.settings_language_search)) },
+        placeholder = { Text(
+            stringResource(Res.string.settings_language_search),
+            style = MaterialTheme.typography.bodyMedium
+        ) },
         leadingIcon = {
             Icon(
                 painter = painterResource(Res.drawable.ic_search),
