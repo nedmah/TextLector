@@ -1,6 +1,6 @@
 package com.nedmah.textlector.ui.presentation.settings
 
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.SupertonicModelState
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
@@ -15,7 +15,7 @@ data class SettingsState(
         language = "en",
         engineType = TtsEngineType.SYSTEM
     ),
-    val currentVoiceState: ModelState = ModelState.NotDownloaded,
+    val currentVoiceState: DownloadState = DownloadState.NotDownloaded,
     val supertonicDownloadState: SupertonicModelState = SupertonicModelState.NotDownloaded,
 ) {
     val engineType get() = preferences.engineType

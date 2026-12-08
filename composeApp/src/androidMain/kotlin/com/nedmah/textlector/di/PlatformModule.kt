@@ -14,10 +14,10 @@ import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.AndroidOcrDataRepository
 import com.nedmah.textlector.data.repository.FileSupertonicRepository
-import com.nedmah.textlector.data.repository.FileVoiceModelRepository
+import com.nedmah.textlector.data.repository.FilePiperVoiceRepository
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.SharedPreferencesSettings
 import org.koin.android.ext.koin.androidContext
@@ -37,7 +37,7 @@ actual val platformModule = module {
 
     // repository
     single<OcrDataRepository> { AndroidOcrDataRepository(get()) }
-    single<VoiceModelRepository> { FileVoiceModelRepository(androidContext().filesDir) }
+    single<PiperVoiceRepository> { FilePiperVoiceRepository(androidContext().filesDir) }
     single<SupertonicRepository> { FileSupertonicRepository(androidContext().filesDir) }
 
     // TTS engines

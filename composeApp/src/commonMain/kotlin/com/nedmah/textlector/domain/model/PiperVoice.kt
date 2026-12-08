@@ -6,14 +6,6 @@ data class PiperModelPaths(
     val espeakDataPath: String
 )
 
-sealed class ModelState {
-    data object NotDownloaded : ModelState()
-    data class Downloading(val progress: Float) : ModelState()  // 0f..1f
-    data object Ready : ModelState()
-    data class Error(val message: String) : ModelState()
-}
-
-
 data class PiperVoice(
     val id: String,
     val name: String,

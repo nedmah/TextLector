@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.SupertonicModelState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -140,7 +140,7 @@ fun EngineRow(
 
 @Composable
 fun VoiceDownloadBanner(
-    voiceState: ModelState,
+    voiceState: DownloadState,
     onDownload: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -154,7 +154,7 @@ fun VoiceDownloadBanner(
         verticalAlignment = Alignment.CenterVertically
     ) {
         when (voiceState) {
-            is ModelState.NotDownloaded -> {
+            is DownloadState.NotDownloaded -> {
                 Text(
                     text = stringResource(Res.string.voice_model_not_downloaded),
                     style = MaterialTheme.typography.bodyMedium,
@@ -171,7 +171,7 @@ fun VoiceDownloadBanner(
                 )
             }
 
-            is ModelState.Downloading -> {
+            is DownloadState.Downloading -> {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(Res.string.voice_model_downloading,(voiceState.progress * 100).toInt()),
@@ -187,7 +187,7 @@ fun VoiceDownloadBanner(
                 }
             }
 
-            is ModelState.Ready -> {
+            is DownloadState.Ready -> {
                 Text(
                     text = stringResource(Res.string.voice_model_ready),
                     style = MaterialTheme.typography.bodyMedium,
@@ -204,7 +204,7 @@ fun VoiceDownloadBanner(
                 )
             }
 
-            is ModelState.Error -> {
+            is DownloadState.Error -> {
                 Text(
                     text = stringResource(Res.string.voice_model_download_failed),
                     style = MaterialTheme.typography.bodyMedium,

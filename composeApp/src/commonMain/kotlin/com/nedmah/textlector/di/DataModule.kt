@@ -29,9 +29,8 @@ import com.nedmah.textlector.domain.usecase.SaveProgressUseCase
 import com.nedmah.textlector.domain.usecase.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.UpdateLastOpenedUseCase
 import com.nedmah.textlector.domain.usecase.UpdatePreferencesUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DeleteVoiceModelUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DownloadVoiceModelUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.GetVoiceModelsUseCase
+import com.nedmah.textlector.domain.usecase.voice_model.DeletePiperVoiceUseCase
+import com.nedmah.textlector.domain.usecase.voice_model.DownloadPiperVoiceUseCase
 import com.nedmah.textlector.ui.presentation.import_from.ImportViewModel
 import com.nedmah.textlector.ui.presentation.library.LibraryViewModel
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
@@ -85,9 +84,8 @@ val dataModule = module {
     factory { InputTextManuallyUseCase() }
     factory { ImportDocumentUseCase(get()) }
     factory { SaveDocumentUseCase(get(), get()) }
-    factory { GetVoiceModelsUseCase(get()) }
-    factory { DownloadVoiceModelUseCase(get()) }
-    factory { DeleteVoiceModelUseCase(get()) }
+    factory { DownloadPiperVoiceUseCase(get()) }
+    factory { DeletePiperVoiceUseCase(get()) }
     factory { DownloadOcrDataUseCase(get()) }
     factory { RenameDocumentUseCase(get()) }
     factory { RequestReviewIfEligibleUseCase(get(), get()) }

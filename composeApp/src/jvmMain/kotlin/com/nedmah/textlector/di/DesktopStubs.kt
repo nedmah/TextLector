@@ -2,7 +2,7 @@ package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.tts.SherpaOnnxTtsEngine
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.OcrDataRepository
@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.flowOf
 private const val NOT_YET = "Not available on desktop yet"
 
 internal class StubOcrDataRepository : OcrDataRepository {
-    override fun getState(): Flow<ModelState> = flowOf(ModelState.NotDownloaded)
-    override suspend fun download(): Flow<ModelState> = flowOf(ModelState.Error(NOT_YET))
+    override fun getState(): Flow<DownloadState> = flowOf(DownloadState.NotDownloaded)
+    override suspend fun download(): Flow<DownloadState> = flowOf(DownloadState.Error(NOT_YET))
     override suspend fun delete() = Unit
     override fun isReady(): Boolean = false
 }

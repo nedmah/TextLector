@@ -1,15 +1,15 @@
 package com.nedmah.textlector.domain.repository
 
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
 import com.nedmah.textlector.domain.model.PiperVoice
 import kotlinx.coroutines.flow.Flow
 
-interface VoiceModelRepository {
+interface PiperVoiceRepository {
 
-    fun getModelState(id: String): Flow<ModelState>
+    fun getModelState(id: String): Flow<DownloadState>
 
-    fun downloadModel(model: PiperVoice): Flow<ModelState>
+    fun downloadModel(model: PiperVoice): Flow<DownloadState>
 
     // null if not downloaded
     fun getModelPath(id: String): PiperModelPaths?

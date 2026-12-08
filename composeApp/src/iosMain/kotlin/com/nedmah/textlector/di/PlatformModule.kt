@@ -11,10 +11,10 @@ import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.IosOcrDataRepository
-import com.nedmah.textlector.data.repository.IosVoiceModelRepositoryImpl
+import com.nedmah.textlector.data.repository.IosPiperVoiceRepository
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.ObservableSettings
 import org.koin.dsl.module
@@ -24,7 +24,7 @@ actual val platformModule = module {
     single { DatabaseDriverFactory() }
     single<ObservableSettings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
     single { FileReader() }
-    single<VoiceModelRepository> { IosVoiceModelRepositoryImpl() }
+    single<PiperVoiceRepository> { IosPiperVoiceRepository() }
     single<ReviewRequester> { IosReviewRequester() }
     single(createdAtStart = true) { IosNowPlaying(get()) }
     single(createdAtStart = true) { IosPlaybackInterruptions(get()) }

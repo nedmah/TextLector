@@ -1,7 +1,7 @@
 package com.nedmah.textlector.ui.presentation.import_from
 
 import com.nedmah.textlector.domain.model.ImportProgress
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.ProcessedDocument
 
 data class ImportState(
@@ -15,6 +15,6 @@ data class ImportState(
     val processedDocument: ProcessedDocument? = null,
     val shouldLaunchCamera: Boolean = false,
     val showOcrDownloadDialog: Boolean = false,
-    val ocrDataState: ModelState = ModelState.NotDownloaded,
+    val ocrDataState: DownloadState = DownloadState.NotDownloaded,
 ) {
 }

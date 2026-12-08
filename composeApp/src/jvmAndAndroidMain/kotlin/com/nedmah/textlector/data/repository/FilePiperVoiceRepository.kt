@@ -2,11 +2,11 @@ package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
 import com.nedmah.textlector.domain.model.PiperVoice
 import com.nedmah.textlector.domain.model.PiperVoices
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,9 +21,9 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 
-class FileVoiceModelRepository(
+class FilePiperVoiceRepository(
     filesDir: File
-) : VoiceModelRepository {
+) : PiperVoiceRepository {
 
     private val modelsDir = File(filesDir, "tts_models").also { it.mkdirs() }
     private val espeakDir = File(modelsDir, "espeak-ng-data")  // keep this file separately bc it duplicates in models
@@ -32,17 +32,17 @@ class FileVoiceModelRepository(
         model.id to MutableStateFlow(resolveInitialState(model.id))
     }
 
-    private fun resolveInitialState(id: String): ModelState {
+    private fun resolveInitialState(id: String): DownloadState {
         val model = PiperVoices.getById(id)
         val onnxFile = File(modelsDir, "${model.modelDirName}/${model.onnxFileName}")
-        return if (onnxFile.exists() && espeakDir.exists()) ModelState.Ready
-        else ModelState.NotDownloaded
+        return if (onnxFile.exists() && espeakDir.exists()) DownloadState.Ready
+        else DownloadState.NotDownloaded
     }
 
-    override fun getModelState(id: String): Flow<ModelState> =
+    override fun getModelState(id: String): Flow<DownloadState> =
         stateFlows.getValue(id).asStateFlow()
 
-    override fun downloadModel(model: PiperVoice): Flow<ModelState> = flow {
+    override fun downloadModel(model: PiperVoice): Flow<DownloadState> = flow {
         val stateFlow = stateFlows.getValue(model.id)
 
         try {
@@ -50,8 +50,8 @@ class FileVoiceModelRepository(
 
             // espeak-ng-data
             if (!espeakDir.exists()) {
-                stateFlow.value = ModelState.Downloading(0f)
-                emit(ModelState.Downloading(0f))
+                stateFlow.value = DownloadState.Downloading(0f)
+                emit(DownloadState.Downloading(0f))
                 downloadAndExtractEspeak()
             }
 
@@ -65,15 +65,15 @@ class FileVoiceModelRepository(
             val onnxFile = File(modelDir, model.onnxFileName)
             if (!onnxFile.exists()) {
                 HttpFileDownloader.download(model.onnxUrl, onnxFile) { downloaded, total ->
-                    stateFlow.value = ModelState.Downloading(0.1f + downloaded.toFloat() / total * 0.9f)
+                    stateFlow.value = DownloadState.Downloading(0.1f + downloaded.toFloat() / total * 0.9f)
                 }
             }
 
-            stateFlow.value = ModelState.Ready
-            emit(ModelState.Ready)
+            stateFlow.value = DownloadState.Ready
+            emit(DownloadState.Ready)
 
         } catch (e: Exception) {
-            val error = ModelState.Error(e.message ?: "Download failed")
+            val error = DownloadState.Error(e.message ?: "Download failed")
             stateFlow.value = error
             CrashReporter.recordException(e, "downloadModel failed: ${model.id}")
             emit(error)
@@ -98,7 +98,7 @@ class FileVoiceModelRepository(
             runCatching {
                 val model = PiperVoices.getById(id)
                 File(modelsDir, model.modelDirName).deleteRecursively()
-                stateFlows.getValue(id).value = ModelState.NotDownloaded
+                stateFlows.getValue(id).value = DownloadState.NotDownloaded
             }
         }
 

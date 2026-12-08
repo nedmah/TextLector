@@ -9,11 +9,11 @@ import ComposeApp
 @objc class IosSherpaEngine: NSObject, SherpaOnnxTtsEngine {
 
     private let bridge = SherpaOnnxTtsBridge()
-    private let repository: IosVoiceModelRepositoryImpl
+    private let repository: IosPiperVoiceRepository
     private var isModelLoaded = false
     private var paragraphs: [ComposeApp.LectorParagraph] = []
 
-    init(repository: IosVoiceModelRepositoryImpl) {
+    init(repository: IosPiperVoiceRepository) {
         self.repository = repository
     }
 

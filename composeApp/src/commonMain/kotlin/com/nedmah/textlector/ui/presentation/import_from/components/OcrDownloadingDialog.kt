@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.action_retry
@@ -28,19 +28,19 @@ import textlector.composeapp.generated.resources.import_ocr_title
 
 @Composable
 fun OcrDownloadDialog(
-    state: ModelState,
+    state: DownloadState,
     onDownload: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = {
-            if (state !is ModelState.Downloading) onDismiss()
+            if (state !is DownloadState.Downloading) onDismiss()
         },
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
                 text = when (state) {
-                    is ModelState.Error -> stringResource(Res.string.import_ocr_download_failed)
+                    is DownloadState.Error -> stringResource(Res.string.import_ocr_download_failed)
                     else -> stringResource(Res.string.import_ocr_title)
                 },
                 style = MaterialTheme.typography.headlineSmall
@@ -50,13 +50,13 @@ fun OcrDownloadDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = when (state) {
-                        is ModelState.NotDownloaded ->
+                        is DownloadState.NotDownloaded ->
                             stringResource(Res.string.import_ocr_subtitle)
 
-                        is ModelState.Downloading ->
+                        is DownloadState.Downloading ->
                             stringResource(Res.string.import_ocr_downloading)
 
-                        is ModelState.Error ->
+                        is DownloadState.Error ->
                             stringResource(Res.string.import_ocr_download_error, state.message)
 
                         else -> ""
@@ -65,7 +65,7 @@ fun OcrDownloadDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (state is ModelState.Downloading) {
+                if (state is DownloadState.Downloading) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         LinearProgressIndicator(
                             progress = { state.progress },
@@ -86,17 +86,17 @@ fun OcrDownloadDialog(
             }
         },
         confirmButton = {
-            if (state !is ModelState.Downloading) {
+            if (state !is DownloadState.Downloading) {
                 Button(onClick = onDownload) {
                     Text(
-                        text = if (state is ModelState.Error) stringResource(Res.string.action_retry)
+                        text = if (state is DownloadState.Error) stringResource(Res.string.action_retry)
                         else stringResource(Res.string.import_ocr_download)
                     )
                 }
             }
         },
         dismissButton = {
-            if (state !is ModelState.Downloading) {
+            if (state !is DownloadState.Downloading) {
                 TextButton(onClick = onDismiss) {
                     Text("Cancel")
                 }

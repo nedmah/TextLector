@@ -9,7 +9,7 @@ import com.nedmah.textlector.common.platfrom.tts.WavCodec
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.PiperModelPaths
 import com.nedmah.textlector.domain.model.VoiceRequest
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class DesktopPiperTtsEngine(
-    private val modelRepository: VoiceModelRepository,
+    private val modelRepository: PiperVoiceRepository,
 ) : SherpaOnnxTtsEngine {
 
     private var tts: OfflineTts? = null

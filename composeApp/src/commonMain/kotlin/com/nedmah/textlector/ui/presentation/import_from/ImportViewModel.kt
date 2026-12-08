@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.data.source.UrlContentFetcher
 import com.nedmah.textlector.domain.model.ImportProgress
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.SourceType
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import com.nedmah.textlector.domain.usecase.DownloadOcrDataUseCase
@@ -111,7 +111,7 @@ class ImportViewModel(
             ocrDataRepository.getState().collect { modelState ->
                 _state.update { it.copy(ocrDataState = modelState) }
 
-                if (modelState is ModelState.Ready && _state.value.showOcrDownloadDialog) {
+                if (modelState is DownloadState.Ready && _state.value.showOcrDownloadDialog) {
                     _state.update {
                         it.copy(
                             showOcrDownloadDialog = false,

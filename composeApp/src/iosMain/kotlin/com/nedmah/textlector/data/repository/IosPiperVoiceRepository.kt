@@ -1,11 +1,11 @@
 package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.di.IosEngineHolder
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
 import com.nedmah.textlector.domain.model.PiperVoice
 import com.nedmah.textlector.domain.model.PiperVoices
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +22,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 @OptIn(ExperimentalForeignApi::class)
-class IosVoiceModelRepositoryImpl : VoiceModelRepository {
+class IosPiperVoiceRepository : PiperVoiceRepository {
 
     private val fileManager = NSFileManager.defaultManager
     private val docsDir = fileManager
@@ -38,20 +38,20 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         fileManager.createDirectoryAtURL(modelsDir, true, null, null)
     }
 
-    private fun resolveInitialState(id: String): ModelState {
+    private fun resolveInitialState(id: String): DownloadState {
         val model = PiperVoices.getById(id)
         val onnxFile = modelsDir
             .URLByAppendingPathComponent(model.modelDirName)!!
             .URLByAppendingPathComponent(model.onnxFileName)!!
 
-        return if (fileManager.fileExistsAtPath(onnxFile.path!!)) ModelState.Ready
-        else ModelState.NotDownloaded
+        return if (fileManager.fileExistsAtPath(onnxFile.path!!)) DownloadState.Ready
+        else DownloadState.NotDownloaded
     }
 
-    override fun getModelState(id: String): Flow<ModelState> =
+    override fun getModelState(id: String): Flow<DownloadState> =
         stateFlows.getValue(id).asStateFlow()
 
-    override fun downloadModel(model: PiperVoice): Flow<ModelState> = flow {
+    override fun downloadModel(model: PiperVoice): Flow<DownloadState> = flow {
         val stateFlow = stateFlows.getValue(model.id)
         try {
             val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
@@ -76,21 +76,21 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
 
             val onnxFile = modelDir.URLByAppendingPathComponent(model.onnxFileName)!!
             if (!fileManager.fileExistsAtPath(onnxFile.path!!)) {
-                stateFlow.value = ModelState.Downloading(0.1f)
-                emit(ModelState.Downloading(0.1f))
+                stateFlow.value = DownloadState.Downloading(0.1f)
+                emit(DownloadState.Downloading(0.1f))
                 downloadOnnxWithProgress(
                     url = model.onnxUrl,
                     destPath = onnxFile.path!!
                 ) { progress ->
-                    stateFlow.value = ModelState.Downloading(0.1f + progress * 0.9f)
+                    stateFlow.value = DownloadState.Downloading(0.1f + progress * 0.9f)
                 }
             }
 
-            stateFlow.value = ModelState.Ready
-            emit(ModelState.Ready)
+            stateFlow.value = DownloadState.Ready
+            emit(DownloadState.Ready)
 
         } catch (e: Exception) {
-            val error = ModelState.Error(e.message ?: "Download failed")
+            val error = DownloadState.Error(e.message ?: "Download failed")
             stateFlow.value = error
             emit(error)
         }
@@ -114,7 +114,7 @@ class IosVoiceModelRepositoryImpl : VoiceModelRepository {
         val model = PiperVoices.getById(id)
         val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
         fileManager.removeItemAtURL(modelDir, null)
-        stateFlows.getValue(id).value = ModelState.NotDownloaded
+        stateFlows.getValue(id).value = DownloadState.NotDownloaded
     }
 
     override fun isEspeakDataReady(): Boolean = true

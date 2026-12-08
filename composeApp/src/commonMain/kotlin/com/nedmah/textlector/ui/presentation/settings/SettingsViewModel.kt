@@ -3,13 +3,13 @@ package com.nedmah.textlector.ui.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.tts.TtsEngine
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.UpdatePreferencesUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DeleteVoiceModelUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DownloadVoiceModelUseCase
+import com.nedmah.textlector.domain.usecase.voice_model.DeletePiperVoiceUseCase
+import com.nedmah.textlector.domain.usecase.voice_model.DownloadPiperVoiceUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val getPreferencesUseCase: GetPreferencesUseCase,
     private val updatePreferencesUseCase: UpdatePreferencesUseCase,
-    private val downloadVoiceModelUseCase: DownloadVoiceModelUseCase,
-    private val deleteVoiceModelUseCase: DeleteVoiceModelUseCase,
-    private val modelRepository: VoiceModelRepository,
+    private val downloadPiperVoiceUseCase: DownloadPiperVoiceUseCase,
+    private val deletePiperVoiceUseCase: DeletePiperVoiceUseCase,
+    private val modelRepository: PiperVoiceRepository,
     private val supertonicRepository: SupertonicRepository,
     private val ttsEngine: TtsEngine
 ) : ViewModel() {
@@ -95,10 +95,10 @@ class SettingsViewModel(
         if (downloadJob?.isActive == true) return
         val id = currentVoiceId() ?: return
         downloadJob = viewModelScope.launch {
-            downloadVoiceModelUseCase(id).collect { modelState ->
+            downloadPiperVoiceUseCase(id).collect { modelState ->
                 _state.update { it.copy(currentVoiceState = modelState) }
 
-                if (modelState is ModelState.Ready) {
+                if (modelState is DownloadState.Ready) {
                     ttsEngine.loadVoice(_state.value.preferences.voiceRequest())
                 }
             }
@@ -108,7 +108,7 @@ class SettingsViewModel(
     private fun deleteSherpaVoice() {
         viewModelScope.launch {
             val id = currentVoiceId() ?: return@launch
-            deleteVoiceModelUseCase(id)
+            deletePiperVoiceUseCase(id)
         }
     }
 
