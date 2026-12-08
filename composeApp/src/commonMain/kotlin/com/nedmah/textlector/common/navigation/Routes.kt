@@ -25,3 +25,6 @@ data object ReadingSettingsRoute
 
 @Serializable
 data object AppearanceSettingsRoute
+
+@Serializable
+data object LanguagePickerRoute

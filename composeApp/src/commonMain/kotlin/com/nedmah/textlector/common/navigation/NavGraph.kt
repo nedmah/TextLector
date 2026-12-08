@@ -14,6 +14,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -34,7 +35,10 @@ import com.nedmah.textlector.ui.presentation.settings.SettingsScreenRoot
 import com.nedmah.textlector.ui.presentation.settings.appearance.AppearanceSettingsScreenRoot
 import com.nedmah.textlector.ui.presentation.settings.reading.ReadingSettingsScreenRoot
 import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsViewModel
+import com.nedmah.textlector.ui.presentation.settings.voice.language.LanguagePickerScreenRoot
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun TextLectorNavGraph() {
@@ -155,7 +159,21 @@ fun TextLectorNavGraph() {
                                     }
                                 }
                                 composable<VoiceSettingsRoute> {
-                                    ReadableWidthBox { VoiceSettingsScreenRoot(onBack = navController::popBackStack) }
+                                    ReadableWidthBox {
+                                        VoiceSettingsScreenRoot(
+                                            onBack = navController::popBackStack,
+                                            onOpenLanguages = { navController.navigate(LanguagePickerRoute) },
+                                        )
+                                    }
+                                }
+                                composable<LanguagePickerRoute> { entry ->
+                                    val voiceEntry = remember(entry) { navController.getBackStackEntry(VoiceSettingsRoute) }
+                                    ReadableWidthBox {
+                                        LanguagePickerScreenRoot(
+                                            onBack = navController::popBackStack,
+                                            viewModel = koinViewModel<VoiceSettingsViewModel>(viewModelStoreOwner = voiceEntry),
+                                        )
+                                    }
                                 }
                                 composable<ReadingSettingsRoute> {
                                     ReadableWidthBox { ReadingSettingsScreenRoot(onBack = navController::popBackStack) }

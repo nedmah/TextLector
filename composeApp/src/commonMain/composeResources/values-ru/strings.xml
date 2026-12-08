@@ -93,6 +93,9 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_font_size_summary">Шрифт %1$d</string>
+    <string name="settings_reading_language">Язык чтения</string>
+    <string name="settings_language_search">Поиск языка</string>
+    <string name="settings_language_not_found">Языки не найдены</string>
 
     <!-- Voice Model -->
     <string name="voice_model_ready">Голосовая модель готова</string>

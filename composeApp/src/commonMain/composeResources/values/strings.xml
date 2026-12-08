@@ -91,6 +91,9 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_font_size_summary">Font %1$d</string>
+    <string name="settings_reading_language">Reading language</string>
+    <string name="settings_language_search">Search languages</string>
+    <string name="settings_language_not_found">No languages found</string>
 
     <!-- Voice Model -->
     <string name="voice_model_ready">Voice model ready</string>

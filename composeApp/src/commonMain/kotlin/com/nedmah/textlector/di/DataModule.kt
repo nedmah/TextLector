@@ -36,6 +36,7 @@ import com.nedmah.textlector.ui.presentation.library.LibraryViewModel
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
 import com.nedmah.textlector.ui.presentation.reader.ReaderViewModel
 import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
+import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -122,14 +123,25 @@ val dataModule = module {
             get()
         )
     }
-    factory {
+    viewModel {
         SettingsViewModel(
             get(),
             get(),
             get(),
             get(),
             get(),
+            get()
+        )
+    }
+    viewModel {
+        VoiceSettingsViewModel(
             get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get()
         )
     }
 }
