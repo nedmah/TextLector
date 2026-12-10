@@ -66,24 +66,12 @@
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
-    <string name="settings_section_voice">ГОЛОС</string>
-    <string name="settings_section_engine">ДВИЖОК</string>
-    <string name="settings_section_language">ЯЗЫК ГОЛОСА</string>
-    <string name="settings_section_appearance">ВНЕШНИЙ ВИД</string>
     <string name="settings_section_playback_speed">СКОРОСТЬ ЧТЕНИЯ</string>
     <string name="settings_section_font_size">РАЗМЕР ШРИФТА</string>
-    <string name="settings_section_voice_language">ЯЗЫК ЧТЕНИЯ</string>
     <string name="settings_dark_mode">Тёмная тема</string>
-    <string name="settings_engine_title">Аудио движок</string>
-    <string name="settings_engine_subtitle">Выберите TTS движок для чтения</string>
     <string name="settings_engine_system_title">Системный TTS</string>
-    <string name="settings_engine_system_subtitle">Использует встроенный голос устройства</string>
     <string name="settings_engine_piper_title">Piper</string>
-    <string name="settings_engine_piper_subtitle">Высококачественный офлайн нейронный TTS</string>
     <string name="settings_engine_supertonic_title">Супертоник</string>
-    <string name="settings_engine_supertonic_subtitle">Лучшее качество нейронного синтеза речи (~145 МБ)</string>
-    <string name="settings_engine_supertonic_not_downloaded">~145 MB · не установлено</string>
-    <string name="settings_voice_language">Язык чтения</string>
     <string name="settings_voice_male">Мужской</string>
     <string name="settings_voice_female">Женский</string>
     <string name="settings_voice_group_supertonic">Supertonic · лучшее качество</string>
@@ -94,10 +82,6 @@
     <string name="settings_voice_size">%1$d МБ</string>
     <string name="settings_voice_needs_voice">Выбранный голос не читает на этом языке. Выберите голос ниже.</string>
     <string name="settings_voice_none_for_language">Для этого языка пока нет голосов.</string>
-    <string name="settings_voice_supertonic_female">Женский %1$d</string>
-    <string name="settings_voice_supertonic_male">Мужской %1$d</string>
-    <string name="settings_voice_show_more">Ещё %1$d голосов</string>
-    <string name="settings_voice_show_fewer">Свернуть</string>
     <string name="settings_voice_variant">Вариант %1$d</string>
     <string name="settings_category_voice">Голос</string>
     <string name="settings_category_reading">Чтение</string>
@@ -124,8 +108,6 @@
     <string name="settings_storage_delete_in_use">Это текущий голос для языка чтения. После удаления выберите другой голос или скачайте этот снова.</string>
 
     <!-- Voice Model -->
-    <string name="voice_model_ready">Голосовая модель готова</string>
-    <string name="voice_model_not_downloaded">Голосовая модель не скачана</string>
     <string name="voice_model_downloading">Загрузка... %1$d%</string>
     <string name="voice_model_download_failed">Ошибка загрузки</string>
 

@@ -2,7 +2,6 @@ package com.nedmah.textlector.ui.presentation.settings.voice
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperVoices
@@ -125,7 +124,7 @@ class VoiceSettingsViewModel(
             val picked = availability.pickVoice(
                 language = language,
                 current = prefs.voice,
-                preferredGender = prefs.speechVoice,
+                preferredGender = prefs.preferredGender,
             ) ?: return@launch
             if (picked != prefs.voice) updatePreferencesUseCase.setVoiceChoice(language, picked)
         }

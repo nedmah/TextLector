@@ -6,6 +6,7 @@ import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
+import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
@@ -37,7 +38,7 @@ private fun log(message: String) {
 /**
  * Single entry point for TTS in the app.
  *
- * Switches between three engines depending on [UserPreferences.engineType]:
+ * Switches between three engines depending on the selected voice ([UserPreferences.voice]):
  * - [TtsEngineType.SYSTEM] — Android system TTS, no buffering
  * - [TtsEngineType.PIPER] — offline VITS via sherpa-onnx, with [TtsQueue]
  * - [TtsEngineType.SUPERTONIC] — offline neural TTS via sherpa-onnx (Supertonic 3), with [TtsQueue]
@@ -177,7 +178,8 @@ class SwitchableTtsEngine(
     }
 
     private suspend fun handleEngineSwitch(prefs: UserPreferences) {
-        val targetEngine = when (prefs.engineType) {
+        val engine = prefs.voice.engine
+        val targetEngine = when (engine) {
             TtsEngineType.SYSTEM -> nativeEngine
             TtsEngineType.PIPER -> sherpaEngine
             TtsEngineType.SUPERTONIC -> supertonicEngine
@@ -190,14 +192,14 @@ class SwitchableTtsEngine(
             targetEngine.loadVoice(request)
             if (targetEngine is SherpaOnnxTtsEngine && ttsQueue == null) ttsQueue = TtsQueue(targetEngine)
             if (voiceChanged) {
-                log("voice changed within ${prefs.engineType}")
+                log("voice changed within $engine")
                 ttsQueue?.clear()
                 _engineChanged.tryEmit(Unit)
             }
             return
         }
 
-        log("switching to ${prefs.engineType}...")
+        log("switching to $engine...")
         active.stop()
         active = targetEngine
         targetEngine.loadVoice(request)
@@ -205,7 +207,7 @@ class SwitchableTtsEngine(
         ttsQueue?.shutdown()
         ttsQueue = if (targetEngine is SherpaOnnxTtsEngine) TtsQueue(targetEngine) else null
 
-        CrashReporter.log("Engine switched to ${prefs.engineType}", tag = "SwitchableTtsEngine")
+        CrashReporter.log("Engine switched to $engine", tag = "SwitchableTtsEngine")
         _engineChanged.tryEmit(Unit)
     }
 
@@ -217,7 +219,7 @@ class SwitchableTtsEngine(
     private suspend fun loadPiperVoiceWhenDownloaded() {
         preferencesRepository.getPreferences()
             .map { prefs ->
-                prefs.voiceRequest().piperVoice?.id?.takeIf { prefs.engineType == TtsEngineType.PIPER }
+                (prefs.voice as? VoiceChoice.Piper)?.modelId
             }
             .distinctUntilChanged()
             .flatMapLatest { id -> id?.let(piperVoiceRepository::getModelState) ?: emptyFlow() }

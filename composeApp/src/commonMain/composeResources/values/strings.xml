@@ -64,17 +64,9 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_section_voice">VOICE PROFILE</string>
-    <string name="settings_section_engine">AUDIO ENGINE</string>
-    <string name="settings_section_language">VOICE LANGUAGE</string>
-    <string name="settings_section_appearance">APPEARANCE</string>
     <string name="settings_section_playback_speed">PLAYBACK SPEED</string>
     <string name="settings_section_font_size">READING FONT SIZE</string>
-    <string name="settings_section_voice_language">VOICE LANGUAGE</string>
     <string name="settings_dark_mode">Dark Mode</string>
-    <string name="settings_engine_title">Audio Engine</string>
-    <string name="settings_engine_subtitle">Choose the TTS engine for reading</string>
-    <string name="settings_voice_language">Voice Language</string>
     <string name="settings_voice_male">Male</string>
     <string name="settings_voice_female">Female</string>
     <string name="settings_voice_group_supertonic">Supertonic · best quality</string>
@@ -85,18 +77,10 @@
     <string name="settings_voice_size">%1$d MB</string>
     <string name="settings_voice_needs_voice">The selected voice can\'t read this language. Choose a voice below.</string>
     <string name="settings_voice_none_for_language">There are no voices for this language yet.</string>
-    <string name="settings_voice_supertonic_female">Female %1$d</string>
-    <string name="settings_voice_supertonic_male">Male %1$d</string>
-    <string name="settings_voice_show_more">%1$d more voices</string>
-    <string name="settings_voice_show_fewer">Show fewer</string>
     <string name="settings_voice_variant">Variant %1$d</string>
     <string name="settings_engine_system_title">System TTS</string>
-    <string name="settings_engine_system_subtitle">Uses your device\'s built-in voice</string>
     <string name="settings_engine_piper_title">Piper</string>
-    <string name="settings_engine_piper_subtitle">High quality offline neural TTS</string>
     <string name="settings_engine_supertonic_title">Supertonic</string>
-    <string name="settings_engine_supertonic_subtitle">Best quality offline neural TTS (~145 MB)</string>
-    <string name="settings_engine_supertonic_not_downloaded">~145 MB · not downloaded</string>
     <string name="settings_category_voice">Voice</string>
     <string name="settings_category_reading">Reading</string>
     <string name="settings_category_appearance">Appearance</string>
@@ -122,8 +106,6 @@
     <string name="settings_storage_delete_in_use">This is the current voice for your reading language. Choose another voice after deleting it, or download it again.</string>
 
     <!-- Voice Model -->
-    <string name="voice_model_ready">Voice model ready</string>
-    <string name="voice_model_not_downloaded">Voice model not downloaded</string>
     <string name="voice_model_downloading">Downloading... %1$d%%</string>
     <string name="voice_model_download_failed">Download failed</string>
 

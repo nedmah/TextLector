@@ -2,23 +2,18 @@ package com.nedmah.textlector.domain.model
 
 data class UserPreferences(
     val speechSpeed: Float,  // 0,5f - 2f
-    val speechVoice: VoiceGender,
     val fontSize: Int,
     val isDarkMode: Boolean?,
     val language: String,
-    val engineType: TtsEngineType = TtsEngineType.SYSTEM,
-    val voice: VoiceChoice = VoiceChoice.resolve(language, null, engineType, speechVoice),
+    val voice: VoiceChoice,
+    val preferredGender: VoiceGender = VoiceGender.MALE, // last voice gender user chose
 ) {
-    fun resolveVoiceId(): String =
-        (voice as? VoiceChoice.Piper)?.modelId ?: PiperVoices.resolve(language, speechVoice).id
-
     fun voiceRequest(): VoiceRequest = VoiceRequest(
         language = language,
-        piperVoice = PiperVoices.findById(resolveVoiceId()),
+        piperVoice = (voice as? VoiceChoice.Piper)?.let { PiperVoices.findById(it.modelId) }
+            ?: PiperVoices.resolve(language, preferredGender),
         supertonicStyle = (voice as? VoiceChoice.Supertonic)?.style
-            ?: SupertonicModel.defaultStyle(speechVoice),
+            ?: SupertonicModel.defaultStyle(preferredGender),
     )
 
-    val useSherpaEngine get() = engineType == TtsEngineType.PIPER
-    val useSupertonicEngine get() = engineType == TtsEngineType.SUPERTONIC
 }

@@ -127,10 +127,6 @@ val dataModule = module {
     viewModel {
         SettingsViewModel(
             get(),
-            get(),
-            get(),
-            get(),
-            get(),
             get()
         )
     }

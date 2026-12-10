@@ -46,10 +46,6 @@ class PreferencesRepositoryImpl(
         pinInitialLanguage()
     }
 
-    override suspend fun setVoiceProfile(type: VoiceGender) =
-        withContext(Dispatchers.IO) {
-            settings.putString(KEY_VOICE_GENDER, type.name)
-        }
 
     override suspend fun setPlaybackSpeed(speed: Float) =
         withContext(Dispatchers.IO) {
@@ -78,9 +74,6 @@ class PreferencesRepositoryImpl(
             voice.gender?.let { settings.putString(KEY_VOICE_GENDER, it.name) }
         }
 
-    override suspend fun setEngineType(type: TtsEngineType) =
-        withContext(Dispatchers.IO) { settings.putString(KEY_ENGINE_TYPE, type.name) }
-
     override suspend fun incrementFinishedDocumentsCount(): Int =
         withContext(Dispatchers.IO) {
             val count = settings.getInt(KEY_FINISHED_DOCUMENTS, 0) + 1
@@ -100,6 +93,7 @@ class PreferencesRepositoryImpl(
             listOf(gender, speed.toString(), fontSize.toString(), darkMode.toString(), language)
         }
 
+        // legacy keys: the last chosen engine and gender, used when a language has no saved voice
         val engineTypeFlow = settings.getStringFlow(KEY_ENGINE_TYPE, defaultEngine.name)
 
         val savedVoiceFlow = settings.getStringFlow(KEY_LANGUAGE, DEFAULT_LANGUAGE)
@@ -114,20 +108,19 @@ class PreferencesRepositoryImpl(
         ) { basic, engineTypeName, (voiceLanguage, savedVoice) ->
             val gender = VoiceGender.valueOf(basic[0])
             val language = basic[4]
-            val engineType = runCatching { TtsEngineType.valueOf(engineTypeName) }
+            val lastEngine = runCatching { TtsEngineType.valueOf(engineTypeName) }
                 .getOrDefault(TtsEngineType.SYSTEM)
                 .takeIf { it != TtsEngineType.SYSTEM || hasSystemTts } ?: TtsEngineType.PIPER
             val saved = VoiceChoice.decode(savedVoice.takeIf { voiceLanguage == language })
                 ?.takeIf { it != VoiceChoice.System || hasSystemTts }
 
             UserPreferences(
-                speechVoice = gender,
+                preferredGender = gender,
                 speechSpeed = basic[1].toFloatOrNull()?.takeIf { !it.isNaN() } ?: 1f,
                 fontSize = basic[2].toInt(),
                 isDarkMode = basic[3].toBooleanStrictOrNull(),
                 language = language,
-                engineType = engineType,
-                voice = VoiceChoice.resolve(language, saved, engineType, gender),
+                voice = VoiceChoice.resolve(language, saved, lastEngine, gender),
             )
         }
     }
