@@ -107,6 +107,19 @@
     <string name="settings_reading_language">Reading language</string>
     <string name="settings_language_search">Search languages</string>
     <string name="settings_language_not_found">No languages found</string>
+    <string name="settings_category_storage">Storage</string>
+    <string name="settings_storage_summary">Downloaded voices</string>
+    <string name="settings_storage_total">Models on this device</string>
+    <string name="settings_storage_hint">You can download models again at any time.</string>
+    <string name="settings_storage_group_voices">Voices</string>
+    <string name="settings_storage_supertonic_summary">10 voices · %1$s</string>
+    <string name="settings_storage_piper_summary">Piper · %1$s · %2$s</string>
+    <string name="settings_storage_in_use">in use</string>
+    <string name="settings_storage_empty">No downloaded models. You can download voices in Voice settings.</string>
+    <string name="settings_storage_size_gb">%1$d.%2$d GB</string>
+    <string name="settings_storage_delete_title">Delete %1$s?</string>
+    <string name="settings_storage_delete_text">This frees %1$s. You can download it again later.</string>
+    <string name="settings_storage_delete_in_use">This is the current voice for your reading language. Choose another voice after deleting it, or download it again.</string>
 
     <!-- Voice Model -->
     <string name="voice_model_ready">Voice model ready</string>

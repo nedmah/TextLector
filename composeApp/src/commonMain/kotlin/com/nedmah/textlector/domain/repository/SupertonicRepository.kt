@@ -11,4 +11,6 @@ interface SupertonicRepository {
     fun download()
     fun deleteModel()
     fun getModelPaths(): SupertonicModelPaths? // null if the model isn't fully downloaded
+
+    suspend fun sizeOnDisk(): Long // 0 if not downloaded
 }

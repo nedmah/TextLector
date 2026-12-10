@@ -3,6 +3,7 @@
 package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
+import com.nedmah.textlector.data.util.directorySize
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.SupertonicModel
@@ -12,6 +13,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,8 +22,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSFileType
+import platform.Foundation.NSFileTypeDirectory
+import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 import kotlin.coroutines.resume
@@ -36,7 +43,7 @@ class IosSupertonicRepository : SupertonicRepository {
     ).first() as String
     private val modelDir = "$documentsDir/${SupertonicModel.DIR_NAME}"
     private val legacyDir = "$documentsDir/${SupertonicModel.LEGACY_DIR_NAME}"
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val filesMutex = Mutex() // delete and download never run at the same time
 
     private val _downloadState = MutableStateFlow(
@@ -57,6 +64,10 @@ class IosSupertonicRepository : SupertonicRepository {
         if (!_downloadState.compareAndSet(current, DownloadState.Downloading(0f))) return
 
         scope.launch { filesMutex.withLock { downloadFiles() } }
+    }
+
+    override suspend fun sizeOnDisk(): Long = withContext(Dispatchers.Default) {
+        fileManager.directorySize(modelDir)
     }
 
     private suspend fun downloadFiles() {

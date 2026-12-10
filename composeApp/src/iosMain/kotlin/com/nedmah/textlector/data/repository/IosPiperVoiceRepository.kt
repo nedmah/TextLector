@@ -1,15 +1,18 @@
 package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
+import com.nedmah.textlector.data.util.directorySize
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
+import com.nedmah.textlector.domain.model.PiperStorageUsage
 import com.nedmah.textlector.domain.model.PiperVoice
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +21,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSFileType
+import platform.Foundation.NSFileTypeDirectory
+import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLSession
 import platform.Foundation.NSUserDomainMask
@@ -36,7 +44,8 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
         .URLsForDirectory(NSDocumentDirectory, NSUserDomainMask)
         .first() as NSURL
     private val modelsDir = docsDir.URLByAppendingPathComponent("tts_models")!!
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val espeakDir = modelsDir.URLByAppendingPathComponent("espeak-ng-data")!!
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val downloadMutex = Mutex() // one download at a time bc voices share espeak-ng-data
 
     private val stateFlows = PiperVoices.all.associate { model ->
@@ -45,6 +54,7 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
 
     init {
         fileManager.createDirectoryAtURL(modelsDir, true, null, null)
+        scope.launch { deleteSharedDataIfUnused() }
     }
 
     private fun resolveInitialState(id: String): DownloadState {
@@ -79,7 +89,6 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
             fileManager.createDirectoryAtURL(modelDir, true, null, null)
 
             // espeak-ng-data
-            val espeakDir = modelsDir.URLByAppendingPathComponent("espeak-ng-data")!!
             if (!fileManager.fileExistsAtPath(espeakDir.path!!)) {
                 downloadFile(PiperVoices.ESPEAK_DATA_URL, modelsDir, "espeak-ng-data.tar.bz2")
                 val tarPath = modelsDir.URLByAppendingPathComponent("espeak-ng-data.tar.bz2")!!.path!!
@@ -130,11 +139,26 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
         )
     }
 
-    override suspend fun deleteModel(id: String): Result<Unit> = runCatching {
-        val model = PiperVoices.getById(id)
-        val modelDir = modelsDir.URLByAppendingPathComponent(model.modelDirName)!!
-        fileManager.removeItemAtURL(modelDir, null)
-        stateFlows.getValue(id).value = DownloadState.NotDownloaded
+    override fun deleteModel(id: String) {
+        scope.launch {
+            runCatching {
+                val modelDir = modelsDir.URLByAppendingPathComponent(PiperVoices.getById(id).modelDirName)!!
+                fileManager.removeItemAtURL(modelDir, null)
+                stateFlows.getValue(id).value = DownloadState.NotDownloaded
+                deleteSharedDataIfUnused()
+            }.onFailure { CrashReporter.recordException(it, "delete piper voice failed: $id") }
+        }
+    }
+
+    override suspend fun storageUsage(): PiperStorageUsage = withContext(Dispatchers.IO) {
+        PiperStorageUsage(
+            voices = PiperVoices.all
+                .filter { getModelPath(it.id) != null }
+                .associate {
+                    it.id to fileManager.directorySize((modelsDir.URLByAppendingPathComponent(it.modelDirName)!!.path!!))
+                },
+            sharedBytes = fileManager.directorySize(espeakDir.path!!),
+        )
     }
 
     override fun isEspeakDataReady(): Boolean = true
@@ -180,5 +204,16 @@ class IosPiperVoiceRepository : PiperVoiceRepository {
                 else cont.resumeWithException(Exception("Download failed"))
             }
         ) ?: cont.resumeWithException(Exception("FileDownloader not initialized"))
+    }
+
+    private suspend fun deleteSharedDataIfUnused() {
+        downloadMutex.withLock {
+            val inUse = stateFlows.values.any {
+                it.value is DownloadState.Ready || it.value is DownloadState.Downloading
+            }
+            if (!inUse && fileManager.fileExistsAtPath(espeakDir.path!!)) {
+                fileManager.removeItemAtURL(espeakDir, null)
+            }
+        }
     }
 }

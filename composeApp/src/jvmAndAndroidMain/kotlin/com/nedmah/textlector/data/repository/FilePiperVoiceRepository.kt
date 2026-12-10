@@ -4,6 +4,7 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
+import com.nedmah.textlector.domain.model.PiperStorageUsage
 import com.nedmah.textlector.domain.model.PiperVoice
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
@@ -36,6 +37,10 @@ class FilePiperVoiceRepository(
 
     private val modelDownloadStateFlows = PiperVoices.all.associate { model ->
         model.id to MutableStateFlow(resolveInitialState(model.id))
+    }
+
+    init {
+        scope.launch { deleteSharedDataIfUnused() }
     }
 
     private fun resolveInitialState(id: String): DownloadState {
@@ -74,14 +79,24 @@ class FilePiperVoiceRepository(
         )
     }
 
-    override suspend fun deleteModel(id: String): Result<Unit> =
-        withContext(Dispatchers.IO) {
+    override fun deleteModel(id: String) {
+        scope.launch {
             runCatching {
-                val model = PiperVoices.getById(id)
-                File(modelsDir, model.modelDirName).deleteRecursively()
+                File(modelsDir, PiperVoices.getById(id).modelDirName).deleteRecursively()
                 modelDownloadStateFlows.getValue(id).value = DownloadState.NotDownloaded
-            }
+                deleteSharedDataIfUnused()
+            }.onFailure { CrashReporter.recordException(it, "delete piper voice failed: $id") }
         }
+    }
+
+    override suspend fun storageUsage(): PiperStorageUsage = withContext(Dispatchers.IO) {
+        PiperStorageUsage(
+            voices = PiperVoices.all
+                .filter { getModelPath(it.id) != null }
+                .associate { it.id to File(modelsDir, it.modelDirName).sizeOnDisk() },
+            sharedBytes = espeakDir.sizeOnDisk(),
+        )
+    }
 
     override fun isEspeakDataReady(): Boolean = espeakDir.exists()
 
@@ -147,4 +162,17 @@ class FilePiperVoiceRepository(
             }
         }
     }
+
+    // espeak-ng-data is shared by all voices and deletes with the last one
+    private suspend fun deleteSharedDataIfUnused() {
+        downloadMutex.withLock {
+            val inUse = modelDownloadStateFlows.values.any {
+                it.value is DownloadState.Ready || it.value is DownloadState.Downloading
+            }
+            if (!inUse && espeakDir.exists()) espeakDir.deleteRecursively()
+        }
+    }
+
+    private fun File.sizeOnDisk(): Long =
+        if (!exists()) 0L else walkTopDown().filter { it.isFile }.sumOf { it.length() }
 }

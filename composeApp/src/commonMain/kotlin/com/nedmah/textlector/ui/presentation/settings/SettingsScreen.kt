@@ -17,14 +17,17 @@ import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.ic_book
 import textlector.composeapp.generated.resources.ic_palette
+import textlector.composeapp.generated.resources.ic_storage
 import textlector.composeapp.generated.resources.ic_voice
 import textlector.composeapp.generated.resources.settings_category_appearance
 import textlector.composeapp.generated.resources.settings_category_reading
+import textlector.composeapp.generated.resources.settings_category_storage
 import textlector.composeapp.generated.resources.settings_category_voice
 import textlector.composeapp.generated.resources.settings_engine_piper_title
 import textlector.composeapp.generated.resources.settings_engine_supertonic_title
 import textlector.composeapp.generated.resources.settings_engine_system_title
 import textlector.composeapp.generated.resources.settings_font_size_summary
+import textlector.composeapp.generated.resources.settings_storage_summary
 import textlector.composeapp.generated.resources.settings_theme_dark
 import textlector.composeapp.generated.resources.settings_theme_light
 import textlector.composeapp.generated.resources.settings_theme_system
@@ -37,6 +40,7 @@ fun SettingsScreenRoot(
     onOpenVoice: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenStorage: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -45,6 +49,7 @@ fun SettingsScreenRoot(
         onOpenVoice = onOpenVoice,
         onOpenReading = onOpenReading,
         onOpenAppearance = onOpenAppearance,
+        onOpenStorage = onOpenStorage,
     )
 }
 
@@ -54,6 +59,7 @@ private fun SettingsScreen(
     onOpenVoice: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenStorage: () -> Unit,
 ) {
     SettingsScaffold(title = stringResource(Res.string.settings_title)) {
         SettingsGroup {
@@ -76,6 +82,15 @@ private fun SettingsScreen(
                 summary = appearanceSummary(prefs),
                 icon = painterResource(Res.drawable.ic_palette),
                 onClick = onOpenAppearance
+            )
+        }
+
+        SettingsGroup {
+            SettingsRow(
+                title = stringResource(Res.string.settings_category_storage),
+                summary = stringResource(Res.string.settings_storage_summary),
+                icon = painterResource(Res.drawable.ic_storage),
+                onClick = onOpenStorage
             )
         }
     }

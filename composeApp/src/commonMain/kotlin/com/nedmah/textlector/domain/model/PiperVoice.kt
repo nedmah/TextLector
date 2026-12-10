@@ -116,3 +116,11 @@ object PiperVoices {
         )
     }
 }
+
+data class PiperStorageUsage(
+    val voices: Map<String, Long>, // voice id - bytes on disk
+    val sharedBytes: Long,         // shared file espeak-ng-data
+) {
+    val totalBytes: Long
+        get() = if (voices.isEmpty()) 0L else voices.values.sum() + sharedBytes
+}

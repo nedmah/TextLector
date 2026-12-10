@@ -28,3 +28,6 @@ data object AppearanceSettingsRoute
 
 @Serializable
 data object LanguagePickerRoute
+
+@Serializable
+data object StorageSettingsRoute

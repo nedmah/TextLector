@@ -5,6 +5,5 @@ import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 class DeletePiperVoiceUseCase(
     private val repository: PiperVoiceRepository
 ) {
-    suspend operator fun invoke(id: String): Result<Unit> =
-        repository.deleteModel(id)
+    operator fun invoke(id: String) = repository.deleteModel(id)
 }

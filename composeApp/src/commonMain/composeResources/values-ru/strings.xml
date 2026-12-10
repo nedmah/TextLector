@@ -109,6 +109,19 @@
     <string name="settings_reading_language">Язык чтения</string>
     <string name="settings_language_search">Поиск языка</string>
     <string name="settings_language_not_found">Языки не найдены</string>
+    <string name="settings_category_storage">Хранилище</string>
+    <string name="settings_storage_summary">Скачанные голоса</string>
+    <string name="settings_storage_total">Модели на устройстве</string>
+    <string name="settings_storage_hint">Модели можно скачать заново в любой момент.</string>
+    <string name="settings_storage_group_voices">Голоса</string>
+    <string name="settings_storage_supertonic_summary">10 голосов · %1$s</string>
+    <string name="settings_storage_piper_summary">Piper · %1$s · %2$s</string>
+    <string name="settings_storage_in_use">сейчас</string>
+    <string name="settings_storage_empty">Скачанных моделей нет. Голоса можно скачать в разделе «Голос».</string>
+    <string name="settings_storage_size_gb">%1$d,%2$d ГБ</string>
+    <string name="settings_storage_delete_title">Удалить %1$s?</string>
+    <string name="settings_storage_delete_text">Освободится %1$s. Модель можно скачать снова.</string>
+    <string name="settings_storage_delete_in_use">Это текущий голос для языка чтения. После удаления выберите другой голос или скачайте этот снова.</string>
 
     <!-- Voice Model -->
     <string name="voice_model_ready">Голосовая модель готова</string>

@@ -150,12 +150,7 @@ class VoiceSettingsViewModel(
     private fun delete(voice: VoiceChoice) {
         when (voice) {
             VoiceChoice.System -> Unit
-            is VoiceChoice.Piper -> viewModelScope.launch {
-                deletePiperVoiceUseCase(voice.modelId).onFailure {
-                    CrashReporter.recordException(it, "delete piper voice failed: ${voice.modelId}")
-                }
-            }
-
+            is VoiceChoice.Piper -> deletePiperVoiceUseCase(voice.modelId)
             is VoiceChoice.Supertonic -> supertonicRepository.deleteModel()
         }
     }

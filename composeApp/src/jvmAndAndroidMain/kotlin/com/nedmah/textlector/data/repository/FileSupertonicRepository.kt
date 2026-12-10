@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -44,6 +45,11 @@ class FileSupertonicRepository(
         if (!_downloadState.compareAndSet(current, DownloadState.Downloading(0f))) return
 
         scope.launch { filesMutex.withLock { downloadFiles() } }
+    }
+
+    override suspend fun sizeOnDisk(): Long = withContext(Dispatchers.IO) {
+        if (!modelDir.exists()) 0L
+        else modelDir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
     }
 
     private suspend fun downloadFiles() {
