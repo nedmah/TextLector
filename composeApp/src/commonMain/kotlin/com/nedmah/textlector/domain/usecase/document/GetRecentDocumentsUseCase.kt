@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.usecase
+package com.nedmah.textlector.domain.usecase.document
 
 import com.nedmah.textlector.domain.model.Document
 import com.nedmah.textlector.domain.model.DocumentSortOrder

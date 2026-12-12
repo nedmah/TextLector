@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.usecase
+package com.nedmah.textlector.domain.usecase.importing
 
 import com.benasher44.uuid.uuid4
 import com.nedmah.textlector.common.platform.file.FileReader
@@ -8,10 +8,10 @@ import com.nedmah.textlector.domain.model.ImportProgress
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.ProcessedDocument
 import com.nedmah.textlector.domain.model.SourceType
-import com.nedmah.textlector.domain.util.EpubParser
-import com.nedmah.textlector.domain.util.Fb2Parser
-import com.nedmah.textlector.domain.util.TextDecoder
-import com.nedmah.textlector.domain.util.TextSegmenter
+import com.nedmah.textlector.domain.parser.EpubParser
+import com.nedmah.textlector.domain.parser.Fb2Parser
+import com.nedmah.textlector.domain.parser.TextDecoder
+import com.nedmah.textlector.domain.parser.TextSegmenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow

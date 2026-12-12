@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.util
+package com.nedmah.textlector.ui.format
 
 fun formatMinutes(minutes: Float): String {
     val total = minutes.toInt()

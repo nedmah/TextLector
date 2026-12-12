@@ -2,12 +2,12 @@ package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.tts.TtsEngine
-import com.nedmah.textlector.domain.usecase.GetDocumentUseCase
-import com.nedmah.textlector.domain.usecase.GetParagraphsUseCase
-import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
-import com.nedmah.textlector.domain.usecase.RequestReviewIfEligibleUseCase
-import com.nedmah.textlector.domain.usecase.SaveProgressUseCase
-import com.nedmah.textlector.domain.usecase.UpdateLastOpenedUseCase
+import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
+import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
+import com.nedmah.textlector.domain.usecase.review.RequestReviewIfEligibleUseCase
+import com.nedmah.textlector.domain.usecase.document.SaveProgressUseCase
+import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

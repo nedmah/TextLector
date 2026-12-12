@@ -19,7 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.KeepScreenOn
 import com.nedmah.textlector.common.playback.PlaybackEvent
 import com.nedmah.textlector.common.playback.PlaybackState
-import com.nedmah.textlector.domain.util.formatMinutes
+import com.nedmah.textlector.ui.format.formatMinutes
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
 import com.nedmah.textlector.ui.presentation.reader.components.PlayerControls

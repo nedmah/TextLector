@@ -12,7 +12,7 @@ import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.model.VoiceGender
-import com.nedmah.textlector.domain.util.formatSpeed
+import com.nedmah.textlector.ui.format.formatSpeed
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsIconRowInset

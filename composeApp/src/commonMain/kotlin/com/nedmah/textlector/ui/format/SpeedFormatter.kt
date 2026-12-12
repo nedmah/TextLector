@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.util
+package com.nedmah.textlector.ui.format
 
 import kotlin.math.roundToInt
 

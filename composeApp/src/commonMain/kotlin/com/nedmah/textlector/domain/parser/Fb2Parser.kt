@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.util
+package com.nedmah.textlector.domain.parser
 
 import com.fleeksoft.ksoup.Ksoup
 import com.nedmah.textlector.common.platform.file.decodeWithCharset

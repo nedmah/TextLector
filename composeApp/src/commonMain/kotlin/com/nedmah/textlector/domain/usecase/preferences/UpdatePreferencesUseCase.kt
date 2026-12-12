@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.usecase
+package com.nedmah.textlector.domain.usecase.preferences
 
 import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.VoiceChoice

@@ -8,10 +8,10 @@ import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.ImportProgress
 import com.nedmah.textlector.domain.model.SourceType
 import com.nedmah.textlector.domain.repository.OcrDataRepository
-import com.nedmah.textlector.domain.usecase.DownloadOcrDataUseCase
-import com.nedmah.textlector.domain.usecase.ImportDocumentUseCase
-import com.nedmah.textlector.domain.usecase.InputTextManuallyUseCase
-import com.nedmah.textlector.domain.usecase.SaveDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
+import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
+import com.nedmah.textlector.domain.usecase.importing.SaveDocumentUseCase
 import com.nedmah.textlector.domain.util.FileTitle
 import com.nedmah.textlector.domain.util.UrlValidator
 import com.nedmah.textlector.ui.presentation.import_from.ImportEffect.ShowError

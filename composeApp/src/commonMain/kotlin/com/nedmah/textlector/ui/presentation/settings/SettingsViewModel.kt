@@ -2,8 +2,8 @@ package com.nedmah.textlector.ui.presentation.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
-import com.nedmah.textlector.domain.usecase.UpdatePreferencesUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
+import com.nedmah.textlector.domain.usecase.preferences.UpdatePreferencesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

@@ -11,10 +11,10 @@ import com.nedmah.textlector.domain.model.VoiceAvailability
 import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
-import com.nedmah.textlector.domain.usecase.UpdatePreferencesUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DeletePiperVoiceUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DownloadPiperVoiceUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
+import com.nedmah.textlector.domain.usecase.preferences.UpdatePreferencesUseCase
+import com.nedmah.textlector.domain.usecase.voice.DeletePiperVoiceUseCase
+import com.nedmah.textlector.domain.usecase.voice.DownloadPiperVoiceUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO

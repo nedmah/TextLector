@@ -7,8 +7,8 @@ import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
-import com.nedmah.textlector.domain.usecase.voice_model.DeletePiperVoiceUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
+import com.nedmah.textlector.domain.usecase.voice.DeletePiperVoiceUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

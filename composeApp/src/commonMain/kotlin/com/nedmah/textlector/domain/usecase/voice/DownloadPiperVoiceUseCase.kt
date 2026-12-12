@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.usecase.voice_model
+package com.nedmah.textlector.domain.usecase.voice
 
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 

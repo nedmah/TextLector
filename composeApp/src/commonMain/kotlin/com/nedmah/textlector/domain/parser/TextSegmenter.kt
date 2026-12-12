@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.util
+package com.nedmah.textlector.domain.parser
 
 
 object TextSegmenter {

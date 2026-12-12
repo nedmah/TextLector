@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.usecase
+package com.nedmah.textlector.domain.usecase.review
 
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.domain.repository.PreferencesRepository

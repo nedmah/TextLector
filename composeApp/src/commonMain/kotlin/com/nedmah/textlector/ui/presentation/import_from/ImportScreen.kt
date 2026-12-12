@@ -435,27 +435,27 @@ private fun ProcessButton(
             is ImportProgress.Processing -> Text(
                 text = stringResource(Res.string.import_pages_progress, progress.current, progress.total),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             is ImportProgress.Segmenting -> Text(
                 text = stringResource(Res.string.import_analyzing),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             else -> {
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         strokeWidth = 2.dp
                     )
                 } else {
                     Text(
                         text = stringResource(Res.string.import_process_button),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
