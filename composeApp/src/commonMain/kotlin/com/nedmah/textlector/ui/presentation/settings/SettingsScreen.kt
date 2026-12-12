@@ -6,6 +6,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.languageName
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.SupertonicModel
+import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.model.VoiceGender
@@ -122,10 +123,10 @@ private fun voiceName(voice: VoiceChoice): String = when (voice) {
 @Composable
 private fun appearanceSummary(prefs: UserPreferences): String {
     val theme = stringResource(
-        when (prefs.isDarkMode) {
-            null -> Res.string.settings_theme_system
-            true -> Res.string.settings_theme_dark
-            false -> Res.string.settings_theme_light
+        when (prefs.themeMode) {
+            ThemeMode.SYSTEM -> Res.string.settings_theme_system
+            ThemeMode.LIGHT -> Res.string.settings_theme_light
+            ThemeMode.DARK -> Res.string.settings_theme_dark
         }
     )
     return "$theme · ${stringResource(Res.string.settings_font_size_summary, prefs.fontSize)}"

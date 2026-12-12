@@ -3,7 +3,7 @@ package com.nedmah.textlector.domain.model
 data class UserPreferences(
     val speechSpeed: Float,  // 0,5f - 2f
     val fontSize: Int,
-    val isDarkMode: Boolean?,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: String,
     val voice: VoiceChoice,
     val preferredGender: VoiceGender = VoiceGender.MALE, // last voice gender user chose

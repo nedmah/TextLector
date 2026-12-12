@@ -129,7 +129,6 @@ fun ParagraphItem(
                 style = ReaderParagraphStyle,
                 fontSize = fontSize.sp,
                 color = textColor,
-                lineHeight = 28.sp
             )
 
         }

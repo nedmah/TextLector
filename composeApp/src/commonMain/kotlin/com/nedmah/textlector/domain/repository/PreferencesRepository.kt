@@ -1,5 +1,6 @@
 package com.nedmah.textlector.domain.repository
 
+import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceChoice
 import kotlinx.coroutines.flow.Flow
@@ -10,7 +11,7 @@ interface PreferencesRepository {
 
     suspend fun setFontSize(size: Int)
 
-    suspend fun setDarkMode(mode : Boolean)
+    suspend fun setThemeMode(mode: ThemeMode)
 
     suspend fun setVoiceLanguage(language : String)
 

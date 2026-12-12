@@ -1,6 +1,7 @@
 package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.util.systemLanguageCode
+import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.TtsEngineType
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceChoice
@@ -10,6 +11,7 @@ import com.nedmah.textlector.getPlatform
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.coroutines.getBooleanFlow
+import com.russhwolf.settings.coroutines.getBooleanOrNullFlow
 import com.russhwolf.settings.coroutines.getFloatFlow
 import com.russhwolf.settings.coroutines.getIntFlow
 import com.russhwolf.settings.coroutines.getStringFlow
@@ -32,6 +34,7 @@ class PreferencesRepositoryImpl(
         const val KEY_PLAYBACK_SPEED = "playback_speed"
         const val KEY_FONT_SIZE = "font_size"
         const val KEY_DARK_MODE = "dark_mode"
+        const val KEY_THEME_MODE = "theme_mode"
         const val KEY_LANGUAGE = "language"
         const val KEY_ENGINE_TYPE = "engine_type"
         const val KEY_FINISHED_DOCUMENTS = "finished_documents_count"
@@ -57,9 +60,15 @@ class PreferencesRepositoryImpl(
             settings.putInt(KEY_FONT_SIZE, size)
         }
 
-    override suspend fun setDarkMode(mode: Boolean) =
+    override suspend fun setThemeMode(mode: ThemeMode) =
         withContext(Dispatchers.IO) {
-            settings.putBoolean(KEY_DARK_MODE, mode)
+            settings.putString(KEY_THEME_MODE, mode.key)
+            // the legacy key keeps a rollback to older versions on the same theme
+            when (mode) {
+                ThemeMode.SYSTEM -> settings.remove(KEY_DARK_MODE)
+                ThemeMode.LIGHT -> settings.putBoolean(KEY_DARK_MODE, false)
+                ThemeMode.DARK -> settings.putBoolean(KEY_DARK_MODE, true)
+            }
         }
 
     override suspend fun setVoiceLanguage(language: String) =
@@ -83,14 +92,20 @@ class PreferencesRepositoryImpl(
 
     @OptIn(ExperimentalSettingsApi::class, ExperimentalCoroutinesApi::class)
     override fun getPreferences(): Flow<UserPreferences> {
+        val themeFlow = combine(
+            settings.getStringOrNullFlow(KEY_THEME_MODE),
+            settings.getBooleanOrNullFlow(KEY_DARK_MODE),
+            ::themeModeOf
+        )
+
         val basicFlow = combine(
             settings.getStringFlow(KEY_VOICE_GENDER, VoiceGender.MALE.name),
             settings.getFloatFlow(KEY_PLAYBACK_SPEED, 1f),
             settings.getIntFlow(KEY_FONT_SIZE, 16),
-            settings.getBooleanFlow(KEY_DARK_MODE, false),
+            themeFlow,
             settings.getStringFlow(KEY_LANGUAGE, DEFAULT_LANGUAGE)
-        ) { gender, speed, fontSize, darkMode, language ->
-            listOf(gender, speed.toString(), fontSize.toString(), darkMode.toString(), language)
+        ) { gender, speed, fontSize, themeMode, language ->
+            listOf(gender, speed.toString(), fontSize.toString(), themeMode.key, language)
         }
 
         // legacy keys: the last chosen engine and gender, used when a language has no saved voice
@@ -118,7 +133,7 @@ class PreferencesRepositoryImpl(
                 preferredGender = gender,
                 speechSpeed = basic[1].toFloatOrNull()?.takeIf { !it.isNaN() } ?: 1f,
                 fontSize = basic[2].toInt(),
-                isDarkMode = basic[3].toBooleanStrictOrNull(),
+                themeMode = ThemeMode.fromKey(basic[3]) ?: ThemeMode.SYSTEM,
                 language = language,
                 voice = VoiceChoice.resolve(language, saved, lastEngine, gender),
             )
@@ -145,3 +160,10 @@ internal fun initialLanguage(
 ): String =
     if (isExistingUser && engine != TtsEngineType.SYSTEM) PreferencesRepositoryImpl.DEFAULT_LANGUAGE
     else systemLanguage
+
+internal fun themeModeOf(savedKey: String?, legacyDarkMode: Boolean?): ThemeMode =
+    ThemeMode.fromKey(savedKey) ?: when (legacyDarkMode) {
+        null -> ThemeMode.SYSTEM
+        true -> ThemeMode.DARK
+        false -> ThemeMode.LIGHT
+    }

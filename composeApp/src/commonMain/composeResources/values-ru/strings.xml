@@ -11,7 +11,7 @@
     <string name="action_add_favorite">В избранное</string>
     <string name="action_remove_favorite">Убрать из избранного</string>
     <string name="action_back">Назад</string>
-    <string name="app_name">TextLector</string>
+    <string name="app_name">ТекстЛектор</string>
     <string name="made_by">ПРОЕКТ СОЗДАН @NEDMAH</string>
 
     <!-- Bottom Nav -->
@@ -67,7 +67,6 @@
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
     <string name="settings_section_playback_speed">СКОРОСТЬ ЧТЕНИЯ</string>
-    <string name="settings_section_font_size">РАЗМЕР ШРИФТА</string>
     <string name="settings_dark_mode">Тёмная тема</string>
     <string name="settings_engine_system_title">Системный TTS</string>
     <string name="settings_engine_piper_title">Piper</string>
@@ -106,6 +105,10 @@
     <string name="settings_storage_delete_title">Удалить %1$s?</string>
     <string name="settings_storage_delete_text">Освободится %1$s. Модель можно скачать снова.</string>
     <string name="settings_storage_delete_in_use">Это текущий голос для языка чтения. После удаления выберите другой голос или скачайте этот снова.</string>
+    <string name="settings_section_font_size">Текст в читалке</string>
+    <string name="settings_section_theme">Тема</string>
+    <string name="settings_font_preview_regular">Так будет выглядеть текст, который вы слушаете.</string>
+    <string name="settings_font_preview_current">Текущий абзац подсвечивается, пока его читает голос.</string>
 
     <!-- Voice Model -->
     <string name="voice_model_downloading">Загрузка... %1$d%</string>

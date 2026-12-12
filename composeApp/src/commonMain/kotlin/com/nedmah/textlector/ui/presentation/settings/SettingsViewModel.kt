@@ -29,8 +29,7 @@ class SettingsViewModel(
             is SettingsIntent.SetFontSize ->
                 viewModelScope.launch { updatePreferencesUseCase.setFontSize(intent.size) }
 
-            is SettingsIntent.SetDarkMode ->
-                viewModelScope.launch { updatePreferencesUseCase.setDarkMode(intent.enabled) }
+            is SettingsIntent.SetThemeMode ->  viewModelScope.launch { updatePreferencesUseCase.setThemeMode(intent.mode) }
         }
     }
 
