@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.domain.model.DownloadState
 import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.action_cancel
 import textlector.composeapp.generated.resources.action_retry
 import textlector.composeapp.generated.resources.import_ocr_download
 import textlector.composeapp.generated.resources.import_ocr_download_error
@@ -98,7 +99,7 @@ fun OcrDownloadDialog(
         dismissButton = {
             if (state !is DownloadState.Downloading) {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.action_cancel))
                 }
             }
         }

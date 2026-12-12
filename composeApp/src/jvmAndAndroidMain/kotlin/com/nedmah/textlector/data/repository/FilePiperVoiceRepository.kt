@@ -117,7 +117,9 @@ class FilePiperVoiceRepository(
             val onnxFile = File(modelDir, model.onnxFileName)
             if (!onnxFile.exists()) {
                 HttpFileDownloader.download(model.onnxUrl, onnxFile) { downloaded, total ->
-                    stateFlow.value = DownloadState.Downloading(0.1f + downloaded.toFloat() / total * 0.9f)
+                    val expected = if (total > 0) total else model.sizeBytes
+                    val fraction = (downloaded.toFloat() / expected).coerceIn(0f, 1f)
+                    stateFlow.value = DownloadState.Downloading(0.1f + fraction * 0.9f)
                 }
             }
 

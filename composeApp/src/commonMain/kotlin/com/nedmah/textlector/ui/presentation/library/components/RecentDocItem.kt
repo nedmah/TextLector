@@ -129,7 +129,7 @@ private fun DeleteBackground() {
     ) {
         Icon(
             painter = painterResource(Res.drawable.ic_delete),
-            contentDescription = "Delete",
+            contentDescription = stringResource(Res.string.action_delete),
             tint = MaterialTheme.colorScheme.onError,
             modifier = Modifier.padding(end = 20.dp)
         )
