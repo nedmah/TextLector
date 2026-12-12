@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nedmah.textlector.common.platform.util.KeepScreenOn
 import com.nedmah.textlector.common.playback.PlaybackEvent
 import com.nedmah.textlector.common.playback.PlaybackState
 import com.nedmah.textlector.domain.util.formatMinutes
@@ -41,6 +43,8 @@ fun ReaderScreenRoot(
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    KeepScreenOn(enabled = readerState.keepScreenOn && playerState.isPlaying)
+
     LaunchedEffect(documentId) {
         readerViewModel.onIntent(ReaderIntent.LoadDocument(documentId))
         playerViewModel.onIntent(PlayerIntent.LoadDocument(documentId))
@@ -50,6 +54,7 @@ fun ReaderScreenRoot(
         readerViewModel.effect.collect { effect ->
             when (effect) {
                 ReaderEffect.NavigateBack -> onNavigateBack()
+                is ReaderEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)
             }
         }
     }
@@ -69,6 +74,7 @@ fun ReaderScreenRoot(
     ReaderScreen(
         readerState = readerState,
         playbackState = playerState,
+        snackbarHostState = snackbarHostState,
         onReaderIntent = readerViewModel::onIntent,
         onPlayerIntent = playerViewModel::onIntent
     )
@@ -79,10 +85,12 @@ fun ReaderScreenRoot(
 fun ReaderScreen(
     readerState: ReaderState,
     playbackState: PlaybackState,
+    snackbarHostState: SnackbarHostState,
     onReaderIntent: (ReaderIntent) -> Unit,
     onPlayerIntent: (PlayerIntent) -> Unit
 ){
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             ReaderTopBar(
                 title = readerState.document?.title ?: "",
@@ -136,6 +144,7 @@ fun ReaderScreen(
                     currentParagraphIndex = playbackState.currentParagraphIndex,
                     isPlaying = playbackState.isPlaying,
                     fontSize = readerState.fontSize,
+                    followText = readerState.followText,
                     onReadFromHere = { index ->
                         onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                         if (!playbackState.isPlaying) onPlayerIntent(PlayerIntent.Play)

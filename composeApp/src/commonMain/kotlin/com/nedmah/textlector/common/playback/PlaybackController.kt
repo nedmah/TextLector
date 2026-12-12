@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val PLAYER_LOGS = true
 
@@ -52,6 +53,8 @@ class PlaybackController(
     private var loadDocumentJob: Job? = null
 
     private var currentUtteranceId: Int = 0
+
+    private var paragraphPauseMs: Long = 0L
 
     init {
         observePreferences()
@@ -147,7 +150,10 @@ class PlaybackController(
 
     private fun observePreferences() {
         scope.launch {
-            getPreferencesUseCase().collect { prefs -> setSpeed(prefs.speechSpeed) }
+            getPreferencesUseCase().collect { prefs ->
+                paragraphPauseMs = prefs.paragraphPauseMs.toLong()
+                setSpeed(prefs.speechSpeed)
+            }
         }
 
         scope.launch {
@@ -171,7 +177,8 @@ class PlaybackController(
         }
     }
 
-    private fun play(stopCurrent: Boolean) {
+    // pauseMs is part of playbackJob, so every cancel path also cancels it
+    private fun play(stopCurrent: Boolean, pauseMs: Long = 0L) {
         if (!_state.value.isLoaded) {
             playerLog("play() aborted: isLoaded=false, paragraphs=${_state.value.paragraphs.size}, document=${_state.value.document?.id}")
             return
@@ -181,7 +188,7 @@ class PlaybackController(
             return
         }
         val currentIndex = _state.value.currentParagraphIndex
-        playerLog("play() started: index=$currentIndex, paragraphs=${_state.value.paragraphs.size}")
+        playerLog("play() started: index=$currentIndex, pauseMs=${pauseMs}ms, paragraphs=${_state.value.paragraphs.size}")
 
         CrashReporter.log("play: index=$currentIndex", tag = "PlaybackController")
 
@@ -191,6 +198,8 @@ class PlaybackController(
         _state.update { it.copy(isPlaying = true) }
 
         playbackJob = scope.launch {
+            if (pauseMs > 0) delay(pauseMs.milliseconds)
+
             try {
                 ttsEngine.speak(currentIndex, _state.value.playbackSpeed)
             } catch (e: Exception) {
@@ -227,7 +236,12 @@ class PlaybackController(
         _state.update { it.copy(currentParagraphIndex = safeIndex) }
         scheduleSaveProgress(safeIndex)
 
-        if (wasPlaying) play(stopCurrent = !fromPlayback)
+        if (wasPlaying) {
+            play(
+                stopCurrent = !fromPlayback,
+                pauseMs = if (fromPlayback) paragraphPauseMs else 0L
+            )
+        }
     }
 
     private fun finishPlayback(fromPlayback: Boolean) {

@@ -9,6 +9,12 @@ interface PreferencesRepository {
 
     suspend fun setPlaybackSpeed(speed : Float)
 
+    suspend fun setParagraphPause(pauseMs: Int)
+
+    suspend fun setFollowText(enabled: Boolean)
+
+    suspend fun setKeepScreenOn(enabled: Boolean)
+
     suspend fun setFontSize(size: Int)
 
     suspend fun setThemeMode(mode: ThemeMode)

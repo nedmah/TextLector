@@ -2,7 +2,9 @@ package com.nedmah.textlector.ui.presentation.settings.reading
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,22 +15,45 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nedmah.textlector.domain.model.UserPreferences
+import com.nedmah.textlector.domain.util.formatSpeed
 import com.nedmah.textlector.ui.presentation.settings.SettingsIntent
 import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
+import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsScaffold
+import com.nedmah.textlector.ui.presentation.settings.components.SettingsSwitchRow
 import com.nedmah.textlector.ui.presentation.settings.components.SteppedSlider
+import com.nedmah.textlector.ui.presentation.settings.components.SteppedSliderState
 import com.nedmah.textlector.ui.presentation.settings.components.rememberSteppedSliderState
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.settings_category_reading
+import textlector.composeapp.generated.resources.settings_follow_text
+import textlector.composeapp.generated.resources.settings_follow_text_summary
+import textlector.composeapp.generated.resources.settings_keep_screen_on
+import textlector.composeapp.generated.resources.settings_keep_screen_on_summary
+import textlector.composeapp.generated.resources.settings_paragraph_pause
+import textlector.composeapp.generated.resources.settings_paragraph_pause_none
+import textlector.composeapp.generated.resources.settings_paragraph_pause_seconds
+import textlector.composeapp.generated.resources.settings_section_playback
 import textlector.composeapp.generated.resources.settings_section_playback_speed
+import textlector.composeapp.generated.resources.settings_section_while_reading
+import textlector.composeapp.generated.resources.settings_speed
 import kotlin.math.roundToInt
 
 private const val MinSpeed = 0.5f
 private const val MaxSpeed = 2f
 private const val SpeedStep = 0.25f
+
+private const val MaxPauseSeconds = 2f
+private const val PauseStepSeconds = 0.5f
+private const val MillisPerSecond = 1000f
+
+private val SliderSettingPadding = 16.dp
+private val SliderTitleSpacing = 4.dp
+private val SliderEndLabelSpacing = 12.dp
 
 @Composable
 fun ReadingSettingsScreenRoot(
@@ -36,11 +61,44 @@ fun ReadingSettingsScreenRoot(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    ReadingSettingsScreen(
+        preferences = state.preferences,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+    )
+}
+
+@Composable
+private fun ReadingSettingsScreen(
+    preferences: UserPreferences,
+    onIntent: (SettingsIntent) -> Unit,
+    onBack: () -> Unit,
+) {
     SettingsScaffold(title = stringResource(Res.string.settings_category_reading), onBack = onBack) {
-        SettingsGroup(title = stringResource(Res.string.settings_section_playback_speed)) {
+        SettingsGroup(title = stringResource(Res.string.settings_section_playback)) {
             SpeedSetting(
-                speed = state.preferences.speechSpeed,
-                onSpeedChange = { viewModel.onIntent(SettingsIntent.SetSpeed(it)) }
+                speed = preferences.speechSpeed,
+                onSpeedChange = { onIntent(SettingsIntent.SetSpeed(it)) }
+            )
+            SettingsDivider()
+            ParagraphPauseSetting(
+                pauseMs = preferences.paragraphPauseMs,
+                onPauseChange = { onIntent(SettingsIntent.SetParagraphPause(it)) }
+            )
+        }
+        SettingsGroup(title = stringResource(Res.string.settings_section_while_reading)) {
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_follow_text),
+                summary = stringResource(Res.string.settings_follow_text_summary),
+                checked = preferences.followText,
+                onCheckedChange = { onIntent(SettingsIntent.SetFollowText(it)) }
+            )
+            SettingsDivider()
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_keep_screen_on),
+                summary = stringResource(Res.string.settings_keep_screen_on_summary),
+                checked = preferences.keepScreenOn,
+                onCheckedChange = { onIntent(SettingsIntent.SetKeepScreenOn(it)) }
             )
         }
     }
@@ -48,52 +106,84 @@ fun ReadingSettingsScreenRoot(
 
 @Composable
 private fun SpeedSetting(speed: Float, onSpeedChange: (Float) -> Unit) {
-    val sliderState = rememberSteppedSliderState(
-        committedValue = speed,
-        valueRange = MinSpeed..MaxSpeed,
-        step = SpeedStep,
+    SliderSetting(
+        title = stringResource(Res.string.settings_speed),
+        state = rememberSteppedSliderState(
+            committedValue = speed,
+            valueRange = MinSpeed..MaxSpeed,
+            step = SpeedStep,
+        ),
+        valueLabel = { formatSpeed(it) },
+        onValueCommit = onSpeedChange,
     )
+}
 
-    Column(modifier = Modifier.padding(16.dp)) {
+@Composable
+private fun ParagraphPauseSetting(pauseMs: Int, onPauseChange: (Int) -> Unit) {
+    SliderSetting(
+        title = stringResource(Res.string.settings_paragraph_pause),
+        state = rememberSteppedSliderState(
+            committedValue = pauseMs / MillisPerSecond,
+            valueRange = 0f..MaxPauseSeconds,
+            step = PauseStepSeconds,
+        ),
+        valueLabel = { pauseLabel(it) },
+        onValueCommit = { onPauseChange((it * MillisPerSecond).roundToInt()) },
+    )
+}
+
+@Composable
+private fun SliderSetting(
+    title: String,
+    state: SteppedSliderState,
+    valueLabel: @Composable (Float) -> String,
+    onValueCommit: (Float) -> Unit,
+) {
+    Column(modifier = Modifier.padding(SliderSettingPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = formatSpeed(MinSpeed),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            SteppedSlider(
-                state = sliderState,
-                onValueCommit = onSpeedChange,
-                contentDescription = stringResource(Res.string.settings_section_playback_speed),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 12.dp)
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
             Text(
-                text = formatSpeed(MaxSpeed),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = valueLabel(state.snapped()),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
             )
         }
-        Text(
-            text = formatSpeed(sliderState.snapped()),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
+        Spacer(Modifier.height(SliderTitleSpacing))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SliderEndLabel(valueLabel(state.valueRange.start))
+            SteppedSlider(
+                state = state,
+                onValueCommit = onValueCommit,
+                contentDescription = title,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = SliderEndLabelSpacing)
+            )
+            SliderEndLabel(valueLabel(state.valueRange.endInclusive))
+        }
     }
 }
 
-// 1.0 -> "1×"
-private fun formatSpeed(speed: Float): String {
-    val hundredths = (speed * 100).roundToInt()
-    val whole = hundredths / 100
-    val fraction = hundredths % 100
-    val text = when {
-        fraction == 0 -> "$whole"
-        fraction % 10 == 0 -> "$whole.${fraction / 10}"
-        else -> "$whole.${fraction.toString().padStart(2, '0')}"
-    }
-    return "$text×"
+@Composable
+private fun SliderEndLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun pauseLabel(seconds: Float): String =
+    if (seconds <= 0f) stringResource(Res.string.settings_paragraph_pause_none)
+    else stringResource(Res.string.settings_paragraph_pause_seconds, formatSeconds(seconds))
+
+private fun formatSeconds(seconds: Float): String {
+    val tenths = (seconds * 10).roundToInt()
+    return if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
 }

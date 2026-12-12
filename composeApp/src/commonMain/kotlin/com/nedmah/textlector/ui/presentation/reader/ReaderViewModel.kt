@@ -68,7 +68,13 @@ class ReaderViewModel(
     private fun observePreferences() {
         viewModelScope.launch {
             getPreferencesUseCase().collect { prefs ->
-                _state.update { it.copy(fontSize = prefs.fontSize) }
+                _state.update {
+                    it.copy(
+                        fontSize = prefs.fontSize,
+                        followText = prefs.followText,
+                        keepScreenOn = prefs.keepScreenOn,
+                    )
+                }
             }
         }
     }

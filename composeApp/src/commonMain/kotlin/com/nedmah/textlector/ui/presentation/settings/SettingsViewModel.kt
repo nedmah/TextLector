@@ -22,14 +22,15 @@ class SettingsViewModel(
     }
 
     fun onIntent(intent: SettingsIntent) {
-        when (intent) {
-            is SettingsIntent.SetSpeed ->
-                viewModelScope.launch { updatePreferencesUseCase.setSpeed(intent.speed) }
-
-            is SettingsIntent.SetFontSize ->
-                viewModelScope.launch { updatePreferencesUseCase.setFontSize(intent.size) }
-
-            is SettingsIntent.SetThemeMode ->  viewModelScope.launch { updatePreferencesUseCase.setThemeMode(intent.mode) }
+        viewModelScope.launch {
+            when (intent) {
+                is SettingsIntent.SetSpeed -> updatePreferencesUseCase.setSpeed(intent.speed)
+                is SettingsIntent.SetParagraphPause -> updatePreferencesUseCase.setParagraphPause(intent.pauseMs)
+                is SettingsIntent.SetFollowText -> updatePreferencesUseCase.setFollowText(intent.enabled)
+                is SettingsIntent.SetKeepScreenOn -> updatePreferencesUseCase.setKeepScreenOn(intent.enabled)
+                is SettingsIntent.SetFontSize -> updatePreferencesUseCase.setFontSize(intent.size)
+                is SettingsIntent.SetThemeMode -> updatePreferencesUseCase.setThemeMode(intent.mode)
+            }
         }
     }
 

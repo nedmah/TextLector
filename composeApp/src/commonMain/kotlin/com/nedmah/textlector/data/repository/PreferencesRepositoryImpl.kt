@@ -10,6 +10,7 @@ import com.nedmah.textlector.domain.repository.PreferencesRepository
 import com.nedmah.textlector.getPlatform
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.ObservableSettings
+import com.russhwolf.settings.coroutines.getBooleanFlow
 import com.russhwolf.settings.coroutines.getBooleanOrNullFlow
 import com.russhwolf.settings.coroutines.getFloatFlow
 import com.russhwolf.settings.coroutines.getIntFlow
@@ -31,6 +32,9 @@ class PreferencesRepositoryImpl(
     companion object {
         const val KEY_VOICE_GENDER = "voice_gender"
         const val KEY_PLAYBACK_SPEED = "playback_speed"
+        const val KEY_PARAGRAPH_PAUSE_MS = "paragraph_pause_ms"
+        const val KEY_FOLLOW_TEXT = "follow_text"
+        const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_FONT_SIZE = "font_size"
         const val KEY_DARK_MODE = "dark_mode"
         const val KEY_THEME_MODE = "theme_mode"
@@ -52,6 +56,21 @@ class PreferencesRepositoryImpl(
     override suspend fun setPlaybackSpeed(speed: Float) =
         withContext(Dispatchers.IO) {
             settings.putFloat(KEY_PLAYBACK_SPEED, speed)
+        }
+
+    override suspend fun setParagraphPause(pauseMs: Int) =
+        withContext(Dispatchers.IO) {
+            settings.putInt(KEY_PARAGRAPH_PAUSE_MS, pauseMs.coerceAtLeast(0))
+        }
+
+    override suspend fun setFollowText(enabled: Boolean) =
+        withContext(Dispatchers.IO) {
+            settings.putBoolean(KEY_FOLLOW_TEXT, enabled)
+        }
+
+    override suspend fun setKeepScreenOn(enabled: Boolean) =
+        withContext(Dispatchers.IO) {
+            settings.putBoolean(KEY_KEEP_SCREEN_ON, enabled)
         }
 
     override suspend fun setFontSize(size: Int) =
@@ -107,6 +126,13 @@ class PreferencesRepositoryImpl(
             listOf(gender, speed.toString(), fontSize.toString(), themeMode.key, language)
         }
 
+        val readingBehaviorFlow = combine(
+            settings.getIntFlow(KEY_PARAGRAPH_PAUSE_MS, 0),
+            settings.getBooleanFlow(KEY_FOLLOW_TEXT, true),
+            settings.getBooleanFlow(KEY_KEEP_SCREEN_ON, false),
+            ::ReadingBehavior
+        )
+
         // legacy keys: the last chosen engine and gender, used when a language has no saved voice
         val engineTypeFlow = settings.getStringFlow(KEY_ENGINE_TYPE, defaultEngine.name)
 
@@ -117,9 +143,10 @@ class PreferencesRepositoryImpl(
 
         return combine(
             basicFlow,
+            readingBehaviorFlow,
             engineTypeFlow,
             savedVoiceFlow
-        ) { basic, engineTypeName, (voiceLanguage, savedVoice) ->
+        ) { basic, reading, engineTypeName, (voiceLanguage, savedVoice) ->
             val gender = VoiceGender.valueOf(basic[0])
             val language = basic[4]
             val lastEngine = runCatching { TtsEngineType.valueOf(engineTypeName) }
@@ -135,6 +162,9 @@ class PreferencesRepositoryImpl(
                 themeMode = ThemeMode.fromKey(basic[3]) ?: ThemeMode.SYSTEM,
                 language = language,
                 voice = VoiceChoice.resolve(language, saved, lastEngine, gender),
+                paragraphPauseMs = reading.paragraphPauseMs.coerceAtLeast(0),
+                followText = reading.followText,
+                keepScreenOn = reading.keepScreenOn,
             )
         }
     }
@@ -151,6 +181,12 @@ class PreferencesRepositoryImpl(
         settings.putString(KEY_LANGUAGE, initialLanguage(isExistingUser, engine, systemLanguageCode()))
     }
 }
+
+private data class ReadingBehavior(
+    val paragraphPauseMs: Int,
+    val followText: Boolean,
+    val keepScreenOn: Boolean,
+)
 
 internal fun initialLanguage(
     isExistingUser: Boolean,

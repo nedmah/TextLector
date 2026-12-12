@@ -7,6 +7,9 @@ data class UserPreferences(
     val language: String,
     val voice: VoiceChoice,
     val preferredGender: VoiceGender = VoiceGender.MALE, // last voice gender user chose
+    val paragraphPauseMs: Int = 0,
+    val followText: Boolean = true,
+    val keepScreenOn: Boolean = false,
 ) {
     fun voiceRequest(): VoiceRequest = VoiceRequest(
         language = language,

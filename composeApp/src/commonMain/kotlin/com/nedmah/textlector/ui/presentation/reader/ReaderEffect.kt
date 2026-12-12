@@ -1,7 +1,6 @@
 package com.nedmah.textlector.ui.presentation.reader
 
-interface ReaderEffect {
-    data object NavigateBack : com.nedmah.textlector.ui.presentation.reader.ReaderEffect
-    data class ShowError(val message: String) :
-        com.nedmah.textlector.ui.presentation.reader.ReaderEffect
+sealed interface ReaderEffect {
+    data object NavigateBack : ReaderEffect
+    data class ShowError(val message: String) : ReaderEffect
 }

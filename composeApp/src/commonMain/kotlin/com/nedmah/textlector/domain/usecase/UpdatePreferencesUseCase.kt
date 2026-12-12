@@ -8,6 +8,9 @@ class UpdatePreferencesUseCase(
     private val repository: PreferencesRepository
 ) {
     suspend fun setSpeed(speed: Float) = repository.setPlaybackSpeed(speed)
+    suspend fun setParagraphPause(pauseMs: Int) = repository.setParagraphPause(pauseMs)
+    suspend fun setFollowText(enabled: Boolean) = repository.setFollowText(enabled)
+    suspend fun setKeepScreenOn(enabled: Boolean) = repository.setKeepScreenOn(enabled)
     suspend fun setFontSize(size: Int) = repository.setFontSize(size)
     suspend fun setThemeMode(mode: ThemeMode) = repository.setThemeMode(mode)
     suspend fun setLanguage(language: String) = repository.setVoiceLanguage(language)

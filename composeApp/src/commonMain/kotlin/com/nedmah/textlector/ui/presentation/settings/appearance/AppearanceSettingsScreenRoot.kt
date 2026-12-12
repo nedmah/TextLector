@@ -127,16 +127,15 @@ private fun ThemeMode.label(): StringResource = when (this) {
 
 @Composable
 private fun FontSizeSetting(fontSize: Int, onFontSizeChange: (Int) -> Unit) {
-    var sliderValue by remember(fontSize) { mutableFloatStateOf(fontSize.toFloat()) }
-
     val sliderState = rememberSteppedSliderState(
         committedValue = fontSize.toFloat(),
         valueRange = MinFontSize.toFloat()..MaxFontSize.toFloat(),
         step = FontSizeStep.toFloat(),
     )
+    val previewSize = sliderState.snapped()
 
     Column(modifier = Modifier.padding(16.dp)) {
-        ReaderTextPreview(fontSize = sliderValue)
+        ReaderTextPreview(fontSize = previewSize)
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -161,7 +160,7 @@ private fun FontSizeSetting(fontSize: Int, onFontSizeChange: (Int) -> Unit) {
             )
         }
         Text(
-            text = snapToStep(sliderValue).toString(),
+            text = previewSize.roundToInt().toString(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -169,17 +168,6 @@ private fun FontSizeSetting(fontSize: Int, onFontSizeChange: (Int) -> Unit) {
         )
     }
 }
-
-private fun snapToStep(value: Float): Int =
-    (((value - MinFontSize) / FontSizeStep).roundToInt() * FontSizeStep + MinFontSize)
-        .coerceIn(MinFontSize, MaxFontSize)
-
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-private fun SliderState.fraction(): Float =
-    ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
-
 
 @Composable
 private fun ReaderTextPreview(fontSize: Float) {

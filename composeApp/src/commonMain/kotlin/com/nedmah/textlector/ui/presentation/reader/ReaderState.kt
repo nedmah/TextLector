@@ -7,6 +7,8 @@ data class ReaderState(
     val document: Document? = null,
     val paragraphs: List<Paragraph> = emptyList(),
     val fontSize: Int = 16,
+    val followText: Boolean = true,
+    val keepScreenOn: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null
 )

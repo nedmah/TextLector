@@ -12,6 +12,7 @@ import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.domain.util.formatSpeed
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsIconRowInset
@@ -88,7 +89,7 @@ private fun SettingsScreen(
             SettingsDivider(startInset = SettingsIconRowInset)
             SettingsRow(
                 title = stringResource(Res.string.settings_category_reading),
-                summary = "${prefs.speechSpeed}x",
+                summary = formatSpeed(prefs.speechSpeed),
                 icon = painterResource(Res.drawable.ic_book),
                 onClick = onOpenReading
             )

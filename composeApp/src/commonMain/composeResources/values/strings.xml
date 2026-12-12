@@ -108,6 +108,16 @@
     <string name="settings_font_preview_regular">This is how the text you listen to will look.</string>
     <string name="settings_font_preview_current">The current paragraph is highlighted while the voice reads it.</string>
     <string name="settings_category_about">About</string>
+    <string name="settings_section_playback">PLAYBACK</string>
+    <string name="settings_section_while_reading">WHILE READING</string>
+    <string name="settings_speed">Speed</string>
+    <string name="settings_paragraph_pause">Pause between paragraphs</string>
+    <string name="settings_paragraph_pause_none">None</string>
+    <string name="settings_paragraph_pause_seconds">%1$s s</string>
+    <string name="settings_follow_text">Follow the text</string>
+    <string name="settings_follow_text_summary">Scroll to the paragraph being read</string>
+    <string name="settings_keep_screen_on">Keep screen on</string>
+    <string name="settings_keep_screen_on_summary">While a text is open and playing</string>
     <string name="about_version">Version %1$s (%2$s)</string>
     <string name="about_version_short">Version %1$s</string>
     <string name="about_tagline">An offline reader with no ads. Listen to what\'s hard to read.</string>
