@@ -2,6 +2,7 @@ package com.nedmah.textlector.di
 
 import android.content.Context
 import com.nedmah.textlector.common.platform.file.FileReader
+import com.nedmah.textlector.common.platform.info.androidAppInfo
 import com.nedmah.textlector.common.platform.ocr.AndroidOcrEngine
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.review.ReviewRequester
@@ -30,6 +31,8 @@ actual val platformModule = module {
         val prefs = androidContext().getSharedPreferences("lector_prefs", Context.MODE_PRIVATE)
         SharedPreferencesSettings(prefs)
     }
+
+    single { androidAppInfo() }
 
     single { FileReader(androidContext()) }
     single<OcrEngine> { AndroidOcrEngine(get(), get(), get()) }

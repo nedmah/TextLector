@@ -31,3 +31,6 @@ data object LanguagePickerRoute
 
 @Serializable
 data object StorageSettingsRoute
+
+@Serializable
+data object AboutSettingsRoute

@@ -109,6 +109,18 @@
     <string name="settings_section_theme">Тема</string>
     <string name="settings_font_preview_regular">Так будет выглядеть текст, который вы слушаете.</string>
     <string name="settings_font_preview_current">Текущий абзац подсвечивается, пока его читает голос.</string>
+    <string name="settings_category_about">О приложении</string>
+    <string name="about_version">Версия %1$s (%2$s)</string>
+    <string name="about_version_short">Версия %1$s</string>
+    <string name="about_tagline">Офлайн-читалка без рекламы. Слушайте то, что неудобно читать.</string>
+    <string name="about_source_code">Исходный код</string>
+    <string name="about_source_code_summary">GitHub · Apache-2.0</string>
+    <string name="about_privacy">Политика конфиденциальности</string>
+    <string name="about_rate">Оценить приложение</string>
+    <string name="about_star">Поставить звезду на GitHub</string>
+    <string name="about_feedback">Написать нам</string>
+    <string name="about_email_copied">Почтовое приложение не найдено, адрес скопирован.</string>
+    <string name="about_link_copied">Не удалось открыть ссылку, она скопирована.</string>
 
     <!-- Voice Model -->
     <string name="voice_model_downloading">Загрузка... %1$d%</string>

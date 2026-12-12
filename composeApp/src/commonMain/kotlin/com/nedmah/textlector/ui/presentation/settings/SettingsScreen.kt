@@ -1,9 +1,11 @@
 package com.nedmah.textlector.ui.presentation.settings
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.languageName
+import com.nedmah.textlector.domain.model.AppInfo
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.ThemeMode
@@ -17,12 +19,16 @@ import com.nedmah.textlector.ui.presentation.settings.components.SettingsRow
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsScaffold
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.about_version_short
 import textlector.composeapp.generated.resources.ic_book
+import textlector.composeapp.generated.resources.ic_info
 import textlector.composeapp.generated.resources.ic_palette
 import textlector.composeapp.generated.resources.ic_storage
 import textlector.composeapp.generated.resources.ic_voice
+import textlector.composeapp.generated.resources.settings_category_about
 import textlector.composeapp.generated.resources.settings_category_appearance
 import textlector.composeapp.generated.resources.settings_category_reading
 import textlector.composeapp.generated.resources.settings_category_storage
@@ -45,25 +51,31 @@ fun SettingsScreenRoot(
     onOpenReading: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenStorage: () -> Unit,
+    onOpenAbout: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
+    appInfo: AppInfo = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     SettingsScreen(
         prefs = state.preferences,
+        versionName = appInfo.versionName,
         onOpenVoice = onOpenVoice,
         onOpenReading = onOpenReading,
         onOpenAppearance = onOpenAppearance,
         onOpenStorage = onOpenStorage,
+        onOpenAbout = onOpenAbout,
     )
 }
 
 @Composable
 private fun SettingsScreen(
     prefs: UserPreferences,
+    versionName: String,
     onOpenVoice: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenStorage: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     SettingsScaffold(title = stringResource(Res.string.settings_title)) {
         SettingsGroup {
@@ -95,6 +107,15 @@ private fun SettingsScreen(
                 summary = stringResource(Res.string.settings_storage_summary),
                 icon = painterResource(Res.drawable.ic_storage),
                 onClick = onOpenStorage
+            )
+            SettingsDivider(startInset = SettingsIconRowInset)
+            SettingsRow(
+                title = stringResource(Res.string.settings_category_about),
+                summary = stringResource(Res.string.about_version_short, versionName),
+                icon = painterResource(Res.drawable.ic_info),
+                iconContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = onOpenAbout
             )
         }
     }

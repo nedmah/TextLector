@@ -107,6 +107,18 @@
     <string name="settings_section_theme">Theme</string>
     <string name="settings_font_preview_regular">This is how the text you listen to will look.</string>
     <string name="settings_font_preview_current">The current paragraph is highlighted while the voice reads it.</string>
+    <string name="settings_category_about">About</string>
+    <string name="about_version">Version %1$s (%2$s)</string>
+    <string name="about_version_short">Version %1$s</string>
+    <string name="about_tagline">An offline reader with no ads. Listen to what\'s hard to read.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_source_code_summary">GitHub · Apache-2.0</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_rate">Rate the app</string>
+    <string name="about_star">Star on GitHub</string>
+    <string name="about_feedback">Write to us</string>
+    <string name="about_email_copied">No email app found. The address is copied.</string>
+    <string name="about_link_copied">Couldn\'t open the link. It\'s copied.</string>
 
     <!-- Voice Model -->
     <string name="voice_model_downloading">Downloading... %1$d%%</string>

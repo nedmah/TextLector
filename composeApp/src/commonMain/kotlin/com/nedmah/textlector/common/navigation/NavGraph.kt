@@ -32,6 +32,7 @@ import com.nedmah.textlector.ui.presentation.components.SideNavBar
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
 import com.nedmah.textlector.ui.presentation.settings.SettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.about.AboutSettingsScreenRoot
 import com.nedmah.textlector.ui.presentation.settings.appearance.AppearanceSettingsScreenRoot
 import com.nedmah.textlector.ui.presentation.settings.reading.ReadingSettingsScreenRoot
 import com.nedmah.textlector.ui.presentation.settings.storage.StorageSettingsScreenRoot
@@ -157,6 +158,7 @@ fun TextLectorNavGraph() {
                                             onOpenReading = { navController.navigate(ReadingSettingsRoute) },
                                             onOpenAppearance = { navController.navigate(AppearanceSettingsRoute) },
                                             onOpenStorage = { navController.navigate(StorageSettingsRoute) },
+                                            onOpenAbout = { navController.navigate(AboutSettingsRoute) },
                                         )
                                     }
                                 }
@@ -185,6 +187,9 @@ fun TextLectorNavGraph() {
                                 }
                                 composable<StorageSettingsRoute> {
                                     ReadableWidthBox { StorageSettingsScreenRoot(onBack = navController::popBackStack) }
+                                }
+                                composable<AboutSettingsRoute> {
+                                    ReadableWidthBox { AboutSettingsScreenRoot(onBack = navController::popBackStack) }
                                 }
                             }
                         }

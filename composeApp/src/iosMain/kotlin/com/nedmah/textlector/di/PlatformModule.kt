@@ -1,6 +1,7 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.file.FileReader
+import com.nedmah.textlector.common.platform.info.iosAppInfo
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.playback.IosNowPlaying
 import com.nedmah.textlector.common.platform.playback.IosPlaybackInterruptions
@@ -23,6 +24,9 @@ import platform.Foundation.NSUserDefaults
 actual val platformModule = module {
     single { DatabaseDriverFactory() }
     single<ObservableSettings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
+
+    single { iosAppInfo() }
+
     single { FileReader() }
     single<PiperVoiceRepository> { IosPiperVoiceRepository() }
     single<ReviewRequester> { IosReviewRequester() }

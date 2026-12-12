@@ -2,6 +2,7 @@ package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.file.AppDirs
 import com.nedmah.textlector.common.platform.file.FileReader
+import com.nedmah.textlector.common.platform.info.desktopAppInfo
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.review.DesktopReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
@@ -25,6 +26,9 @@ actual val platformModule = module {
     single<ObservableSettings> {
         PreferencesSettings(Preferences.userRoot().node("com/nedmah/textlector"))
     }
+
+    single { desktopAppInfo() }
+
     single { FileReader() }
 
     single<OcrEngine> { StubOcrEngine() }
