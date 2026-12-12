@@ -29,10 +29,10 @@ class LibraryViewModel(
     private val renameDocumentUseCase: RenameDocumentUseCase
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(_root_ide_package_.com.nedmah.textlector.ui.presentation.library.LibraryState())
+    private val _state = MutableStateFlow(LibraryState())
     val state = _state.asStateFlow()
 
-    private val _effect = Channel<com.nedmah.textlector.ui.presentation.library.LibraryEffect>(Channel.BUFFERED)
+    private val _effect = Channel<LibraryEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
     private var searchJob : Job? = null
@@ -43,7 +43,7 @@ class LibraryViewModel(
         loadDocuments()
     }
 
-    fun onEvent(intent: com.nedmah.textlector.ui.presentation.library.LibraryIntent){
+    fun onEvent(intent: LibraryIntent){
         when(intent){
             is LibraryIntent.ToggleFavorite -> toggleFavorite(intent.id, intent.isFavorite)
             is LibraryIntent.SearchDocuments -> searchForDocs(intent.query)
@@ -106,13 +106,13 @@ class LibraryViewModel(
     private fun selectDocument(id: String) {
         viewModelScope.launch {
             updateLastOpenedUseCase(id)
-            sendEffect(_root_ide_package_.com.nedmah.textlector.ui.presentation.library.LibraryEffect.NavigateToReader(id))
+            sendEffect(LibraryEffect.NavigateToReader(id))
         }
     }
 
     private fun toggleFavorite(id : String, isFavorite : Boolean)= viewModelScope.launch {
         toggleFavoriteUseCase(id, isFavorite)
-            .onFailure { sendEffect(_root_ide_package_.com.nedmah.textlector.ui.presentation.library.LibraryEffect.ShowError(it.message ?: "Error")) }
+            .onFailure { sendEffect(LibraryEffect.ShowError(it.message ?: "Error")) }
     }
 
     private fun changeSortOrder(sortOrder: DocumentSortOrder) {
@@ -138,7 +138,7 @@ class LibraryViewModel(
     }
 
 
-    private fun sendEffect(effect: com.nedmah.textlector.ui.presentation.library.LibraryEffect) {
+    private fun sendEffect(effect: LibraryEffect) {
         viewModelScope.launch { _effect.send(effect) }
     }
 

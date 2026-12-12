@@ -51,7 +51,6 @@ private val FloatingButtonPadding = 16.dp
 fun ReaderContent(
     paragraphs: List<Paragraph>,
     currentParagraphIndex: Int,
-    isPlaying: Boolean,
     fontSize: Int,
     followText: Boolean,
     onReadFromHere: (Int) -> Unit,

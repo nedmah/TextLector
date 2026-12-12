@@ -229,7 +229,7 @@ private fun ImportScreen(
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (isWide) Spacer(modifier = Modifier.height(32.dp)) else TopBar(onSearchClick = {})
+        if (isWide) Spacer(modifier = Modifier.height(32.dp)) else TopBar()
 
         Column(
             modifier = Modifier

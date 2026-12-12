@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platfrom.tts
+package com.nedmah.textlector.common.platform.tts
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

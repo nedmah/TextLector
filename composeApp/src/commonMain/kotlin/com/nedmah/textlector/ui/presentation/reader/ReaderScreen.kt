@@ -142,7 +142,6 @@ fun ReaderScreen(
                 ReaderContent(
                     paragraphs = readerState.paragraphs,
                     currentParagraphIndex = playbackState.currentParagraphIndex,
-                    isPlaying = playbackState.isPlaying,
                     fontSize = readerState.fontSize,
                     followText = readerState.followText,
                     onReadFromHere = { index ->

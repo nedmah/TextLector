@@ -66,9 +66,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
-    <string name="settings_section_playback_speed">СКОРОСТЬ ЧТЕНИЯ</string>
-    <string name="settings_dark_mode">Тёмная тема</string>
-    <string name="settings_engine_system_title">Системный TTS</string>
     <string name="settings_engine_piper_title">Piper</string>
     <string name="settings_engine_supertonic_title">Супертоник</string>
     <string name="settings_voice_male">Мужской</string>

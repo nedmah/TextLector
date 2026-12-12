@@ -139,7 +139,7 @@ private fun LibraryScreen(
         ) {
 
             item {
-                if (isWide) Spacer(modifier = Modifier.height(32.dp)) else TopBar(onSearchClick = { /* later search */ })
+                if (isWide) Spacer(modifier = Modifier.height(32.dp)) else TopBar()
             }
 
             item {
