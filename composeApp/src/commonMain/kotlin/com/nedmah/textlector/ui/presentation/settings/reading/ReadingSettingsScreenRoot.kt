@@ -38,7 +38,6 @@ import textlector.composeapp.generated.resources.settings_paragraph_pause
 import textlector.composeapp.generated.resources.settings_paragraph_pause_none
 import textlector.composeapp.generated.resources.settings_paragraph_pause_seconds
 import textlector.composeapp.generated.resources.settings_section_playback
-import textlector.composeapp.generated.resources.settings_section_playback_speed
 import textlector.composeapp.generated.resources.settings_section_while_reading
 import textlector.composeapp.generated.resources.settings_speed
 import kotlin.math.roundToInt
