@@ -3,7 +3,11 @@ package com.nedmah.textlector.common.platform.review
 import android.content.Context
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import ru.rustore.sdk.core.tasks.Task
 import ru.rustore.sdk.review.RuStoreReviewManagerFactory
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 class StoreReviewRequester(context: Context) : ReviewRequester {
 
@@ -11,8 +15,8 @@ class StoreReviewRequester(context: Context) : ReviewRequester {
 
     override suspend fun requestReview() {
         try {
-            val reviewInfo = manager.requestReviewFlow().await()
-            manager.launchReviewFlow(reviewInfo).await()
+            val reviewInfo = manager.requestReviewFlow().awaitResult()
+            manager.launchReviewFlow(reviewInfo).awaitResult()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -22,4 +26,10 @@ class StoreReviewRequester(context: Context) : ReviewRequester {
         }
     }
 
+}
+
+// sdk's Task.await() blocks the calling thread on a latch
+private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { result -> if (cont.isActive) cont.resume(result) }
+    addOnFailureListener { error -> if (cont.isActive) cont.resumeWithException(error) }
 }
