@@ -12,6 +12,7 @@ import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.domain.model.VoiceChoice
 import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.ui.format.formatSeconds
 import com.nedmah.textlector.ui.format.formatSpeed
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
@@ -37,6 +38,9 @@ import textlector.composeapp.generated.resources.settings_category_voice
 import textlector.composeapp.generated.resources.settings_engine_piper_title
 import textlector.composeapp.generated.resources.settings_engine_supertonic_title
 import textlector.composeapp.generated.resources.settings_font_size_summary
+import textlector.composeapp.generated.resources.settings_paragraph_pause_seconds
+import textlector.composeapp.generated.resources.settings_reading_no_pause_summary
+import textlector.composeapp.generated.resources.settings_reading_pause_summary
 import textlector.composeapp.generated.resources.settings_storage_summary
 import textlector.composeapp.generated.resources.settings_theme_dark
 import textlector.composeapp.generated.resources.settings_theme_light
@@ -45,6 +49,8 @@ import textlector.composeapp.generated.resources.settings_title
 import textlector.composeapp.generated.resources.settings_voice_female
 import textlector.composeapp.generated.resources.settings_voice_male
 import textlector.composeapp.generated.resources.settings_voice_system_name
+
+private const val MILLIS_PER_SECOND = 1000f
 
 @Composable
 fun SettingsScreenRoot(
@@ -89,7 +95,7 @@ private fun SettingsScreen(
             SettingsDivider(startInset = SettingsIconRowInset)
             SettingsRow(
                 title = stringResource(Res.string.settings_category_reading),
-                summary = formatSpeed(prefs.speechSpeed),
+                summary = readingSummary(prefs),
                 icon = painterResource(Res.drawable.ic_book),
                 onClick = onOpenReading
             )
@@ -152,4 +158,18 @@ private fun appearanceSummary(prefs: UserPreferences): String {
         }
     )
     return "$theme · ${stringResource(Res.string.settings_font_size_summary, prefs.fontSize)}"
+}
+
+@Composable
+private fun readingSummary(prefs: UserPreferences): String {
+    val pause = if (prefs.paragraphPauseMs <= 0) {
+        stringResource(Res.string.settings_reading_no_pause_summary)
+    } else {
+        val seconds = stringResource(
+            Res.string.settings_paragraph_pause_seconds,
+            formatSeconds(prefs.paragraphPauseMs / MILLIS_PER_SECOND)
+        )
+        stringResource(Res.string.settings_reading_pause_summary, seconds)
+    }
+    return "${formatSpeed(prefs.speechSpeed)} · $pause"
 }
