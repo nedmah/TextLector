@@ -1,6 +1,7 @@
 package com.nedmah.textlector.domain.usecase.importing
 
 import com.benasher44.uuid.uuid4
+import com.fleeksoft.io.exception.OutOfMemoryError
 import com.nedmah.textlector.common.platform.file.FileReader
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.domain.model.Document
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -29,6 +31,7 @@ class ImportDocumentUseCase(
         title: String,
         type: SourceType
     ): Flow<ImportProgress> = callbackFlow {
+        val typeName = type::class.simpleName
         try {
             val text: String
             val resolvedTitle: String
@@ -91,8 +94,14 @@ class ImportDocumentUseCase(
             }
 
             send(ImportProgress.Success(ProcessedDocument(document, paragraphs)))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OutOfMemoryError) {
+            // getOrThrow() rethrows it from the reader; without this the app crashed
+            CrashReporter.recordException(e, "Import out of memory: type=$typeName")
+            send(ImportProgress.Error("The file is too large to import"))
         } catch (e: Exception) {
-            CrashReporter.recordException(e, "Import failed: type=$type, uri=$uri")
+            CrashReporter.recordException(e, "Import failed: type=$typeName")
             send(ImportProgress.Error(e.message ?: "Import failed"))
         }
         close()

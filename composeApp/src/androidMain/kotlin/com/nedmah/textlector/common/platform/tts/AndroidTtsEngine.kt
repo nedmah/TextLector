@@ -21,6 +21,7 @@ class AndroidTtsEngine(
 
     companion object {
         private const val UTTERANCE_ID = "lector_utterance"
+        private val INIT_TIMEOUT = 3000.milliseconds
     }
 
     private var tts: TextToSpeech? = null
@@ -32,18 +33,25 @@ class AndroidTtsEngine(
     private var language: String? = null
 
     init {
-        tts = TextToSpeech(context) { status ->
-            val success = status == TextToSpeech.SUCCESS
-            if (success) {
-                isReady = true
-                applyLanguage()
+        tts = try {
+            TextToSpeech(context) { status ->
+                val success = status == TextToSpeech.SUCCESS
+                if (success) {
+                    isReady = true
+                    applyLanguage()
+                }
+                initResult.complete(success)
             }
-            initResult.complete(success)
+        } catch (e: SecurityException) {
+            // some firmwares refuse binding to the TTS service
+            CrashReporter.log("System TTS bind refused: ${e.message}", tag = "AndroidTts")
+            initResult.complete(false)
+            null
         }
     }
 
     override suspend fun availableLanguages(): Set<String> {
-        val ready = withTimeoutOrNull(3000.milliseconds) { initResult.await() } ?: false
+        val ready = withTimeoutOrNull(INIT_TIMEOUT) { initResult.await() } ?: false
         if (!ready) return emptySet()
         return withContext(Dispatchers.IO) {
             runCatching { tts?.availableLanguages.orEmpty() }
@@ -65,7 +73,8 @@ class AndroidTtsEngine(
     }
 
     override suspend fun speak(index: Int, speed: Float) {
-        if (!isReady) return
+        val ready = withTimeoutOrNull(INIT_TIMEOUT) { initResult.await() } ?: false
+        check(ready) { "System TTS is not available" }
 
         val text = paragraphs.getOrNull(index)?.text ?: return
 

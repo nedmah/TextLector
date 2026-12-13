@@ -3,6 +3,7 @@ package com.nedmah.textlector.common.platform.file
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.apache.pdfbox.io.MemoryUsageSetting
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.text.PDFTextStripper
 import java.io.File
@@ -14,7 +15,7 @@ actual class FileReader {
         onProgress: (current: Int, total: Int) -> Unit
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            PDDocument.load(File(uri)).use { document ->
+            PDDocument.load(File(uri), MemoryUsageSetting.setupTempFileOnly()).use { document ->
                 val totalPages = document.numberOfPages
                 val stripper = PDFTextStripper()
                 buildString {
@@ -26,12 +27,14 @@ actual class FileReader {
                     }
                 }
             }
-        }.onFailure {
-            CrashReporter.recordException(it, "readPdf failed: $uri")
         }
     }
 
     actual suspend fun readBytes(uri: String): Result<ByteArray> = withContext(Dispatchers.IO) {
-        runCatching { File(uri).readBytes() }
+        runCatching {
+            val file = File(uri)
+            if (file.length() > MAX_IMPORT_FILE_BYTES) throw FileTooLargeException(file.length())
+            file.readBytes()
+        }
     }
 }

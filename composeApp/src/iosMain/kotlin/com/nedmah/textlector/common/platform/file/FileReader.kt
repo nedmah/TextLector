@@ -8,6 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
 import platform.Foundation.dataWithContentsOfURL
 
@@ -44,12 +47,15 @@ actual class FileReader {
             }
         }
 
+    @OptIn(ExperimentalForeignApi::class)
     actual suspend fun readBytes(uri: String): Result<ByteArray> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val nsUrl = NSURL.fileURLWithPath(uri)
-                val data = NSData.dataWithContentsOfURL(nsUrl)
-                    ?: error("Cannot read file: $uri")
+                val size = (NSFileManager.defaultManager.attributesOfItemAtPath(uri, null)
+                    ?.get(NSFileSize) as? NSNumber)?.longLongValue ?: -1L
+                if (size > MAX_IMPORT_FILE_BYTES) throw FileTooLargeException(size)
+                val data = NSData.dataWithContentsOfURL(NSURL.fileURLWithPath(uri))
+                    ?: error("Cannot read the file")
                 data.toByteArray()
             }
         }
