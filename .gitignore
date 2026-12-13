@@ -44,4 +44,6 @@ iosApp/Frameworks/
 
 # Android release artefacts
 composeApp/release/
+composeApp/play
+composeApp/rustore/
 composeApp/lector.db
