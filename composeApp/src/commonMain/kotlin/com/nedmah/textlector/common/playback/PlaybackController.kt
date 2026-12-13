@@ -1,6 +1,7 @@
 package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
+import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
@@ -25,11 +26,7 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val PLAYER_LOGS = true
-
-private fun playerLog(message: String) {
-    if (PLAYER_LOGS) println("[Playback] $message")
-}
+private fun playerLog(message: String) = debugLog("Playback", message)
 
 class PlaybackController(
     private val getDocumentUseCase: GetDocumentUseCase,

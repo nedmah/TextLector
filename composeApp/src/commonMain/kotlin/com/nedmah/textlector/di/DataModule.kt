@@ -38,7 +38,11 @@ import com.nedmah.textlector.ui.presentation.reader.ReaderViewModel
 import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
 import com.nedmah.textlector.ui.presentation.settings.storage.StorageSettingsViewModel
 import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsViewModel
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val dataModule = module {
@@ -50,11 +54,11 @@ val dataModule = module {
     single { get<LectorDatabase>().documentQueries }
     single { get<LectorDatabase>().paragraphQueries }
 
-    single<DocumentRepository> { DocumentRepositoryImpl(get()) }
-    single<ParagraphRepository> { ParagraphRepositoryImpl(get()) }
-    single<PreferencesRepository> { PreferencesRepositoryImpl(get()) }
-
-    factory { UrlContentFetcher() }
+// Repositories
+    singleOf(::DocumentRepositoryImpl) { bind<DocumentRepository>() }
+    singleOf(::ParagraphRepositoryImpl) { bind<ParagraphRepository>() }
+    singleOf(::PreferencesRepositoryImpl) { bind<PreferencesRepository>() }
+    factoryOf(::UrlContentFetcher)
 
     // Playback
     single {
@@ -71,83 +75,37 @@ val dataModule = module {
         )
     }
 
-    // UseCases
-    factory { GetDocumentsUseCase(get()) }
-    factory { GetDocumentUseCase(get()) }
-    factory { GetFavoritesUseCase(get()) }
-    factory { GetRecentDocumentsUseCase(get()) }
-    factory { GetParagraphsUseCase(get()) }
-    factory { ToggleFavoriteUseCase(get()) }
-    factory { DeleteDocumentUseCase(get()) }
-    factory { SaveProgressUseCase(get()) }
-    factory { UpdateLastOpenedUseCase(get()) }
-    factory { GetPreferencesUseCase(get()) }
-    factory { UpdatePreferencesUseCase(get()) }
-    factory { InputTextManuallyUseCase() }
-    factory { ImportDocumentUseCase(get()) }
-    factory { SaveDocumentUseCase(get(), get()) }
-    factory { DownloadPiperVoiceUseCase(get()) }
-    factory { DeletePiperVoiceUseCase(get()) }
-    factory { DownloadOcrDataUseCase(get()) }
-    factory { RenameDocumentUseCase(get()) }
-    factory { RequestReviewIfEligibleUseCase(get(), get()) }
+// Use cases: documents
+    factoryOf(::GetDocumentsUseCase)
+    factoryOf(::GetDocumentUseCase)
+    factoryOf(::GetFavoritesUseCase)
+    factoryOf(::GetRecentDocumentsUseCase)
+    factoryOf(::GetParagraphsUseCase)
+    factoryOf(::ToggleFavoriteUseCase)
+    factoryOf(::RenameDocumentUseCase)
+    factoryOf(::DeleteDocumentUseCase)
+    factoryOf(::SaveProgressUseCase)
+    factoryOf(::UpdateLastOpenedUseCase)
 
-    // ViewModels
-    single { PlayerViewModel(get()) }
-    viewModel {
-        LibraryViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
-        )
-    }
-    factory {
-        ReaderViewModel(
-            get(),
-            get(),
-            get(),
-            get()
-        )
-    }
-    factory {
-        ImportViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
-        )
-    }
-    viewModel {
-        SettingsViewModel(
-            get(),
-            get()
-        )
-    }
-    viewModel {
-        VoiceSettingsViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
-        )
-    }
+    // Use cases: import
+    factoryOf(::ImportDocumentUseCase)
+    factoryOf(::InputTextManuallyUseCase)
+    factoryOf(::SaveDocumentUseCase)
+    factoryOf(::DownloadOcrDataUseCase)
 
-    viewModel {
-        StorageSettingsViewModel(
-            get(),
-            get(),
-            get(),
-            get()
-        )
-    }
+    // Use cases: preferences, voices, review
+    factoryOf(::GetPreferencesUseCase)
+    factoryOf(::UpdatePreferencesUseCase)
+    factoryOf(::DownloadPiperVoiceUseCase)
+    factoryOf(::DeletePiperVoiceUseCase)
+    factoryOf(::RequestReviewIfEligibleUseCase)
+
+    // ViewModels; PlayerViewModel is shared by the reader and the mini player
+    singleOf(::PlayerViewModel)
+    viewModelOf(::LibraryViewModel)
+    viewModelOf(::ReaderViewModel)
+    viewModelOf(::ImportViewModel)
+    viewModelOf(::SettingsViewModel)
+    viewModelOf(::VoiceSettingsViewModel)
+    viewModelOf(::StorageSettingsViewModel)
 }

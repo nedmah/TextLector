@@ -125,6 +125,9 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+        jvmTest.dependencies {
+            implementation(libs.koin.test)
+        }
         jvmMain.dependencies {
             val sherpaVersion = libs.versions.sherpaOnnx.get()
             implementation(compose.desktop.currentOs)

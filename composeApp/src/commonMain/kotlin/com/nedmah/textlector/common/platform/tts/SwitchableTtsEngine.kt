@@ -1,6 +1,7 @@
 package com.nedmah.textlector.common.platform.tts
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
+import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.PiperVoices
@@ -30,10 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 
-private const val ENGINE_LOGS = true
-private fun log(message: String) {
-    if (ENGINE_LOGS) println("[SwitchableTtsEngine] $message")
-}
+private fun log(message: String) = debugLog("SwitchableTtsEngine", message)
 
 /**
  * Single entry point for TTS in the app.

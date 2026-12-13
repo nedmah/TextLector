@@ -2,6 +2,7 @@
 
 package com.nedmah.textlector.common.platform.tts
 
+import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.domain.model.Paragraph
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -19,15 +20,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-private const val TTS_QUEUE_LOGS = true
-
-private fun ttsLog(message: String) {
-    if (TTS_QUEUE_LOGS) println(
-        "[TtsQueue ${
-            Clock.System.now().toEpochMilliseconds() % 100_000
-        }ms] $message"
-    )
-}
+private fun ttsLog(message: String) =
+    debugLog("TtsQueue ${Clock.System.now().toEpochMilliseconds() % 100_000}ms", message)
 
 /**
  * Buffer for audio pre-generation (Piper/sherpa-onnx).
