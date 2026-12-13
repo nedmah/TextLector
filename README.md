@@ -52,16 +52,29 @@ https://github.com/user-attachments/assets/0640d881-ff36-47c6-a53e-8826d8dea5d6
 
 ## Features
 
-- **Import** — PDF, TXT (UTF-8 / windows-1251), EPUB, FB2 (incl. `.fb2.zip`), URL, camera (OCR), or paste text manually
-- **Offline TTS** — three engines: system voices, Piper (neural, ~63 MB per voice), Supertonic (highest quality, ~145 MB)
-- **Paragraph highlighting** — current paragraph highlighted in sync with playback
-- **Reading progress** — app remembers where you stopped in every document
-- **Library** — manage documents, mark favorites, sort by date
-- **Adjustable playback** — speed control (0.5x–2.0x), voice gender, language, font size
-- **Switch engines at runtime** — no app restart required
+- **Import** — PDF, TXT (UTF-8, UTF-16, windows-1251), EPUB, FB2 (incl. `.fb2.zip`), URL, camera (OCR), or paste text
+- **Offline voices in many languages** — pick a reading language, then a voice for it; the choice is remembered per language
+  - system voices (Android / iOS)
+  - Piper: 51 neural voices in 37 languages, 28–114 MB each
+  - Supertonic: one ~145 MB multilingual model, 31 languages, 10 voices
+- **Background playback** — keeps reading with the screen off; controls on the lock screen, in the notification and on headphones
+- **Paragraph highlighting** — the reader follows the voice; tap a paragraph to read from there, long-press to copy or share it
+- **Reading settings** — speed 0.5×–2×, pause between paragraphs, follow the text, keep the screen on
+- **Appearance** — system / light / dark theme, font size with a live preview
+- **Library** — reading progress for every document, favorites, sorting, rename and delete
+- **Storage** — see and delete downloaded voices
 - **Desktop app** — adaptive layout for wide windows with side navigation and a centered reader
 
 On desktop, system TTS and camera import are not available — Piper is the default engine.
+
+---
+
+## Privacy
+
+Documents, reading progress and settings stay on the device; there is no account and no server.
+Network is used only to download voice models and to import a web page you ask for.
+The Android app sends anonymous crash reports and basic usage statistics via Firebase — never your documents, their names or addresses.
+See [PRIVACY.md](PRIVACY.md).
 
 ---
 
@@ -75,19 +88,13 @@ Android `TextToSpeech` and iOS `AVSpeechSynthesizer` — available immediately, 
 **Tier 2 — Neural TTS via Piper / sherpa-onnx**
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) bundles ONNX Runtime and eSpeak-NG. Piper VITS models (~63 MB each) are downloaded on demand from HuggingFace and stored locally.
 
-| Voice  | Language | Gender |
-|--------|----------|--------|
-| Ruslan | Russian  | Male   |
-| Irina  | Russian  | Female |
-| Ryan   | English  | Male   |
-| Lessac | English  | Female |
-
 **Tier 3 — Neural TTS via Supertonic / sherpa-onnx**
-[Supertonic 3](https://github.com/supertone-inc/supertonic) by Supertone Inc., run through sherpa-onnx's built-in Supertonic support. Flow-matching synthesis with 10 voices (M1–M5, F1–F5); one multilingual model serves both Russian and English. The int8 model (~145 MB) is downloaded once from HuggingFace, file by file (interrupted downloads resume), then works fully offline.
+[Supertonic 3](https://github.com/supertone-inc/supertonic) run through sherpa-onnx's built-in Supertonic support. Flow-matching synthesis with 10 voices (M1–M5, F1–F5); one multilingual model serves all 31 languages. The int8 model (~145 MB) is downloaded once, file by file, then works fully offline.
 
 Compared to Piper: higher naturalness, but slower generation on mobile CPU. `SupertonicModel.NUM_STEPS` trades quality for speed.
 
 Both ONNX-based engines use a shared `TtsQueue` that prefetches the next paragraph in the background while the current one plays.
+Playback is driven by `PlaybackController`; on Android it is exposed as a Media3 session (`PlaybackService`), on iOS through `MPNowPlayingInfoCenter` and remote commands.
 
 On desktop, the same models run through the sherpa-onnx JVM library and audio is played with `javax.sound`.
 
@@ -95,22 +102,23 @@ On desktop, the same models run through the sherpa-onnx JVM library and audio is
 
 ## Tech Stack
 
-| Layer         | Technology                                                 |
-|---------------|------------------------------------------------------------|
-| UI            | Compose Multiplatform (Android, iOS, Desktop)              |
-| Architecture  | MVI + ViewModel (commonMain)                               |
-| DI            | Koin Multiplatform                                         |
-| Navigation    | Navigation Compose CMP (typesafe routes)                   |
-| Database      | SQLDelight 2.x                                             |
-| Preferences   | multiplatform-settings                                     |
-| File I/O      | okio, kmp-zip                                              |
-| HTTP          | Ktor Client 3.x                                            |
-| HTML parsing  | Ksoup (Jsoup KMP port)                                     |
-| Neural TTS    | sherpa-onnx 1.13.8 (Piper VITS + Supertonic 3)             |
-| PDF (Android) | PdfBox-Android                                             |
-| PDF (iOS)     | PDFKit + Vision OCR fallback                               |
-| PDF (Desktop) | Apache PDFBox                                              |
-| OCR           | Tesseract4Android / Vision (iOS)                           |
+| Layer         | Technology                                                     |
+|---------------|----------------------------------------------------------------|
+| UI            | Compose Multiplatform 1.10 (Android, iOS, Desktop), Material 3 |
+| Architecture  | MVI + ViewModel (commonMain)                                   |
+| DI            | Koin Multiplatform                                             |
+| Navigation    | Navigation Compose CMP (typesafe routes)                       |
+| Database      | SQLDelight 2.x                                                 |
+| Preferences   | multiplatform-settings                                         |
+| File I/O      | okio, kmp-zip                                                  |
+| HTTP          | Ktor Client 3.x                                                |
+| HTML parsing  | Ksoup (Jsoup KMP port)                                         |
+| Neural TTS    | sherpa-onnx 1.13.8 (Piper VITS + Supertonic 3)                 |
+| Media session | AndroidX Media3 session (Android), MediaPlayer framework (iOS) |
+| PDF (Android) | PdfBox-Android                                                 |
+| PDF (iOS)     | PDFKit + Vision OCR fallback                                   |
+| PDF (Desktop) | Apache PDFBox                                                  |
+| OCR           | Tesseract4Android / Vision (iOS)                               |
 
 ---
 
@@ -120,15 +128,19 @@ On desktop, the same models run through the sherpa-onnx JVM library and audio is
 composeApp/src/
 ├── commonMain/          # shared UI, ViewModels, domain, data
 │   ├── domain/          # models, repository interfaces, use cases, parsers
-│   ├── data/            # SQLDelight, repository implementations
+│   ├── data/            # SQLDelight, repository implementations, preferences
 │   ├── ui/              # Compose screens and components
-│   └── common/platform  # TTS engines interfaces, TtsQueue, FileReader, OCR, review
+│   └── common/
+│       ├── playback/    # PlaybackController: one player for the reader, mini player and media session
+│       └── platform/    # TTS engine interfaces, TtsQueue, FileReader, OCR, review, logging
 ├── jvmAndAndroidMain/   # java.io code shared by Android and Desktop: downloads, model repositories, WAV
-├── androidMain/         # Android actuals: sherpa-onnx engines, OCR, PDF
+├── androidMain/         # Android actuals: sherpa-onnx engines, media session, OCR, PDF
 ├── androidRustore/      # RuStore flavor: in-app review via RuStore SDK
 ├── androidPlay/         # Google Play flavor: no-op review
-├── iosMain/             # iOS actuals
-└── jvmMain/             # Desktop actuals: sherpa-onnx JVM engines, audio, file dialogs, app data dir
+├── iosMain/             # iOS actuals: Now Playing, audio session
+├── jvmMain/             # Desktop actuals: sherpa-onnx JVM engines, audio, file dialogs, app data dir
+├── commonTest/          # unit tests for pure logic (parsers, preferences, voices)
+└── jvmTest/             # Koin module verification
 
 iosApp/iosApp/           # Swift: IosSherpaEngine, IosSupertonicEngine, SherpaOnnxTtsBridge,
                          # PdfTextExtractor, IosOcrEngine, IosFileDownloader, IosTarExtractor
@@ -208,9 +220,14 @@ App data (database, voice models, log) is stored in `~/Library/Application Suppo
 - [x] Native TTS (Android + iOS)
 - [x] Neural TTS via Piper / sherpa-onnx (Android + iOS)
 - [x] Camera / OCR import
-- [x] Neural TTS via Supertonic — flow-matching, RU + EN
+- [x] Neural TTS via Supertonic — flow-matching, 31 languages
 - [x] Desktop app (macOS + Windows)
-- [ ] Background playback (MediaSession / AVAudioSession)
+- [x] Background playback (Media3 session / Now Playing)
+- [x] Voices for 37 languages, language-first voice picker
+- [ ] Quick reading settings inside the reader, sleep timer
+- [ ] Share text, links and files to TextLector
+- [ ] Headings, lists and images from EPUB / FB2 / Markdown
+- [ ] Pronunciation dictionary
 - [ ] Desktop: drag & drop import, keyboard shortcuts, OCR for scanned PDFs
 
 ---
@@ -218,3 +235,5 @@ App data (database, voice models, log) is stored in `~/Library/Application Suppo
 ## License
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+
+Third-party libraries and voice models are distributed under their own licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
