@@ -10,6 +10,7 @@
     <string name="action_more">More actions</string>
     <string name="action_add_favorite">Add to favorites</string>
     <string name="action_remove_favorite">Remove from favorites</string>
+    <string name="action_back">Back</string>
     <string name="app_name">TextLector</string>
     <string name="made_by">PROJECT WAS MADE BY @NEDMAH</string>
 
@@ -63,34 +64,86 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_section_voice">VOICE PROFILE</string>
-    <string name="settings_section_engine">AUDIO ENGINE</string>
-    <string name="settings_section_language">VOICE LANGUAGE</string>
-    <string name="settings_section_appearance">APPEARANCE</string>
-    <string name="settings_section_playback_speed">PLAYBACK SPEED</string>
-    <string name="settings_section_font_size">READING FONT SIZE</string>
-    <string name="settings_section_voice_language">VOICE LANGUAGE</string>
-    <string name="settings_dark_mode">Dark Mode</string>
-    <string name="settings_engine_title">Audio Engine</string>
-    <string name="settings_engine_subtitle">Choose the TTS engine for reading</string>
-    <string name="settings_voice_language">Voice Language</string>
     <string name="settings_voice_male">Male</string>
     <string name="settings_voice_female">Female</string>
-    <string name="settings_engine_system_title">System TTS</string>
-    <string name="settings_engine_system_subtitle">Uses your device\'s built-in voice</string>
+    <string name="settings_voice_group_supertonic">Supertonic · best quality</string>
+    <string name="settings_voice_group_piper">Piper · fast</string>
+    <string name="settings_voice_group_system">System voice</string>
+    <string name="settings_voice_system_name">Device voice</string>
+    <string name="settings_voice_supertonic_model">One model for all 10 voices</string>
+    <string name="settings_voice_size">%1$d MB</string>
+    <string name="settings_voice_needs_voice">The selected voice can\'t read this language. Choose a voice below.</string>
+    <string name="settings_voice_none_for_language">There are no voices for this language yet.</string>
+    <string name="settings_voice_variant">Variant %1$d</string>
     <string name="settings_engine_piper_title">Piper</string>
-    <string name="settings_engine_piper_subtitle">High quality offline neural TTS</string>
     <string name="settings_engine_supertonic_title">Supertonic</string>
-    <string name="settings_engine_supertonic_subtitle">Best quality offline neural TTS (~145 MB)</string>
-    <string name="settings_engine_supertonic_not_downloaded">~145 MB · not downloaded</string>
+    <string name="settings_category_voice">Voice</string>
+    <string name="settings_category_reading">Reading</string>
+    <string name="settings_category_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_font_size_summary">Font %1$d</string>
+    <string name="settings_reading_language">Reading language</string>
+    <string name="settings_language_search">Search languages</string>
+    <string name="settings_language_not_found">No languages found</string>
+    <string name="settings_category_storage">Storage</string>
+    <string name="settings_storage_summary">Downloaded voices</string>
+    <string name="settings_storage_total">Models on this device</string>
+    <string name="settings_storage_hint">You can download models again at any time.</string>
+    <string name="settings_storage_group_voices">Voices</string>
+    <string name="settings_storage_supertonic_summary">10 voices · %1$s</string>
+    <string name="settings_storage_piper_summary">Piper · %1$s · %2$s</string>
+    <string name="settings_storage_in_use">in use</string>
+    <string name="settings_storage_empty">No downloaded models. You can download voices in Voice settings.</string>
+    <string name="settings_storage_size_gb">%1$d.%2$d GB</string>
+    <string name="settings_storage_delete_title">Delete %1$s?</string>
+    <string name="settings_storage_delete_text">This frees %1$s. You can download it again later.</string>
+    <string name="settings_storage_delete_in_use">This is the current voice for your reading language. Choose another voice after deleting it, or download it again.</string>
+    <string name="settings_section_font_size">Reader text</string>
+    <string name="settings_section_theme">Theme</string>
+    <string name="settings_font_preview_regular">This is how the text you listen to will look.</string>
+    <string name="settings_font_preview_current">The current paragraph is highlighted while the voice reads it.</string>
+    <string name="settings_category_about">About</string>
+    <string name="settings_section_playback">PLAYBACK</string>
+    <string name="settings_section_while_reading">WHILE READING</string>
+    <string name="settings_speed">Speed</string>
+    <string name="settings_paragraph_pause">Pause between paragraphs</string>
+    <string name="settings_paragraph_pause_none">None</string>
+    <string name="settings_paragraph_pause_seconds">%1$s s</string>
+    <string name="settings_follow_text">Follow the text</string>
+    <string name="settings_follow_text_summary">Scroll to the paragraph being read</string>
+    <string name="settings_keep_screen_on">Keep screen on</string>
+    <string name="settings_keep_screen_on_summary">While a text is open and playing</string>
+    <string name="settings_reading_pause_summary">Pause %1$s</string>
+    <string name="settings_reading_no_pause_summary">No pauses</string>
+    <string name="about_version">Version %1$s (%2$s)</string>
+    <string name="about_version_short">Version %1$s</string>
+    <string name="about_tagline">An offline reader with no ads. Listen to what\'s hard to read.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_source_code_summary">GitHub · Apache-2.0</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_rate">Rate the app</string>
+    <string name="about_star">Star on GitHub</string>
+    <string name="about_feedback">Write to us</string>
+    <string name="about_email_copied">No email app found. The address is copied.</string>
+    <string name="about_link_copied">Couldn\'t open the link. It\'s copied.</string>
 
     <!-- Voice Model -->
-    <string name="voice_model_ready">Voice model ready</string>
-    <string name="voice_model_not_downloaded">Voice model not downloaded</string>
     <string name="voice_model_downloading">Downloading... %1$d%%</string>
     <string name="voice_model_download_failed">Download failed</string>
 
     <!-- Delete Dialog -->
     <string name="delete_dialog_title">Delete document?</string>
     <string name="delete_dialog_message">This action cannot be undone.</string>
+
+    <string name="reader_back_to_current">Back to current</string>
+    <string name="reader_read_from_here">Read from here</string>
+    <string name="reader_copy">Copy</string>
+    <string name="reader_share">Share</string>
+
+    <string name="playback_error_document_not_found">Document not found</string>
+    <string name="playback_error_speak_failed">Couldn\'t read this paragraph. Check the voice in Settings.</string>
+    <string name="playback_error_voice_not_ready">The voice isn\'t downloaded. Choose a voice in Settings → Voice.</string>
+
 </resources>

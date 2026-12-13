@@ -7,15 +7,13 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.common.platfrom.tts.WavCodec
 import com.nedmah.textlector.domain.model.Paragraph
 import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.SupertonicModelPaths
 import com.nedmah.textlector.domain.model.VoiceGender
-import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -30,28 +28,30 @@ class AndroidSupertonicTtsEngine(
 
     private var tts: OfflineTts? = null
     private var loadedPaths: SupertonicModelPaths? = null
-    private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
-    private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val ttsMutex =
+        Mutex() // guards tts: native object must not be released while generating
+    private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
     @Volatile
     private var lang = "en"
+
     @Volatile
-    private var speakerId = SupertonicModel.speakerId(VoiceGender.MALE)
+    private var speakerId =
+        SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
     private var audioTrack: AudioTrack? = null
     private var paragraphs: List<Paragraph> = emptyList()
 
-    // VoiceModel describes a Piper voice; Supertonic only needs its language and gender
-    override suspend fun loadVoice(model: VoiceModel) {
-        lang = model.language
-        speakerId = SupertonicModel.speakerId(model.gender)
-        engineScope.launch { ttsMutex.withLock { ensureTts() } } // warm up, model load takes a while
+    override suspend fun loadVoice(request: VoiceRequest) {
+        lang = request.supertonicLanguage
+        speakerId = request.supertonicSpeakerId
+        engineScope.launch { ttsMutex.withLock { runCatching { ensureTts() } } } // warm up, model load takes a while
     }
 
-    override suspend fun generate(text: String, speed: Float): ByteArray = withContext(Dispatchers.IO) {
-        try {
+    override suspend fun generate(text: String, speed: Float): ByteArray =
+        withContext(SynthesisDispatcher) {
             val audio = ttsMutex.withLock {
-                val engine = ensureTts() ?: return@withContext ByteArray(0)
+                val engine = ensureTts() ?: throw VoiceNotReadyException()
                 val config = GenerationConfig(
                     sid = speakerId,
                     speed = speed,
@@ -62,16 +62,10 @@ class AndroidSupertonicTtsEngine(
             }
             if (audio.samples.isEmpty()) ByteArray(0)
             else WavCodec.fromSamples(audio.samples, audio.sampleRate)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            CrashReporter.recordException(e, "Supertonic generate failed")
-            ByteArray(0)
         }
-    }
 
     override suspend fun playAudio(audio: ByteArray) {
-        withContext(Dispatchers.IO) {
+        withContext(AudioOutputDispatcher) {
             AndroidTrackPlayer.play(audio) { track ->
                 audioTrack?.release()
                 audioTrack = track

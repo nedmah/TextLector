@@ -50,9 +50,19 @@ object SupertonicModel {
         voiceStyle = "$dir/${voiceStyle.name}",
     )
 
+    val languages = listOf(
+        "ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hi", "hr", "hu", "id", "it",
+        "ja", "ko", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr", "uk", "vi",
+    )
+
+    val styles = (1..5).map { "F$it" } + (1..5).map { "M$it" }
+
     // voice.bin speakers are sorted by style name: F1..F5 -> 0..4, M1..M5 -> 5..9
-    fun speakerId(gender: VoiceGender): Int = when (gender) {
-        VoiceGender.FEMALE -> 0
-        VoiceGender.MALE -> 5
-    }
+    fun speakerId(style: String): Int = styles.indexOf(style).coerceAtLeast(0)
+
+    fun gender(style: String): VoiceGender =
+        if (style.startsWith("M")) VoiceGender.MALE else VoiceGender.FEMALE
+
+    fun defaultStyle(gender: VoiceGender): String =
+        if (gender == VoiceGender.MALE) "M1" else "F1"
 }

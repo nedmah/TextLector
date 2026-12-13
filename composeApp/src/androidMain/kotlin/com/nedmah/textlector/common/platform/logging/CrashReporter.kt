@@ -1,6 +1,7 @@
 package com.nedmah.textlector.common.platform.logging
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import kotlin.coroutines.cancellation.CancellationException
 
 actual object CrashReporter {
 
@@ -10,6 +11,7 @@ actual object CrashReporter {
     }
 
     actual fun recordException(e: Throwable, message: String) {
+        if (e is CancellationException) return
         if (message.isNotEmpty()) {
             FirebaseCrashlytics.getInstance().log("[ERROR] $message")
         }

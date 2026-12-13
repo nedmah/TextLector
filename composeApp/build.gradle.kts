@@ -112,6 +112,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
+            implementation(libs.androidx.media3.session)
             implementation(libs.sqldelight.androidDriver)
             implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.13.0"))
             implementation(libs.firebase.crashlytics)
@@ -123,6 +124,9 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+        jvmTest.dependencies {
+            implementation(libs.koin.test)
         }
         jvmMain.dependencies {
             val sherpaVersion = libs.versions.sherpaOnnx.get()
@@ -152,8 +156,8 @@ android {
         applicationId = "com.nedmah.textlector"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 150
-        versionName = "1.5.0"
+        versionCode = 160
+        versionName = "1.6.0"
     }
     flavorDimensions += "store"
     productFlavors {
@@ -201,7 +205,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "TextLector"
-            packageVersion = "1.5.0"
+            packageVersion = "1.6.0"
             description = "Offline text-to-speech reader"
             vendor = "nedmah"
             modules("java.instrument", "java.management", "java.naming", "java.prefs", "java.sql", "jdk.unsupported")

@@ -1,7 +1,10 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.file.FileReader
+import com.nedmah.textlector.common.platform.info.iosAppInfo
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
+import com.nedmah.textlector.common.platform.playback.IosNowPlaying
+import com.nedmah.textlector.common.platform.playback.IosPlaybackInterruptions
 import com.nedmah.textlector.common.platform.review.IosReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.tts.IosTtsEngine
@@ -9,10 +12,10 @@ import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.IosOcrDataRepository
-import com.nedmah.textlector.data.repository.IosVoiceModelRepositoryImpl
+import com.nedmah.textlector.data.repository.IosPiperVoiceRepository
 import com.nedmah.textlector.domain.repository.OcrDataRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.ObservableSettings
 import org.koin.dsl.module
@@ -21,16 +24,22 @@ import platform.Foundation.NSUserDefaults
 actual val platformModule = module {
     single { DatabaseDriverFactory() }
     single<ObservableSettings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
+
+    single { iosAppInfo() }
+
     single { FileReader() }
-    single<VoiceModelRepository> { IosVoiceModelRepositoryImpl() }
+    single<PiperVoiceRepository> { IosPiperVoiceRepository() }
     single<ReviewRequester> { IosReviewRequester() }
+    single(createdAtStart = true) { IosNowPlaying(get()) }
+    single(createdAtStart = true) { IosPlaybackInterruptions(get()) }
 
     single<TtsEngine> {
         SwitchableTtsEngine(
             nativeEngine = IosTtsEngine(),
             sherpaEngine = IosEngineHolder.sherpaEngine ?: error("SherpaEngine not initialized"),
             supertonicEngine = IosEngineHolder.supertonicEngine ?: error("SupertonicEngine not initialized"),
-            preferencesRepository = get()
+            preferencesRepository = get(),
+            piperVoiceRepository = get(),
         )
     }
     single<OcrEngine> {

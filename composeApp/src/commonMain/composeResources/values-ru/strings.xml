@@ -10,7 +10,8 @@
     <string name="action_more">Ещё</string>
     <string name="action_add_favorite">В избранное</string>
     <string name="action_remove_favorite">Убрать из избранного</string>
-    <string name="app_name">TextLector</string>
+    <string name="action_back">Назад</string>
+    <string name="app_name">ТекстЛектор</string>
     <string name="made_by">ПРОЕКТ СОЗДАН @NEDMAH</string>
 
     <!-- Bottom Nav -->
@@ -65,34 +66,85 @@
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
-    <string name="settings_section_voice">ГОЛОС</string>
-    <string name="settings_section_engine">ДВИЖОК</string>
-    <string name="settings_section_language">ЯЗЫК ГОЛОСА</string>
-    <string name="settings_section_appearance">ВНЕШНИЙ ВИД</string>
-    <string name="settings_section_playback_speed">СКОРОСТЬ ЧТЕНИЯ</string>
-    <string name="settings_section_font_size">РАЗМЕР ШРИФТА</string>
-    <string name="settings_section_voice_language">ЯЗЫК ЧТЕНИЯ</string>
-    <string name="settings_dark_mode">Тёмная тема</string>
-    <string name="settings_engine_title">Аудио движок</string>
-    <string name="settings_engine_subtitle">Выберите TTS движок для чтения</string>
-    <string name="settings_engine_system_title">Системный TTS</string>
-    <string name="settings_engine_system_subtitle">Использует встроенный голос устройства</string>
     <string name="settings_engine_piper_title">Piper</string>
-    <string name="settings_engine_piper_subtitle">Высококачественный офлайн нейронный TTS</string>
     <string name="settings_engine_supertonic_title">Супертоник</string>
-    <string name="settings_engine_supertonic_subtitle">Лучшее качество нейронного синтеза речи (~145 МБ)</string>
-    <string name="settings_engine_supertonic_not_downloaded">~145 MB · не установлено</string>
-    <string name="settings_voice_language">Язык чтения</string>
     <string name="settings_voice_male">Мужской</string>
     <string name="settings_voice_female">Женский</string>
+    <string name="settings_voice_group_supertonic">Supertonic · лучшее качество</string>
+    <string name="settings_voice_group_piper">Piper · быстрый</string>
+    <string name="settings_voice_group_system">Системный голос</string>
+    <string name="settings_voice_system_name">Голос устройства</string>
+    <string name="settings_voice_supertonic_model">Одна модель для всех 10 голосов</string>
+    <string name="settings_voice_size">%1$d МБ</string>
+    <string name="settings_voice_needs_voice">Выбранный голос не читает на этом языке. Выберите голос ниже.</string>
+    <string name="settings_voice_none_for_language">Для этого языка пока нет голосов.</string>
+    <string name="settings_voice_variant">Вариант %1$d</string>
+    <string name="settings_category_voice">Голос</string>
+    <string name="settings_category_reading">Чтение</string>
+    <string name="settings_category_appearance">Оформление</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_font_size_summary">Шрифт %1$d</string>
+    <string name="settings_reading_language">Язык чтения</string>
+    <string name="settings_language_search">Поиск языка</string>
+    <string name="settings_language_not_found">Языки не найдены</string>
+    <string name="settings_category_storage">Хранилище</string>
+    <string name="settings_storage_summary">Скачанные голоса</string>
+    <string name="settings_storage_total">Модели на устройстве</string>
+    <string name="settings_storage_hint">Модели можно скачать заново в любой момент.</string>
+    <string name="settings_storage_group_voices">Голоса</string>
+    <string name="settings_storage_supertonic_summary">10 голосов · %1$s</string>
+    <string name="settings_storage_piper_summary">Piper · %1$s · %2$s</string>
+    <string name="settings_storage_in_use">сейчас</string>
+    <string name="settings_storage_empty">Скачанных моделей нет. Голоса можно скачать в разделе «Голос».</string>
+    <string name="settings_storage_size_gb">%1$d,%2$d ГБ</string>
+    <string name="settings_storage_delete_title">Удалить %1$s?</string>
+    <string name="settings_storage_delete_text">Освободится %1$s. Модель можно скачать снова.</string>
+    <string name="settings_storage_delete_in_use">Это текущий голос для языка чтения. После удаления выберите другой голос или скачайте этот снова.</string>
+    <string name="settings_section_font_size">Текст в читалке</string>
+    <string name="settings_section_theme">Тема</string>
+    <string name="settings_font_preview_regular">Так будет выглядеть текст, который вы слушаете.</string>
+    <string name="settings_font_preview_current">Текущий абзац подсвечивается, пока его читает голос.</string>
+    <string name="settings_category_about">О приложении</string>
+    <string name="settings_section_playback">ВОСПРОИЗВЕДЕНИЕ</string>
+    <string name="settings_section_while_reading">ВО ВРЕМЯ ЧТЕНИЯ</string>
+    <string name="settings_speed">Скорость</string>
+    <string name="settings_paragraph_pause">Пауза между абзацами</string>
+    <string name="settings_paragraph_pause_none">Нет</string>
+    <string name="settings_paragraph_pause_seconds">%1$s с</string>
+    <string name="settings_follow_text">Следовать за текстом</string>
+    <string name="settings_follow_text_summary">Прокручивать к читаемому абзацу</string>
+    <string name="settings_keep_screen_on">Не выключать экран</string>
+    <string name="settings_keep_screen_on_summary">Пока открыт текст и идёт чтение</string>
+    <string name="settings_reading_pause_summary">Пауза %1$s</string>
+    <string name="settings_reading_no_pause_summary">Без пауз</string>
+    <string name="about_version">Версия %1$s (%2$s)</string>
+    <string name="about_version_short">Версия %1$s</string>
+    <string name="about_tagline">Офлайн-читалка без рекламы. Слушайте то, что неудобно читать.</string>
+    <string name="about_source_code">Исходный код</string>
+    <string name="about_source_code_summary">GitHub · Apache-2.0</string>
+    <string name="about_privacy">Политика конфиденциальности</string>
+    <string name="about_rate">Оценить приложение</string>
+    <string name="about_star">Поставить звезду на GitHub</string>
+    <string name="about_feedback">Написать нам</string>
+    <string name="about_email_copied">Почтовое приложение не найдено, адрес скопирован.</string>
+    <string name="about_link_copied">Не удалось открыть ссылку, она скопирована.</string>
 
     <!-- Voice Model -->
-    <string name="voice_model_ready">Голосовая модель готова</string>
-    <string name="voice_model_not_downloaded">Голосовая модель не скачана</string>
     <string name="voice_model_downloading">Загрузка... %1$d%</string>
     <string name="voice_model_download_failed">Ошибка загрузки</string>
 
     <!-- Delete Dialog -->
     <string name="delete_dialog_title">Удалить документ?</string>
     <string name="delete_dialog_message">Это действие нельзя отменить.</string>
+
+    <string name="reader_back_to_current">К текущему месту</string>
+    <string name="reader_read_from_here">Читать отсюда</string>
+    <string name="reader_copy">Копировать</string>
+    <string name="reader_share">Поделиться</string>
+
+    <string name="playback_error_document_not_found">Документ не найден</string>
+    <string name="playback_error_speak_failed">Не удалось озвучить абзац. Проверьте голос в настройках.</string>
+    <string name="playback_error_voice_not_ready">Голос не скачан. Выберите голос в Настройках → Голос.</string>
 </resources>

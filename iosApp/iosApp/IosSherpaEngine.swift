@@ -9,11 +9,11 @@ import ComposeApp
 @objc class IosSherpaEngine: NSObject, SherpaOnnxTtsEngine {
 
     private let bridge = SherpaOnnxTtsBridge()
-    private let repository: IosVoiceModelRepositoryImpl
+    private let repository: IosPiperVoiceRepository
     private var isModelLoaded = false
     private var paragraphs: [ComposeApp.LectorParagraph] = []
 
-    init(repository: IosVoiceModelRepositoryImpl) {
+    init(repository: IosPiperVoiceRepository) {
         self.repository = repository
     }
 
@@ -28,8 +28,9 @@ import ComposeApp
         bridge.speak(text: text, speed: speed)
     }
 
-    func loadVoice(model: VoiceModel) async throws {
-        guard let path = repository.getModelPath(id: model.id) else {
+    func loadVoice(request: VoiceRequest) async throws {
+        guard let model = request.piperVoice,
+              let path = repository.getModelPath(id: model.id) else {
             return
         }
 

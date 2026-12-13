@@ -6,21 +6,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.util.formatMinutes
+import com.nedmah.textlector.common.platform.util.KeepScreenOn
+import com.nedmah.textlector.common.playback.PlaybackEvent
+import com.nedmah.textlector.common.playback.PlaybackState
+import com.nedmah.textlector.ui.format.formatMinutes
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
-import com.nedmah.textlector.ui.presentation.player.PlayerState
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
 import com.nedmah.textlector.ui.presentation.reader.components.PlayerControls
 import com.nedmah.textlector.ui.presentation.reader.components.ReaderTopBar
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.playback_error_document_not_found
+import textlector.composeapp.generated.resources.playback_error_speak_failed
+import textlector.composeapp.generated.resources.playback_error_voice_not_ready
 
 @Composable
 fun ReaderScreenRoot(
@@ -32,6 +42,9 @@ fun ReaderScreenRoot(
 
     val readerState by readerViewModel.state.collectAsStateWithLifecycle()
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    KeepScreenOn(enabled = readerState.keepScreenOn && playerState.isPlaying)
 
     LaunchedEffect(documentId) {
         readerViewModel.onIntent(ReaderIntent.LoadDocument(documentId))
@@ -42,14 +55,28 @@ fun ReaderScreenRoot(
         readerViewModel.effect.collect { effect ->
             when (effect) {
                 ReaderEffect.NavigateBack -> onNavigateBack()
+                is ReaderEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)
             }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        playerViewModel.effect.collect { event ->
+            val message = when (event) {
+                PlaybackEvent.DocumentNotFound -> getString(Res.string.playback_error_document_not_found)
+                PlaybackEvent.SpeakFailed -> getString(Res.string.playback_error_speak_failed)
+                PlaybackEvent.VoiceNotReady -> getString(Res.string.playback_error_voice_not_ready)
+                PlaybackEvent.PlaybackFinished -> null
+            }
+            message?.let { snackbarHostState.showSnackbar(it) }
         }
     }
 
 
     ReaderScreen(
         readerState = readerState,
-        playerState = playerState,
+        playbackState = playerState,
+        snackbarHostState = snackbarHostState,
         onReaderIntent = readerViewModel::onIntent,
         onPlayerIntent = playerViewModel::onIntent
     )
@@ -59,11 +86,13 @@ fun ReaderScreenRoot(
 @Composable
 fun ReaderScreen(
     readerState: ReaderState,
-    playerState: PlayerState,
+    playbackState: PlaybackState,
+    snackbarHostState: SnackbarHostState,
     onReaderIntent: (ReaderIntent) -> Unit,
     onPlayerIntent: (PlayerIntent) -> Unit
 ){
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             ReaderTopBar(
                 title = readerState.document?.title ?: "",
@@ -77,24 +106,22 @@ fun ReaderScreen(
         },
         bottomBar = {
             PlayerControls(
-                isPlaying = playerState.isPlaying,
-                playbackSpeed = playerState.playbackSpeed,
-                progress = playerState.progress,
-                isEnabled = playerState.isLoaded && !playerState.isLoading,
-                isLoading = playerState.isLoading || playerState.isBuffering,
-                canGoNext = playerState.currentParagraphIndex < playerState.paragraphs.lastIndex,
-                canGoPrevious = playerState.currentParagraphIndex > 0,
-                elapsed = formatMinutes(playerState.elapsedMinutes),
-                remaining = "-${formatMinutes(playerState.remainingMinutes)}",
-                onPlay = {
-                    onPlayerIntent(PlayerIntent.Play)
-                         },
+                isPlaying = playbackState.isPlaying,
+                playbackSpeed = playbackState.playbackSpeed,
+                progress = playbackState.progress,
+                isEnabled = playbackState.isLoaded && !playbackState.isLoading,
+                isLoading = playbackState.isLoading || playbackState.isBuffering,
+                canGoNext = playbackState.currentParagraphIndex < playbackState.paragraphs.lastIndex,
+                canGoPrevious = playbackState.currentParagraphIndex > 0,
+                elapsed = formatMinutes(playbackState.elapsedMinutes),
+                remaining = "-${formatMinutes(playbackState.remainingMinutes)}",
+                onPlay = { onPlayerIntent(PlayerIntent.Play) },
                 onPause = { onPlayerIntent(PlayerIntent.Pause) },
                 onNext = { onPlayerIntent(PlayerIntent.NextParagraph) },
                 onPrevious = { onPlayerIntent(PlayerIntent.PreviousParagraph) },
                 onSeek = { fraction ->
-                    val index = (fraction * playerState.paragraphs.size).toInt()
-                        .coerceIn(0, playerState.paragraphs.lastIndex)
+                    val index = (fraction * playbackState.paragraphs.size).toInt()
+                        .coerceIn(0, playbackState.paragraphs.lastIndex)
                     onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                 }
             )
@@ -116,14 +143,15 @@ fun ReaderScreen(
             ) {
                 ReaderContent(
                     paragraphs = readerState.paragraphs,
-                    currentParagraphIndex = playerState.currentParagraphIndex,
-                    isPlaying = playerState.isPlaying,
+                    currentParagraphIndex = playbackState.currentParagraphIndex,
                     fontSize = readerState.fontSize,
-                    onParagraphClick = { index ->
+                    followText = readerState.followText,
+                    onReadFromHere = { index ->
                         onPlayerIntent(PlayerIntent.SeekToParagraph(index))
-                        if (!playerState.isPlaying) {
-                            onPlayerIntent(PlayerIntent.Play)
-                        }
+                        if (!playbackState.isPlaying) onPlayerIntent(PlayerIntent.Play)
+                    },
+                    onTogglePlayback = {
+                        onPlayerIntent(if (playbackState.isPlaying) PlayerIntent.Pause else PlayerIntent.Play)
                     },
                     modifier = Modifier.widthIn(max = 720.dp)
                 )

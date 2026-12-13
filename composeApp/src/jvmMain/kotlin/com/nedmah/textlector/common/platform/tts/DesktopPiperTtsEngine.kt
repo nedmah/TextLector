@@ -5,12 +5,10 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.common.platfrom.tts.WavCodec
 import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.VoiceId
-import com.nedmah.textlector.domain.model.VoiceModel
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.model.PiperModelPaths
+import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,18 +21,19 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class DesktopPiperTtsEngine(
-    private val modelRepository: VoiceModelRepository,
+    private val modelRepository: PiperVoiceRepository,
 ) : SherpaOnnxTtsEngine {
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // native object must not be released while generating, otherwise crash
-    private var currentVoiceId: VoiceId? = null
+    private var currentVoiceId: String? = null
     private var loadingJob: Job? = null
     private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val player = DesktopAudioPlayer()
     private var paragraphs: List<Paragraph> = emptyList()
 
-    override suspend fun loadVoice(model: VoiceModel) {
+    override suspend fun loadVoice(request: VoiceRequest) {
+        val model = request.piperVoice ?: return
         loadingJob = engineScope.launch {
             ttsMutex.withLock {
                 if (model.id == currentVoiceId) return@withLock
@@ -88,7 +87,7 @@ class DesktopPiperTtsEngine(
         currentVoiceId = null
     }
 
-    private fun buildOfflineTts(path: PiperModelPath): OfflineTts {
+    private fun buildOfflineTts(path: PiperModelPaths): OfflineTts {
         SherpaNativeLoader.ensureLoaded()
         val vits = OfflineTtsVitsModelConfig.builder()
             .setModel(path.onnxPath)

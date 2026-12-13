@@ -12,21 +12,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.ui.presentation.components.LectorConfirmDialog
+import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
+import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
 import com.nedmah.textlector.ui.presentation.components.TopBar
 import com.nedmah.textlector.ui.presentation.library.components.FavoriteDocItem
@@ -50,9 +48,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.action_delete
 import textlector.composeapp.generated.resources.action_see_all
+import textlector.composeapp.generated.resources.delete_dialog_message
+import textlector.composeapp.generated.resources.delete_dialog_title
 import textlector.composeapp.generated.resources.ic_sort
-import textlector.composeapp.generated.resources.ic_success
 import textlector.composeapp.generated.resources.library_collection_size
 import textlector.composeapp.generated.resources.library_favorite_docs
 import textlector.composeapp.generated.resources.library_recent_docs
@@ -101,20 +101,13 @@ fun LibraryScreenRoot(
     }
 
     state.pendingDeleteDocumentId?.let {
-        AlertDialog(
-            onDismissRequest = { viewModel.onEvent(LibraryIntent.CancelDelete) },
-            title = { Text("Delete document?") },
-            text = { Text("This action cannot be undone.") },
-            confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(LibraryIntent.ConfirmDelete) }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.onEvent(LibraryIntent.CancelDelete) }) {
-                    Text("Cancel")
-                }
-            }
+        LectorConfirmDialog(
+            title = stringResource(Res.string.delete_dialog_title),
+            text = stringResource(Res.string.delete_dialog_message),
+            confirmText = stringResource(Res.string.action_delete),
+            onConfirm = { viewModel.onEvent(LibraryIntent.ConfirmDelete) },
+            onDismiss = { viewModel.onEvent(LibraryIntent.CancelDelete) },
+            destructive = true,
         )
     }
 
@@ -146,7 +139,7 @@ private fun LibraryScreen(
         ) {
 
             item {
-                if (isWide) Spacer(modifier = Modifier.height(32.dp)) else TopBar(onSearchClick = { /* later search */ })
+                if (isWide) Spacer(modifier = Modifier.height(32.dp)) else TopBar()
             }
 
             item {
@@ -225,41 +218,24 @@ private fun LibraryScreen(
                                 contentDescription = null,
                                 modifier = Modifier.clickable { sortMenuExpanded = true }
                             )
-                            DropdownMenu(
+                            LectorDropdownMenu(
                                 expanded = sortMenuExpanded,
                                 onDismissRequest = { sortMenuExpanded = false }
                             ) {
-                                DropdownMenuItem(
-                                    text = { stringResource(Res.string.library_sort_last_opened) },
+                                LectorDropdownMenuItem(
+                                    text = stringResource(Res.string.library_sort_last_opened),
+                                    selected = state.sortOrder == DocumentSortOrder.LAST_OPENED,
                                     onClick = {
                                         onIntent(LibraryIntent.ChangeSortType(DocumentSortOrder.LAST_OPENED))
                                         sortMenuExpanded = false
-                                    },
-                                    trailingIcon = {
-                                        if (state.sortOrder == DocumentSortOrder.LAST_OPENED) {
-                                            Icon(
-                                                modifier = Modifier.size(12.dp),
-                                                painter = painterResource(Res.drawable.ic_success),
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.library_sort_date_added)) },
+                                LectorDropdownMenuItem(
+                                    text = stringResource(Res.string.library_sort_date_added),
+                                    selected = state.sortOrder == DocumentSortOrder.CREATED_AT,
                                     onClick = {
                                         onIntent(LibraryIntent.ChangeSortType(DocumentSortOrder.CREATED_AT))
                                         sortMenuExpanded = false
-                                    },
-                                    trailingIcon = {
-                                        if (state.sortOrder == DocumentSortOrder.CREATED_AT) {
-                                            Icon(
-                                                painter = painterResource(Res.drawable.ic_success),
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
                                     }
                                 )
                             }

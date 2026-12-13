@@ -5,7 +5,7 @@ import ComposeApp
 struct iOSApp: App {
 
     init() {
-        let repo = IosVoiceModelRepositoryImpl()
+        let repo = IosPiperVoiceRepository()
         let sherpaEngine = IosSherpaEngine(repository: repo)
         let supertonicRepository = IosSupertonicRepository()
         let supertonicEngine = IosSupertonicEngine(repository: supertonicRepository)

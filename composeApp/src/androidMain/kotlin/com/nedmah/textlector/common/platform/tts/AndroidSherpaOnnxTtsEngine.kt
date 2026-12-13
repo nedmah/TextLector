@@ -6,12 +6,10 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.common.platfrom.tts.WavCodec
-import com.nedmah.textlector.domain.model.PiperModelPath
 import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.VoiceId
-import com.nedmah.textlector.domain.model.VoiceModel
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
+import com.nedmah.textlector.domain.model.PiperModelPaths
+import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,33 +19,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class AndroidSherpaOnnxTtsEngine(
-    private val modelRepository: VoiceModelRepository
+    private val modelRepository: PiperVoiceRepository
 ) : SherpaOnnxTtsEngine {
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
     private var audioTrack: AudioTrack? = null
-    private var currentVoiceId: VoiceId? = null
+    private var currentVoiceId: String? = null
+    private var loadedModelStamp = 0L // onnx lastModified: a re-downloaded voice must be rebuilt
+    @Volatile
+    private var requestedVoiceId: String? = null
+
     private var loadingJob: Job? = null  // we need to read model and build a session before playing
-    private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
     private var paragraphs: List<Paragraph> = emptyList()
 
-    override suspend fun loadVoice(model: VoiceModel) {
-        if (model.id == currentVoiceId) return
-        loadingJob = engineScope.launch {
-            ttsMutex.withLock {
-                if (model.id == currentVoiceId) return@withLock
-                val path = modelRepository.getModelPath(model.id) ?: return@launch
-                tts?.release()
-                tts = null
-                tts = buildOfflineTts(path)
-                currentVoiceId = model.id
-                CrashReporter.log("loadVoice: ${model.id}", tag = "SherpaEngine")
-            }
-        }
+    override suspend fun loadVoice(request: VoiceRequest) {
+        val model = request.piperVoice ?: return
+        requestedVoiceId = model.id
+        loadingJob = engineScope.launch { ttsMutex.withLock { ensureTts(model.id) } }
     }
 
     override fun setPlaylist(paragraphs: List<Paragraph>) {
@@ -56,12 +50,12 @@ class AndroidSherpaOnnxTtsEngine(
 
     override suspend fun speak(index: Int, speed: Float) {
         loadingJob?.join()
-        val engine = tts ?: return
+        val id = requestedVoiceId ?: return
         val text = paragraphs.getOrNull(index)?.text ?: return
 
         withContext(Dispatchers.IO) {
             val audio = ttsMutex.withLock {
-                tts?.generate(text = text, sid = 0, speed = speed)
+                ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
             } ?: return@withContext
             if (coroutineContext.isActive) {
                 AndroidTrackPlayer.play(audio.samples, audio.sampleRate) { track ->
@@ -74,22 +68,17 @@ class AndroidSherpaOnnxTtsEngine(
 
     override suspend fun generate(text: String, speed: Float): ByteArray {
         loadingJob?.join()
-        val engine = tts ?: return ByteArray(0)
-        return withContext(Dispatchers.IO) {
-            try {
-                val audio = ttsMutex.withLock {
-                    tts?.generate(text = text, sid = 0, speed = speed)
-                } ?: return@withContext ByteArray(0)
-                WavCodec.fromSamples(audio.samples, audio.sampleRate)
-            } catch (e: Exception) {
-                CrashReporter.recordException(e, "generate failed")
-                ByteArray(0)
-            }
+        val id = requestedVoiceId ?: return ByteArray(0)
+        return withContext(SynthesisDispatcher) {
+            val audio = ttsMutex.withLock {
+                ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
+            } ?: throw VoiceNotReadyException()
+            WavCodec.fromSamples(audio.samples, audio.sampleRate)
         }
     }
 
     override suspend fun playAudio(audio: ByteArray) {
-        withContext(Dispatchers.IO) {
+        withContext(AudioOutputDispatcher) {
             AndroidTrackPlayer.play(audio) { track ->
                 audioTrack?.release()
                 audioTrack = track
@@ -113,7 +102,26 @@ class AndroidSherpaOnnxTtsEngine(
         currentVoiceId = null
     }
 
-    private fun buildOfflineTts(path: PiperModelPath): OfflineTts {
+    // must be called under ttsMutex. Rebuilds the model when voice was changed, deleted or redownloaded.
+    private fun ensureTts(id: String): OfflineTts? {
+        val path = modelRepository.getModelPath(id)
+        val stamp = path?.let { File(it.onnxPath).lastModified() } ?: 0L
+        if (tts != null && id == currentVoiceId && stamp == loadedModelStamp) return tts
+
+        tts?.release()
+        tts = null
+        currentVoiceId = null
+        loadedModelStamp = 0L
+        if (path == null) return null
+
+        tts = runCatching { buildOfflineTts(path) }.getOrNull() ?: return null
+        currentVoiceId = id
+        loadedModelStamp = stamp
+        CrashReporter.log("loadVoice: $id", tag = "SherpaEngine")
+        return tts
+    }
+
+    private fun buildOfflineTts(path: PiperModelPaths): OfflineTts {
         val vitsConfig = OfflineTtsVitsModelConfig(
             model = path.onnxPath,
             lexicon = "",

@@ -2,19 +2,11 @@ package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.tts.SherpaOnnxTtsEngine
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.PiperModelPath
-import com.nedmah.textlector.domain.model.SupertonicModelPaths
-import com.nedmah.textlector.domain.model.SupertonicModelState
-import com.nedmah.textlector.domain.model.VoiceId
-import com.nedmah.textlector.domain.model.VoiceModel
+import com.nedmah.textlector.domain.model.VoiceRequest
 import com.nedmah.textlector.domain.repository.OcrDataRepository
-import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 
 // Temporary stubs so the desktop app starts. Replaced one by one in phase 2.
@@ -22,8 +14,8 @@ import kotlinx.coroutines.flow.flowOf
 private const val NOT_YET = "Not available on desktop yet"
 
 internal class StubOcrDataRepository : OcrDataRepository {
-    override fun getState(): Flow<ModelState> = flowOf(ModelState.NotDownloaded)
-    override suspend fun download(): Flow<ModelState> = flowOf(ModelState.Error(NOT_YET))
+    override fun getState(): Flow<DownloadState> = flowOf(DownloadState.NotDownloaded)
+    override suspend fun download(): Flow<DownloadState> = flowOf(DownloadState.Error(NOT_YET))
     override suspend fun delete() = Unit
     override fun isReady(): Boolean = false
 }
@@ -34,7 +26,7 @@ internal class StubOcrEngine : OcrEngine {
 }
 
 internal class SilentTtsEngine : SherpaOnnxTtsEngine {
-    override suspend fun loadVoice(model: VoiceModel) = Unit
+    override suspend fun loadVoice(request: VoiceRequest) = Unit
     override fun setPlaylist(paragraphs: List<Paragraph>) = Unit
     override suspend fun speak(index: Int, speed: Float) = Unit
     override suspend fun generate(text: String, speed: Float): ByteArray = ByteArray(0)

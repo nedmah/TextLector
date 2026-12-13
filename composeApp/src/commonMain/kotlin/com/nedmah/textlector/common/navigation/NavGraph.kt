@@ -14,11 +14,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.nedmah.textlector.ui.presentation.components.BottomNavBar
@@ -29,7 +31,16 @@ import com.nedmah.textlector.ui.presentation.components.ReadableWidthBox
 import com.nedmah.textlector.ui.presentation.components.SideNavBar
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
+import com.nedmah.textlector.ui.presentation.settings.SettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.about.AboutSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.appearance.AppearanceSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.reading.ReadingSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.storage.StorageSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsScreenRoot
+import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsViewModel
+import com.nedmah.textlector.ui.presentation.settings.voice.language.LanguagePickerScreenRoot
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun TextLectorNavGraph() {
@@ -40,11 +51,8 @@ fun TextLectorNavGraph() {
     val playerViewModel: PlayerViewModel = koinInject()
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
 
-    val showNavigation = currentBackStack?.destination?.route in listOf(
-        LibraryRoute::class.qualifiedName,
-        ImportRoute::class.qualifiedName,
-        SettingsRoute::class.qualifiedName
-    )
+    val currentDestination = currentBackStack?.destination
+    val showNavigation = topLevelDestinations.any { currentDestination.isTopLevel(it.route) }
 
     val miniPlayer: @Composable () -> Unit = {
         if (playerState.isLoaded) {
@@ -142,9 +150,46 @@ fun TextLectorNavGraph() {
                                 )
                             }
 
-                            composable<SettingsRoute> {
-                                ReadableWidthBox {
-                                    com.nedmah.textlector.ui.presentation.settings.SettingsScreenRoot()
+                            navigation<SettingsGraph>(startDestination = SettingsRoute) {
+                                composable<SettingsRoute> {
+                                    ReadableWidthBox {
+                                        SettingsScreenRoot(
+                                            onOpenVoice = { navController.navigate(VoiceSettingsRoute) },
+                                            onOpenReading = { navController.navigate(ReadingSettingsRoute) },
+                                            onOpenAppearance = { navController.navigate(AppearanceSettingsRoute) },
+                                            onOpenStorage = { navController.navigate(StorageSettingsRoute) },
+                                            onOpenAbout = { navController.navigate(AboutSettingsRoute) },
+                                        )
+                                    }
+                                }
+                                composable<VoiceSettingsRoute> {
+                                    ReadableWidthBox {
+                                        VoiceSettingsScreenRoot(
+                                            onBack = navController::popBackStack,
+                                            onOpenLanguages = { navController.navigate(LanguagePickerRoute) },
+                                        )
+                                    }
+                                }
+                                composable<LanguagePickerRoute> { entry ->
+                                    val voiceEntry = remember(entry) { navController.getBackStackEntry(VoiceSettingsRoute) }
+                                    ReadableWidthBox {
+                                        LanguagePickerScreenRoot(
+                                            onBack = navController::popBackStack,
+                                            viewModel = koinViewModel<VoiceSettingsViewModel>(viewModelStoreOwner = voiceEntry),
+                                        )
+                                    }
+                                }
+                                composable<ReadingSettingsRoute> {
+                                    ReadableWidthBox { ReadingSettingsScreenRoot(onBack = navController::popBackStack) }
+                                }
+                                composable<AppearanceSettingsRoute> {
+                                    ReadableWidthBox { AppearanceSettingsScreenRoot(onBack = navController::popBackStack) }
+                                }
+                                composable<StorageSettingsRoute> {
+                                    ReadableWidthBox { StorageSettingsScreenRoot(onBack = navController::popBackStack) }
+                                }
+                                composable<AboutSettingsRoute> {
+                                    ReadableWidthBox { AboutSettingsScreenRoot(onBack = navController::popBackStack) }
                                 }
                             }
                         }

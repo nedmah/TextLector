@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">ТекстЛектор</string>
+    <string name="notification_previous_paragraph">Предыдущий абзац</string>
+    <string name="notification_next_paragraph">Следующий абзац</string>
+</resources>

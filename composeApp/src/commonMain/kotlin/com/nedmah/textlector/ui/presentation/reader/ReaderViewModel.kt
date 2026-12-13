@@ -2,10 +2,10 @@ package com.nedmah.textlector.ui.presentation.reader
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nedmah.textlector.domain.usecase.GetDocumentUseCase
-import com.nedmah.textlector.domain.usecase.GetParagraphsUseCase
-import com.nedmah.textlector.domain.usecase.GetPreferencesUseCase
-import com.nedmah.textlector.domain.usecase.ToggleFavoriteUseCase
+import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
+import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
+import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,7 +68,13 @@ class ReaderViewModel(
     private fun observePreferences() {
         viewModelScope.launch {
             getPreferencesUseCase().collect { prefs ->
-                _state.update { it.copy(fontSize = prefs.fontSize) }
+                _state.update {
+                    it.copy(
+                        fontSize = prefs.fontSize,
+                        followText = prefs.followText,
+                        keepScreenOn = prefs.keepScreenOn,
+                    )
+                }
             }
         }
     }

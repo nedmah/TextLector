@@ -2,6 +2,7 @@
 
 package com.nedmah.textlector.common.platform.tts
 
+import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.domain.model.Paragraph
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -19,15 +20,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-private const val TTS_QUEUE_LOGS = true
-
-private fun ttsLog(message: String) {
-    if (TTS_QUEUE_LOGS) println(
-        "[TtsQueue ${
-            Clock.System.now().toEpochMilliseconds() % 100_000
-        }ms] $message"
-    )
-}
+private fun ttsLog(message: String) =
+    debugLog("TtsQueue ${Clock.System.now().toEpochMilliseconds() % 100_000}ms", message)
 
 /**
  * Buffer for audio pre-generation (Piper/sherpa-onnx).
@@ -44,12 +38,17 @@ class TtsQueue(
     val engine: SherpaOnnxTtsEngine,
     val bufferSize: Int = 1
 ) {
+
+    private class Slot(
+        val generation: Int,
+        val deferred: CompletableDeferred<ByteArray>
+    )
+
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mutex = Mutex()
 
-    // key - paragraph index. value - deferred with audio (in-progress oor completed).
-    private val pending = mutableMapOf<Int, CompletableDeferred<ByteArray>>()
-
+    // key - paragraph index. value - slot with audio (in-progress or completed).
+    private val pending = mutableMapOf<Int, Slot>()
 
     private val generationId = AtomicInt(0)
 
@@ -111,6 +110,10 @@ class TtsQueue(
                     deferred.cancel()
                     ttsLog("  paragraph[$i]: cancelled (CancellationException)")
                     break  // stop fully on cancel
+                } catch (e: VoiceNotReadyException) {
+                    deferred.completeExceptionally(e)
+                    ttsLog("  paragraph[$i]: voice not ready, stop prefetching")
+                    break  // every next paragraph would fail the same way
                 } catch (e: Exception) {
                     deferred.completeExceptionally(e) // continue on next paragraph
                     ttsLog("  paragraph[$i]: error — ${e.message}")
@@ -135,9 +138,8 @@ class TtsQueue(
             try {
                 val audio = engine.generate(text, speed)
                 if (audio.isEmpty()) {
-                    deferred.cancel()
-                    ttsLog("getAudio($index): generate returned empty array (stop was called)")
-                    throw CancellationException("generate() returned empty audio")
+                    ttsLog("getAudio($index): generate returned empty audio")
+                    throw EmptyAudioException()
                 }
                 val elapsed = Clock.System.now().toEpochMilliseconds() - startMs
                 val isStale =
@@ -150,7 +152,6 @@ class TtsQueue(
                 val completed = deferred.complete(audio)
                 ttsLog("getAudio($index): ready in ${elapsed}ms, size=${audio.size}b, completed=$completed")
 
-                mutex.withLock { pending.remove(index) }
                 return audio
             } catch (e: Exception) {
                 if (!deferred.isCompleted) deferred.completeExceptionally(e)
@@ -168,17 +169,18 @@ class TtsQueue(
                     deferred.await()
                 }
             } catch (e: Exception) {
-                mutex.withLock { pending.remove(index) }
+                release(index, deferred)
                 throw e
             }
-            mutex.withLock { pending.remove(index) }
             return audio
         }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getCachedAudio(index: Int): ByteArray? {
-        val deferred = pending[index] ?: return null
+        val slot = pending[index] ?: return null
+        if (slot.generation != generationId.load()) return null
+        val deferred = slot.deferred
         if (!deferred.isCompleted || deferred.isCancelled) return null
         return runCatching { deferred.getCompleted() }.getOrNull()
     }
@@ -187,7 +189,7 @@ class TtsQueue(
         generationId.addAndFetch(1)
         scope.launch {
             mutex.withLock {
-                pending.values.forEach { it.cancel() }
+                pending.values.forEach { it.deferred.cancel() }
                 pending.clear()
             }
         }
@@ -196,7 +198,7 @@ class TtsQueue(
     suspend fun clearSync() {
         generationId.addAndFetch(1)
         mutex.withLock {
-            pending.values.forEach { it.cancel() }
+            pending.values.forEach { it.deferred.cancel() }
             pending.clear()
         }
     }
@@ -212,13 +214,18 @@ class TtsQueue(
      */
     private suspend fun acquireSlot(index: Int): Pair<CompletableDeferred<ByteArray>, Boolean> =
         mutex.withLock {
+            val currentGeneration = generationId.load()
             val existing = pending[index]
-            if (existing != null && !existing.isCancelled) {
-                existing to false
+            if (existing != null &&
+                existing.generation == currentGeneration &&
+                !existing.deferred.isCancelled
+            ) {
+                existing.deferred to false
             } else {
-                val fresh = CompletableDeferred<ByteArray>()
+                existing?.deferred?.cancel()
+                val fresh = Slot(currentGeneration, CompletableDeferred())
                 pending[index] = fresh
-                fresh to true
+                fresh.deferred to true
             }
         }
 
@@ -230,9 +237,15 @@ class TtsQueue(
             pending.keys
                 .filter { it < currentIndex }
                 .forEach { key ->
-                    pending[key]?.cancel()
+                    pending[key]?.deferred?.cancel()
                     pending.remove(key)
                 }
+        }
+    }
+
+    private suspend fun release(index: Int, deferred: CompletableDeferred<ByteArray>) {
+        mutex.withLock {
+            if (pending[index]?.deferred === deferred) pending.remove(index)
         }
     }
 }

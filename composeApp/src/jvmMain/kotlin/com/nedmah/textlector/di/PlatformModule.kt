@@ -2,6 +2,7 @@ package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.file.AppDirs
 import com.nedmah.textlector.common.platform.file.FileReader
+import com.nedmah.textlector.common.platform.info.desktopAppInfo
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.review.DesktopReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
@@ -10,11 +11,11 @@ import com.nedmah.textlector.common.platform.tts.DesktopSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
+import com.nedmah.textlector.data.repository.FilePiperVoiceRepository
 import com.nedmah.textlector.data.repository.FileSupertonicRepository
-import com.nedmah.textlector.data.repository.FileVoiceModelRepository
 import com.nedmah.textlector.domain.repository.OcrDataRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.PreferencesSettings
 import org.koin.dsl.module
@@ -25,6 +26,9 @@ actual val platformModule = module {
     single<ObservableSettings> {
         PreferencesSettings(Preferences.userRoot().node("com/nedmah/textlector"))
     }
+
+    single { desktopAppInfo() }
+
     single { FileReader() }
 
     single<OcrEngine> { StubOcrEngine() }
@@ -32,7 +36,7 @@ actual val platformModule = module {
 
     // repository
     single<OcrDataRepository> { StubOcrDataRepository() }
-    single<VoiceModelRepository> { FileVoiceModelRepository(AppDirs.dataDir) }
+    single<PiperVoiceRepository> { FilePiperVoiceRepository(AppDirs.dataDir) }
     single<SupertonicRepository> { FileSupertonicRepository(AppDirs.dataDir) }
 
     // TTS engines
@@ -44,6 +48,7 @@ actual val platformModule = module {
             sherpaEngine = get<DesktopPiperTtsEngine>(),
             supertonicEngine = get<DesktopSupertonicTtsEngine>(),
             preferencesRepository = get(),
+            piperVoiceRepository = get(),
         )
     }
 }

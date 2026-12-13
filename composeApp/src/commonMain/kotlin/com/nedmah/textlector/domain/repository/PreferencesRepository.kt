@@ -1,23 +1,27 @@
 package com.nedmah.textlector.domain.repository
 
-import com.nedmah.textlector.domain.model.TtsEngineType
+import com.nedmah.textlector.domain.model.ThemeMode
 import com.nedmah.textlector.domain.model.UserPreferences
-import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.domain.model.VoiceChoice
 import kotlinx.coroutines.flow.Flow
 
 interface PreferencesRepository {
 
-    suspend fun setVoiceProfile(type: VoiceGender)
-
     suspend fun setPlaybackSpeed(speed : Float)
+
+    suspend fun setParagraphPause(pauseMs: Int)
+
+    suspend fun setFollowText(enabled: Boolean)
+
+    suspend fun setKeepScreenOn(enabled: Boolean)
 
     suspend fun setFontSize(size: Int)
 
-    suspend fun setDarkMode(mode : Boolean)
+    suspend fun setThemeMode(mode: ThemeMode)
 
     suspend fun setVoiceLanguage(language : String)
 
-    suspend fun setEngineType(type: TtsEngineType)
+    suspend fun setVoiceForLanguage(language: String, voice: VoiceChoice)
 
     suspend fun incrementFinishedDocumentsCount(): Int
 

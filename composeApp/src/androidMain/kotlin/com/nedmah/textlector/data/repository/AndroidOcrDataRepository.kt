@@ -1,7 +1,7 @@
 package com.nedmah.textlector.data.repository
 
 import android.content.Context
-import com.nedmah.textlector.domain.model.ModelState
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -34,35 +34,35 @@ class AndroidOcrDataRepository(
     private val engFile get() = File(tessDataDir, ENG_FILE)
     private val rusFile get() = File(tessDataDir, RUS_FILE)
 
-    private val _state = MutableStateFlow<ModelState>(computeState())
+    private val _state = MutableStateFlow<DownloadState>(computeState())
 
-    override fun getState(): Flow<ModelState> = _state.asStateFlow()
+    override fun getState(): Flow<DownloadState> = _state.asStateFlow()
 
     override fun isReady(): Boolean =
         engFile.exists() && rusFile.exists()
 
-    override suspend fun download(): Flow<ModelState> = flow {
-        emit(ModelState.Downloading(0f))
-        _state.value = ModelState.Downloading(0f)
+    override suspend fun download(): Flow<DownloadState> = flow {
+        emit(DownloadState.Downloading(0f))
+        _state.value = DownloadState.Downloading(0f)
 
         try {
             downloadFile(ENG_URL, engFile).collect { progress ->
                 val overall = progress * 0.5f
-                _state.value = ModelState.Downloading(overall)
-                emit(ModelState.Downloading(overall))
+                _state.value = DownloadState.Downloading(overall)
+                emit(DownloadState.Downloading(overall))
             }
             downloadFile(RUS_URL, rusFile).collect { progress ->
                 val overall = 0.5f + progress * 0.5f
-                _state.value = ModelState.Downloading(overall)
-                emit(ModelState.Downloading(overall))
+                _state.value = DownloadState.Downloading(overall)
+                emit(DownloadState.Downloading(overall))
             }
 
-            _state.value = ModelState.Ready
-            emit(ModelState.Ready)
+            _state.value = DownloadState.Ready
+            emit(DownloadState.Ready)
         } catch (e: Exception) {
             engFile.delete()
             rusFile.delete()
-            val error = ModelState.Error(e.message ?: "Download failed")
+            val error = DownloadState.Error(e.message ?: "Download failed")
             _state.value = error
             emit(error)
         }
@@ -71,11 +71,11 @@ class AndroidOcrDataRepository(
     override suspend fun delete() = withContext(Dispatchers.IO) {
         engFile.delete()
         rusFile.delete()
-        _state.value = ModelState.NotDownloaded
+        _state.value = DownloadState.NotDownloaded
     }
 
-    private fun computeState(): ModelState =
-        if (isReady()) ModelState.Ready else ModelState.NotDownloaded
+    private fun computeState(): DownloadState =
+        if (isReady()) DownloadState.Ready else DownloadState.NotDownloaded
 
     private fun downloadFile(url: String, dest: File): Flow<Float> = flow {
         var currentUrl = url

@@ -1,11 +1,12 @@
 package com.nedmah.textlector.di
 
 import android.content.Context
-import com.nedmah.textlector.common.platform.review.StoreReviewRequester
 import com.nedmah.textlector.common.platform.file.FileReader
+import com.nedmah.textlector.common.platform.info.androidAppInfo
 import com.nedmah.textlector.common.platform.ocr.AndroidOcrEngine
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.review.ReviewRequester
+import com.nedmah.textlector.common.platform.review.StoreReviewRequester
 import com.nedmah.textlector.common.platform.tts.AndroidSherpaOnnxTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidTtsEngine
@@ -13,11 +14,11 @@ import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.AndroidOcrDataRepository
+import com.nedmah.textlector.data.repository.FilePiperVoiceRepository
 import com.nedmah.textlector.data.repository.FileSupertonicRepository
-import com.nedmah.textlector.data.repository.FileVoiceModelRepository
 import com.nedmah.textlector.domain.repository.OcrDataRepository
+import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
-import com.nedmah.textlector.domain.repository.VoiceModelRepository
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.SharedPreferencesSettings
 import org.koin.android.ext.koin.androidContext
@@ -31,13 +32,15 @@ actual val platformModule = module {
         SharedPreferencesSettings(prefs)
     }
 
+    single { androidAppInfo() }
+
     single { FileReader(androidContext()) }
     single<OcrEngine> { AndroidOcrEngine(get(), get(), get()) }
     single<ReviewRequester> { StoreReviewRequester(androidContext()) }
 
     // repository
     single<OcrDataRepository> { AndroidOcrDataRepository(get()) }
-    single<VoiceModelRepository> { FileVoiceModelRepository(androidContext().filesDir) }
+    single<PiperVoiceRepository> { FilePiperVoiceRepository(androidContext().filesDir) }
     single<SupertonicRepository> { FileSupertonicRepository(androidContext().filesDir) }
 
     // TTS engines
@@ -49,7 +52,8 @@ actual val platformModule = module {
             nativeEngine = get<AndroidTtsEngine>(),
             sherpaEngine = get<AndroidSherpaOnnxTtsEngine>(),
             supertonicEngine = get<AndroidSupertonicTtsEngine>(),
-            preferencesRepository = get()
+            preferencesRepository = get(),
+            piperVoiceRepository = get(),
         )
     }
 

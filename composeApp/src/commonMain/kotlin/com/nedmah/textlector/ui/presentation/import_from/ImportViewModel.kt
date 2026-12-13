@@ -4,14 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.data.source.UrlContentFetcher
+import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.ImportProgress
-import com.nedmah.textlector.domain.model.ModelState
 import com.nedmah.textlector.domain.model.SourceType
 import com.nedmah.textlector.domain.repository.OcrDataRepository
-import com.nedmah.textlector.domain.usecase.DownloadOcrDataUseCase
-import com.nedmah.textlector.domain.usecase.ImportDocumentUseCase
-import com.nedmah.textlector.domain.usecase.InputTextManuallyUseCase
-import com.nedmah.textlector.domain.usecase.SaveDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
+import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
+import com.nedmah.textlector.domain.usecase.importing.SaveDocumentUseCase
 import com.nedmah.textlector.domain.util.FileTitle
 import com.nedmah.textlector.domain.util.UrlValidator
 import com.nedmah.textlector.ui.presentation.import_from.ImportEffect.ShowError
@@ -111,7 +111,7 @@ class ImportViewModel(
             ocrDataRepository.getState().collect { modelState ->
                 _state.update { it.copy(ocrDataState = modelState) }
 
-                if (modelState is ModelState.Ready && _state.value.showOcrDownloadDialog) {
+                if (modelState is DownloadState.Ready && _state.value.showOcrDownloadDialog) {
                     _state.update {
                         it.copy(
                             showOcrDownloadDialog = false,
