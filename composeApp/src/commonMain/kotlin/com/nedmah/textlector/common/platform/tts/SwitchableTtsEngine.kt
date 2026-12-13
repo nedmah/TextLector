@@ -119,8 +119,15 @@ class SwitchableTtsEngine(
             else -> "Native"
         }}, paragraphs=${paragraphs.size}")
 
+        val text = paragraphs.getOrNull(index)?.text
+        if (text != null && !text.hasSpeakableText()) {
+            log("speak: nothing to speak at index=$index, skip")
+            queue?.prefetchAhead(index, paragraphs, speed)
+            return
+        }
+
         if (queue != null) {
-            if (index >= paragraphs.size) {
+            if (text == null) {
                 log("speak: index out of bounds! index=$index, size=${paragraphs.size}")
                 return
             }
@@ -183,6 +190,10 @@ class SwitchableTtsEngine(
             TtsEngineType.SUPERTONIC -> supertonicEngine
         }
         val request = prefs.voiceRequest()
+
+        CrashReporter.setKey("tts_engine", engine.name)
+        CrashReporter.setKey("tts_voice", prefs.voice.toString())
+
         val voiceChanged = lastRequest != null && request != lastRequest
         lastRequest = request
 

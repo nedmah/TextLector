@@ -2,6 +2,7 @@ package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
+import com.nedmah.textlector.data.download.reportDownloadFailure
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperModelPaths
 import com.nedmah.textlector.domain.model.PiperStorageUsage
@@ -129,7 +130,7 @@ class FilePiperVoiceRepository(
             throw e
         } catch (e: Exception) {
             stateFlow.value = DownloadState.Error(e.message ?: "Download failed")
-            CrashReporter.recordException(e, "downloadModel failed: ${model.id}")
+            reportDownloadFailure(e, "downloadModel failed: ${model.id}")
         }
     }
 

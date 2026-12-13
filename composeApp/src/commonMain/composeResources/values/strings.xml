@@ -142,5 +142,6 @@
 
     <string name="playback_error_document_not_found">Document not found</string>
     <string name="playback_error_speak_failed">Couldn\'t read this paragraph. Check the voice in Settings.</string>
+    <string name="playback_error_voice_not_ready">The voice isn\'t downloaded. Choose a voice in Settings → Voice.</string>
 
 </resources>

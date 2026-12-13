@@ -2,6 +2,7 @@ package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
+import com.nedmah.textlector.data.download.reportDownloadFailure
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.SupertonicModel
 import com.nedmah.textlector.domain.model.SupertonicModelPaths
@@ -70,7 +71,7 @@ class FileSupertonicRepository(
             _downloadState.value = DownloadState.NotDownloaded
             throw e
         } catch (e: Exception) {
-            CrashReporter.recordException(e, "Supertonic download failed")
+            reportDownloadFailure(e, "Supertonic download failed")
             _downloadState.value = DownloadState.Error(e.message ?: "Download failed")
         }
     }

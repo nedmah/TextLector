@@ -3,6 +3,7 @@ package com.nedmah.textlector.common.playback
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.VoiceNotReadyException
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
@@ -199,6 +200,11 @@ class PlaybackController(
 
             try {
                 ttsEngine.speak(currentIndex, _state.value.playbackSpeed)
+            } catch (e: VoiceNotReadyException) {
+                CrashReporter.log("voice not ready at index=$currentIndex", tag = "PlaybackController")
+                _state.update { it.copy(isPlaying = false) }
+                _events.emit(PlaybackEvent.VoiceNotReady)
+                return@launch
             } catch (e: Exception) {
                 // every intentional cancel bumps currentUtteranceId; anything else is a failed speak
                 if (e is CancellationException && utteranceId != currentUtteranceId) return@launch

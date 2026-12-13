@@ -50,25 +50,18 @@ class AndroidSupertonicTtsEngine(
 
     override suspend fun generate(text: String, speed: Float): ByteArray =
         withContext(SynthesisDispatcher) {
-            try {
-                val audio = ttsMutex.withLock {
-                    val engine = ensureTts() ?: return@withContext ByteArray(0)
-                    val config = GenerationConfig(
-                        sid = speakerId,
-                        speed = speed,
-                        numSteps = SupertonicModel.NUM_STEPS,
-                        extra = mapOf("lang" to lang),
-                    )
-                    engine.generateWithConfig(text, config)
-                }
-                if (audio.samples.isEmpty()) ByteArray(0)
-                else WavCodec.fromSamples(audio.samples, audio.sampleRate)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                CrashReporter.recordException(e, "Supertonic generate failed")
-                ByteArray(0)
+            val audio = ttsMutex.withLock {
+                val engine = ensureTts() ?: throw VoiceNotReadyException()
+                val config = GenerationConfig(
+                    sid = speakerId,
+                    speed = speed,
+                    numSteps = SupertonicModel.NUM_STEPS,
+                    extra = mapOf("lang" to lang),
+                )
+                engine.generateWithConfig(text, config)
             }
+            if (audio.samples.isEmpty()) ByteArray(0)
+            else WavCodec.fromSamples(audio.samples, audio.sampleRate)
         }
 
     override suspend fun playAudio(audio: ByteArray) {

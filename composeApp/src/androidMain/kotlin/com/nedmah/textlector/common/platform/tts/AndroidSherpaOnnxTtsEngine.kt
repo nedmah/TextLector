@@ -70,15 +70,10 @@ class AndroidSherpaOnnxTtsEngine(
         loadingJob?.join()
         val id = requestedVoiceId ?: return ByteArray(0)
         return withContext(SynthesisDispatcher) {
-            try {
-                val audio = ttsMutex.withLock {
-                    ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
-                } ?: return@withContext ByteArray(0)
-                WavCodec.fromSamples(audio.samples, audio.sampleRate)
-            } catch (e: Exception) {
-                CrashReporter.recordException(e, "generate failed")
-                ByteArray(0)
-            }
+            val audio = ttsMutex.withLock {
+                ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
+            } ?: throw VoiceNotReadyException()
+            WavCodec.fromSamples(audio.samples, audio.sampleRate)
         }
     }
 

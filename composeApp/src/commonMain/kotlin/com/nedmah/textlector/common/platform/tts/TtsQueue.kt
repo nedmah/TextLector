@@ -110,6 +110,10 @@ class TtsQueue(
                     deferred.cancel()
                     ttsLog("  paragraph[$i]: cancelled (CancellationException)")
                     break  // stop fully on cancel
+                } catch (e: VoiceNotReadyException) {
+                    deferred.completeExceptionally(e)
+                    ttsLog("  paragraph[$i]: voice not ready, stop prefetching")
+                    break  // every next paragraph would fail the same way
                 } catch (e: Exception) {
                     deferred.completeExceptionally(e) // continue on next paragraph
                     ttsLog("  paragraph[$i]: error — ${e.message}")
@@ -134,9 +138,8 @@ class TtsQueue(
             try {
                 val audio = engine.generate(text, speed)
                 if (audio.isEmpty()) {
-                    deferred.cancel()
-                    ttsLog("getAudio($index): generate returned empty array (stop was called)")
-                    throw CancellationException("generate() returned empty audio")
+                    ttsLog("getAudio($index): generate returned empty audio")
+                    throw EmptyAudioException()
                 }
                 val elapsed = Clock.System.now().toEpochMilliseconds() - startMs
                 val isStale =

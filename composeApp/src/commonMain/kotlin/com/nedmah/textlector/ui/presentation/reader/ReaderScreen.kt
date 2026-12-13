@@ -30,6 +30,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.playback_error_document_not_found
 import textlector.composeapp.generated.resources.playback_error_speak_failed
+import textlector.composeapp.generated.resources.playback_error_voice_not_ready
 
 @Composable
 fun ReaderScreenRoot(
@@ -64,6 +65,7 @@ fun ReaderScreenRoot(
             val message = when (event) {
                 PlaybackEvent.DocumentNotFound -> getString(Res.string.playback_error_document_not_found)
                 PlaybackEvent.SpeakFailed -> getString(Res.string.playback_error_speak_failed)
+                PlaybackEvent.VoiceNotReady -> getString(Res.string.playback_error_voice_not_ready)
                 PlaybackEvent.PlaybackFinished -> null
             }
             message?.let { snackbarHostState.showSnackbar(it) }
