@@ -1,6 +1,7 @@
 package com.nedmah.textlector.common.platform.review
 
 import android.content.Context
+import com.nedmah.textlector.common.platform.activity.CurrentActivityHolder
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -9,13 +10,19 @@ import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class StoreReviewRequester(context: Context) : ReviewRequester {
+class StoreReviewRequester(
+    context: Context,
+    private val activityHolder: CurrentActivityHolder,
+) : ReviewRequester {
 
     private val manager = RuStoreReviewManagerFactory.create(context)
 
     override suspend fun requestReview() {
+        if (activityHolder.resumedActivity == null) return reviewSkipped("app in background")
+
         try {
             val reviewInfo = manager.requestReviewFlow().awaitResult()
+            if (activityHolder.resumedActivity == null) return reviewSkipped("app went to background")
             manager.launchReviewFlow(reviewInfo).awaitResult()
         } catch (e: CancellationException) {
             throw e
@@ -26,6 +33,9 @@ class StoreReviewRequester(context: Context) : ReviewRequester {
         }
     }
 
+    private fun reviewSkipped(reason: String) {
+        CrashReporter.log("RuStore review not shown: $reason", tag = "Review")
+    }
 }
 
 // sdk's Task.await() blocks the calling thread on a latch

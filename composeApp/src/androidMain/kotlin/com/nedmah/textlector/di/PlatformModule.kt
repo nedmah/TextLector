@@ -1,6 +1,7 @@
 package com.nedmah.textlector.di
 
 import android.content.Context
+import com.nedmah.textlector.common.platform.activity.CurrentActivityHolder
 import com.nedmah.textlector.common.platform.file.FileReader
 import com.nedmah.textlector.common.platform.info.androidAppInfo
 import com.nedmah.textlector.common.platform.ocr.AndroidOcrEngine
@@ -21,6 +22,7 @@ import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.SharedPreferencesSettings
+import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -34,9 +36,11 @@ actual val platformModule = module {
 
     single { androidAppInfo() }
 
+    single(createdAtStart = true) { CurrentActivityHolder(androidApplication()) }
+    single<ReviewRequester> { StoreReviewRequester(androidContext(), get()) }
+
     single { FileReader(androidContext()) }
     single<OcrEngine> { AndroidOcrEngine(get(), get(), get()) }
-    single<ReviewRequester> { StoreReviewRequester(androidContext()) }
 
     // repository
     single<OcrDataRepository> { AndroidOcrDataRepository(get()) }
