@@ -13,22 +13,22 @@ import com.nedmah.textlector.domain.repository.DocumentRepository
 import com.nedmah.textlector.domain.repository.ParagraphRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import com.nedmah.textlector.domain.usecase.document.DeleteDocumentUseCase
-import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetFavoritesUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
-import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.document.GetRecentDocumentsUseCase
-import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
-import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
 import com.nedmah.textlector.domain.usecase.document.RenameDocumentUseCase
-import com.nedmah.textlector.domain.usecase.review.RequestReviewIfEligibleUseCase
-import com.nedmah.textlector.domain.usecase.importing.SaveDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.SaveProgressUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
+import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
+import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
+import com.nedmah.textlector.domain.usecase.importing.SaveDocumentUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.preferences.UpdatePreferencesUseCase
+import com.nedmah.textlector.domain.usecase.review.RequestReviewIfEligibleUseCase
 import com.nedmah.textlector.domain.usecase.voice.DeletePiperVoiceUseCase
 import com.nedmah.textlector.domain.usecase.voice.DownloadPiperVoiceUseCase
 import com.nedmah.textlector.ui.presentation.import_from.ImportViewModel
@@ -41,7 +41,6 @@ import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsViewMod
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 

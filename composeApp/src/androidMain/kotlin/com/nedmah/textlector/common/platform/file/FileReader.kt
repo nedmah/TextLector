@@ -2,7 +2,6 @@ package com.nedmah.textlector.common.platform.file
 
 import android.content.Context
 import androidx.core.net.toUri
-import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument

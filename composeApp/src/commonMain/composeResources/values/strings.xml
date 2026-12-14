@@ -14,6 +14,9 @@
     <string name="app_name">TextLector</string>
     <string name="made_by">PROJECT WAS MADE BY @NEDMAH</string>
 
+    <string name="update_ready_message">Update downloaded</string>
+    <string name="update_ready_action">Restart</string>
+
     <!-- Bottom Nav -->
     <string name="nav_library">Library</string>
     <string name="nav_import">Import</string>

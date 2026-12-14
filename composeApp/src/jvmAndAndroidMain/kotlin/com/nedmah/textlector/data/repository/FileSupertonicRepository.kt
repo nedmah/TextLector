@@ -1,6 +1,5 @@
 package com.nedmah.textlector.data.repository
 
-import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.download.HttpFileDownloader
 import com.nedmah.textlector.data.download.reportDownloadFailure
 import com.nedmah.textlector.domain.model.DownloadState

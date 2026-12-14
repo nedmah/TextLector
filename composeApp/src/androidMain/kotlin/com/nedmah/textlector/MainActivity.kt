@@ -11,10 +11,13 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.nedmah.textlector.common.platform.playback.PlaybackService
+import com.nedmah.textlector.common.platform.update.AndroidAppUpdater
+import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
 
     private var mediaControllerFuture: ListenableFuture<MediaController>? = null
+    private val appUpdater: AndroidAppUpdater by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -23,6 +26,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             App()
         }
+
+        if (savedInstanceState == null) appUpdater.checkForUpdate(this)
     }
 
     override fun onStart() {

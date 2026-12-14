@@ -14,6 +14,9 @@
     <string name="app_name">ТекстЛектор</string>
     <string name="made_by">ПРОЕКТ СОЗДАН @NEDMAH</string>
 
+    <string name="update_ready_message">Обновление загружено</string>
+    <string name="update_ready_action">Перезапустить</string>
+
     <!-- Bottom Nav -->
     <string name="nav_library">Библиотека</string>
     <string name="nav_import">Импорт</string>

@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
-import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
+import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,6 +1,5 @@
 package com.nedmah.textlector.common.platform.file
 
-import com.nedmah.textlector.common.platform.logging.CrashReporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.pdfbox.io.MemoryUsageSetting

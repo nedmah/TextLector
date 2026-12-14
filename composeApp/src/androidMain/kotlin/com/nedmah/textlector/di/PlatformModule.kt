@@ -13,6 +13,9 @@ import com.nedmah.textlector.common.platform.tts.AndroidSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.update.AndroidAppUpdater
+import com.nedmah.textlector.common.platform.update.AppUpdater
+import com.nedmah.textlector.common.platform.update.StoreAppUpdater
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.AndroidOcrDataRepository
 import com.nedmah.textlector.data.repository.FilePiperVoiceRepository
@@ -38,6 +41,8 @@ actual val platformModule = module {
 
     single(createdAtStart = true) { CurrentActivityHolder(androidApplication()) }
     single<ReviewRequester> { StoreReviewRequester(androidContext(), get()) }
+    single<AndroidAppUpdater> { StoreAppUpdater(androidContext(), get()) }
+    single<AppUpdater> { get<AndroidAppUpdater>() }
 
     single { FileReader(androidContext()) }
     single<OcrEngine> { AndroidOcrEngine(get(), get(), get()) }

@@ -195,8 +195,11 @@ android {
 dependencies {
     debugImplementation(libs.compose.uiTooling)
     add("rustoreImplementation", libs.rustore.review)
+    add("rustoreImplementation", libs.rustore.appupdate)
     add("playImplementation", libs.play.review)
     add("playImplementation", libs.play.review.ktx)
+    add("playImplementation", libs.play.appupdate)
+    add("playImplementation", libs.play.appupdate.ktx)
     add("androidMainImplementation", fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
 }
 

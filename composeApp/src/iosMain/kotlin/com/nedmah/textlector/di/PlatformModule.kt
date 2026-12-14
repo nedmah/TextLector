@@ -10,6 +10,8 @@ import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.tts.IosTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.update.AppUpdater
+import com.nedmah.textlector.common.platform.update.NoAppUpdater
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.IosOcrDataRepository
 import com.nedmah.textlector.data.repository.IosPiperVoiceRepository
@@ -24,6 +26,8 @@ import platform.Foundation.NSUserDefaults
 actual val platformModule = module {
     single { DatabaseDriverFactory() }
     single<ObservableSettings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
+
+    single<AppUpdater> { NoAppUpdater() }
 
     single { iosAppInfo() }
 
