@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import java.util.Properties
@@ -180,7 +181,17 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
+
+            // ./gradlew assembleRustoreRelease -PskipCrashlyticsMapping to build without uploading the mapping
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = !project.hasProperty("skipCrashlyticsMapping")
+            }
         }
     }
     compileOptions {
