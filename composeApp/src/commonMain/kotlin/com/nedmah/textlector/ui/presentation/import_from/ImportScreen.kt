@@ -37,9 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.domain.model.ImportProgress
@@ -77,6 +79,8 @@ import textlector.composeapp.generated.resources.import_title
 import textlector.composeapp.generated.resources.made_by
 
 private typealias FileTypeAction = Pair<Triple<String, String, DrawableResource>, () -> Unit>
+
+private val CompactScreenPadding = 20.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -235,7 +239,7 @@ private fun ImportScreen(
             modifier = Modifier
                 .widthIn(max = 1100.dp)
                 .fillMaxWidth()
-                .padding(horizontal = if (isWide) 40.dp else 20.dp)
+                .padding(horizontal = if (isWide) 40.dp else CompactScreenPadding)
         ) {
 
             Text(
@@ -335,8 +339,8 @@ private fun FilesSection(fileTypes: List<FileTypeAction>, asGrid: Boolean) {
     } else {
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(end = 20.dp),
-            modifier = Modifier.fillMaxWidth()
+            contentPadding = PaddingValues(horizontal = CompactScreenPadding),
+            modifier = Modifier.bleedHorizontally(CompactScreenPadding)
         ) {
             items(fileTypes) { (info, onClick) ->
                 FileTypeCard(
@@ -472,4 +476,18 @@ private fun MadeByLabel(modifier: Modifier = Modifier) {
         modifier = modifier.padding(top = 8.dp),
         textAlign = TextAlign.Center
     )
+}
+
+// stretches a child over the parent's horizontal padding (edge-to-edge scrolling rows in a padded column)
+private fun Modifier.bleedHorizontally(padding: Dp): Modifier = layout { measurable, constraints ->
+    val bleed = padding.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(
+            minWidth = constraints.minWidth + bleed * 2,
+            maxWidth = constraints.maxWidth + bleed * 2,
+        )
+    )
+    layout(placeable.width - bleed * 2, placeable.height) {
+        placeable.place(-bleed, 0)
+    }
 }
