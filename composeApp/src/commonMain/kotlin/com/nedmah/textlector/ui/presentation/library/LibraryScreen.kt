@@ -212,8 +212,6 @@ private fun LibraryScreen(
             item {
                 Spacer(modifier = Modifier.height(28.dp))
 
-                var sortMenuExpanded by remember { mutableStateOf(false) }
-
                 SectionHeader(
                     title = stringResource(Res.string.library_recent_docs),
                     onAction = null,
