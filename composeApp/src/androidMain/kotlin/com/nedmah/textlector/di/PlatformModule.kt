@@ -13,6 +13,8 @@ import com.nedmah.textlector.common.platform.tts.AndroidSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.sample.AndroidVoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.platform.update.AndroidAppUpdater
 import com.nedmah.textlector.common.platform.update.AppUpdater
 import com.nedmah.textlector.common.platform.update.StoreAppUpdater
@@ -53,6 +55,7 @@ actual val platformModule = module {
     single<SupertonicRepository> { FileSupertonicRepository(androidContext().filesDir) }
 
     // TTS engines
+    single<VoiceSamplePlayer> { AndroidVoiceSamplePlayer() }
     single { AndroidTtsEngine(androidContext()) }
     single { AndroidSherpaOnnxTtsEngine(get()) }
     single { AndroidSupertonicTtsEngine(get()) }
