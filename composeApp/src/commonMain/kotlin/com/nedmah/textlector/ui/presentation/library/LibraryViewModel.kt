@@ -42,8 +42,10 @@ class LibraryViewModel(
     private var favoritesJob: Job? = null
 
     init {
-        loadDocuments()
-        viewModelScope.launch { addWelcomeDocumentUseCase() }
+        viewModelScope.launch {
+            addWelcomeDocumentUseCase()
+            loadDocuments()
+        }
     }
 
     fun onEvent(intent: LibraryIntent){

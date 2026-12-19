@@ -35,6 +35,9 @@
     <string name="library_reading_time">%1$dm</string>
     <string name="library_dialog_new_name">Enter a new name</string>
     <string name="library_sort">Sort documents</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_message">Import a book, an article or any text, and TextLector will read it aloud.</string>
+    <string name="library_empty_action">Import</string>
 
     <!-- Import -->
     <string name="import_title">Import</string>

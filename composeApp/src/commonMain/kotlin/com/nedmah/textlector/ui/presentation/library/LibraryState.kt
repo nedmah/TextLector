@@ -9,6 +9,6 @@ data class LibraryState(
     val pendingDeleteDocumentId: String? = null,
     val documentToRename: Document? = null,
     val sortOrder: DocumentSortOrder = DocumentSortOrder.LAST_OPENED,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val error: String? = null
 )

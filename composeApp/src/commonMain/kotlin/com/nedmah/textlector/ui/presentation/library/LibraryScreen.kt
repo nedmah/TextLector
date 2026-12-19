@@ -41,6 +41,7 @@ import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
 import com.nedmah.textlector.ui.presentation.components.TopBar
+import com.nedmah.textlector.ui.presentation.library.components.EmptyLibrary
 import com.nedmah.textlector.ui.presentation.library.components.FavoriteDocItem
 import com.nedmah.textlector.ui.presentation.library.components.LibrarySkeletonScreen
 import com.nedmah.textlector.ui.presentation.library.components.RenameDocumentDialog
@@ -207,40 +208,54 @@ private fun LibraryScreen(
                     }
                 }
             }
+            if (state.recentDocs.isEmpty()) {
+                item {
+                    EmptyLibrary(
+                        onImport = { onIntent(LibraryIntent.OpenImport) },
+                        modifier = Modifier.padding(top = 48.dp),
+                    )
+                }
+            } else {
+                // Recent Documents
+                item {
+                    Spacer(modifier = Modifier.height(28.dp))
 
-            // Recent Documents
-            item {
-                Spacer(modifier = Modifier.height(28.dp))
+                    SectionHeader(
+                        title = stringResource(Res.string.library_recent_docs),
+                        onAction = null,
+                        trailingContent = {
+                            SortMenuButton(
+                                sortOrder = state.sortOrder,
+                                onSortChange = { onIntent(LibraryIntent.ChangeSortType(it)) },
+                            )
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
-                SectionHeader(
-                    title = stringResource(Res.string.library_recent_docs),
-                    onAction = null,
-                    trailingContent = {
-                        SortMenuButton(
-                            sortOrder = state.sortOrder,
-                            onSortChange = { onIntent(LibraryIntent.ChangeSortType(it)) },
-                        )
-                    }
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                items(
+                    items = state.recentDocs,
+                    key = { it.id }
+                ) { document ->
+
+                    SwipeableDocItem(
+                        document = document,
+                        onClick = { onIntent(LibraryIntent.SelectDocument(document.id)) },
+                        onLongClick = { onIntent(LibraryIntent.OpenRenameDialog(document)) },
+                        onDelete = { onIntent(LibraryIntent.RequestDelete(document.id)) },
+                        onFavorite = {
+                            onIntent(
+                                LibraryIntent.ToggleFavorite(
+                                    document.id,
+                                    !document.isFavorite
+                                )
+                            )
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
             }
 
-            items(
-                items = state.recentDocs,
-                key = { it.id }
-            ) { document ->
-
-                SwipeableDocItem(
-                    document = document,
-                    onClick = { onIntent(LibraryIntent.SelectDocument(document.id)) },
-                    onLongClick = { onIntent(LibraryIntent.OpenRenameDialog(document)) },
-                    onDelete = { onIntent(LibraryIntent.RequestDelete(document.id)) },
-                    onFavorite = {
-                        onIntent(LibraryIntent.ToggleFavorite(document.id, !document.isFavorite))
-                    },
-                    modifier = Modifier.animateItem()
-                )
-            }
         }
     }
 }
