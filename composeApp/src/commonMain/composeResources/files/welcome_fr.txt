@@ -1,0 +1,21 @@
+Bienvenue dans TextLector
+
+Bonjour ! Voici un petit guide, qui est aussi une démonstration. Appuyez sur lecture et écoutez : TextLector lit le texte à voix haute et surligne le paragraphe en cours de lecture.
+
+Touchez le paragraphe surligné pour mettre la lecture en pause ou la reprendre.
+
+Touchez un autre paragraphe, puis « Read from here » pour y aller directement. Un appui long ouvre un menu qui permet aussi de copier ou de partager le paragraphe.
+
+La lecture continue lorsque vous verrouillez l'écran ou passez à une autre application. Vous pouvez la contrôler depuis l'écran de verrouillage ou la notification.
+
+Pour ajouter vos propres textes, ouvrez l'onglet « Import ». Vous pouvez importer des fichiers PDF, EPUB, FB2 et TXT, une page web à partir de son lien, la photo d'une page, ou simplement coller du texte.
+
+TextLector se souvient de l'endroit où vous vous êtes arrêté dans chaque document : vous pouvez toujours reprendre la lecture.
+
+Envie d'une voix plus naturelle ? Ouvrez « Settings », puis « Voice », et téléchargez l'une des voix neuronales. Elles sont gratuites et fonctionnent entièrement hors ligne.
+
+Dans les réglages, vous pouvez aussi modifier la vitesse de lecture, ajouter une pause entre les paragraphes, choisir la taille du texte et activer le mode sombre.
+
+Tout se passe sur votre appareil. Pas de compte, pas d'abonnement, pas besoin d'internet, et vos textes ne quittent jamais votre téléphone.
+
+C'est tout. Vous pouvez supprimer ce document quand vous voulez. Bonne écoute !

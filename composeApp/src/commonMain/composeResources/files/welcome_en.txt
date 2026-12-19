@@ -1,0 +1,21 @@
+Welcome to TextLector!
+
+Hi! This is a short guide, and it's also a demo. Press play and listen: TextLector reads text aloud and highlights the paragraph it's reading right now.
+
+Tap the highlighted paragraph to pause or resume.
+
+Tap any other paragraph and press "Read from here" to jump to it. A long press opens a menu where you can also copy or share the paragraph.
+
+Reading continues when you lock the screen or switch to another app. You can control it from the lock screen or the notification.
+
+To add your own text, open the Import tab. You can import PDF, EPUB, FB2 and TXT files, a web page by its link, a photo of a page, or just paste text.
+
+TextLector remembers where you stopped in every document, so you can always come back and continue.
+
+Want a more natural voice? Open Settings, then Voice, and download one of the neural voices. They are free and work fully offline.
+
+In Settings you can also change the reading speed, add a pause between paragraphs, pick the font size and turn on dark mode.
+
+Everything happens on your device. No account, no subscription, no internet needed, and your texts never leave your phone.
+
+That's all. You can delete this document whenever you like. Enjoy listening!

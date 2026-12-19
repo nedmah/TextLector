@@ -1,0 +1,21 @@
+Witaj w TextLector
+
+Cześć! To krótki poradnik, a zarazem demonstracja. Naciśnij odtwarzanie i posłuchaj: TextLector czyta tekst na głos i podświetla akapit, który właśnie jest czytany.
+
+Dotknij podświetlonego akapitu, aby wstrzymać lub wznowić czytanie.
+
+Dotknij dowolnego innego akapitu, a potem „Read from here”, aby do niego przejść. Długie naciśnięcie otwiera menu, w którym możesz też skopiować lub udostępnić akapit.
+
+Czytanie trwa dalej, gdy zablokujesz ekran lub przełączysz się na inną aplikację. Możesz nim sterować z ekranu blokady lub z powiadomienia.
+
+Aby dodać własny tekst, otwórz kartę „Import”. Możesz zaimportować pliki PDF, EPUB, FB2 i TXT, stronę internetową z linku, zdjęcie strony albo po prostu wkleić tekst.
+
+TextLector pamięta, gdzie skończyłeś w każdym dokumencie, więc zawsze możesz wrócić i czytać dalej.
+
+Chcesz bardziej naturalnego głosu? Otwórz „Settings”, potem „Voice”, i pobierz jeden z głosów neuronowych. Są darmowe i działają całkowicie offline.
+
+W ustawieniach możesz też zmienić tempo czytania, dodać pauzę między akapitami, wybrać rozmiar czcionki i włączyć tryb ciemny.
+
+Wszystko dzieje się na Twoim urządzeniu. Bez konta, bez subskrypcji, bez internetu, a Twoje teksty nigdy nie opuszczają telefonu.
+
+To wszystko. Możesz usunąć ten dokument w dowolnej chwili. Miłego słuchania!

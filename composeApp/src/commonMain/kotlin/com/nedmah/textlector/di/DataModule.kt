@@ -22,6 +22,7 @@ import com.nedmah.textlector.domain.usecase.document.RenameDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.SaveProgressUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
+import com.nedmah.textlector.domain.usecase.importing.AddWelcomeDocumentUseCase
 import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
 import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
 import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
@@ -91,6 +92,7 @@ val dataModule = module {
     factoryOf(::InputTextManuallyUseCase)
     factoryOf(::SaveDocumentUseCase)
     factoryOf(::DownloadOcrDataUseCase)
+    factoryOf(::AddWelcomeDocumentUseCase)
 
     // Use cases: preferences, voices, review
     factoryOf(::GetPreferencesUseCase)

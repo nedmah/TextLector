@@ -1,0 +1,21 @@
+TextLector'a hoş geldiniz
+
+Merhaba! Bu kısa bir rehber ve aynı zamanda bir tanıtım. Oynat düğmesine basın ve dinleyin: TextLector metni sesli okur ve şu anda okunan paragrafı vurgular.
+
+Okumayı duraklatmak veya devam ettirmek için vurgulanan paragrafa dokunun.
+
+Başka bir paragrafa gitmek için ona dokunun, ardından "Read from here" düğmesine basın. Uzun basmak, paragrafı kopyalayabileceğiniz veya paylaşabileceğiniz bir menü açar.
+
+Ekranı kilitlediğinizde veya başka bir uygulamaya geçtiğinizde okuma devam eder. Okumayı kilit ekranından veya bildirimden kontrol edebilirsiniz.
+
+Kendi metninizi eklemek için "Import" sekmesini açın. PDF, EPUB, FB2 ve TXT dosyalarını, bağlantısıyla bir web sayfasını, bir sayfanın fotoğrafını içe aktarabilir ya da doğrudan metin yapıştırabilirsiniz.
+
+TextLector her belgede nerede kaldığınızı hatırlar, böylece istediğiniz zaman geri dönüp devam edebilirsiniz.
+
+Daha doğal bir ses mi istiyorsunuz? "Settings", ardından "Voice" bölümünü açın ve sinir ağı seslerinden birini indirin. Ücretsizdir ve tamamen çevrimdışı çalışır.
+
+Ayarlarda ayrıca okuma hızını değiştirebilir, paragraflar arasına duraklama ekleyebilir, yazı boyutunu seçebilir ve karanlık modu açabilirsiniz.
+
+Her şey cihazınızda gerçekleşir. Hesap yok, abonelik yok, internet gerekmez ve metinleriniz telefonunuzdan asla çıkmaz.
+
+Hepsi bu kadar. Bu belgeyi istediğiniz zaman silebilirsiniz. Keyifli dinlemeler!

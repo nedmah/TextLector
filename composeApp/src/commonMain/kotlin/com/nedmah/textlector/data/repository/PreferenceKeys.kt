@@ -13,6 +13,7 @@ object PreferenceKeys {
     const val ENGINE_TYPE = "engine_type"
     const val FINISHED_DOCUMENTS = "finished_documents_count"
     private const val VOICE_PREFIX = "voice."
+    const val WELCOME_DOCUMENT_ADDED = "welcome_document_added"
 
     fun voiceFor(language: String): String = VOICE_PREFIX + language
 }

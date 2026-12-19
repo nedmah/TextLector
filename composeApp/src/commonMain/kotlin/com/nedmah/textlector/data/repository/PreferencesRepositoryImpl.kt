@@ -33,6 +33,7 @@ class PreferencesRepositoryImpl(
     private val defaultEngine = if (hasSystemTts) TtsEngineType.SYSTEM else TtsEngineType.PIPER
 
     init {
+        settings.skipWelcomeForExistingUsers()
         settings.pinInitialLanguage(defaultEngine)
     }
 
@@ -74,6 +75,12 @@ class PreferencesRepositoryImpl(
         val count = getInt(PreferenceKeys.FINISHED_DOCUMENTS, 0) + 1
         putInt(PreferenceKeys.FINISHED_DOCUMENTS, count)
         count
+    }
+
+    override suspend fun claimWelcomeDocument(): Boolean = write {
+        val alreadyAdded = getBoolean(PreferenceKeys.WELCOME_DOCUMENT_ADDED, false)
+        if (!alreadyAdded) putBoolean(PreferenceKeys.WELCOME_DOCUMENT_ADDED, true)
+        !alreadyAdded
     }
 
     override fun getPreferences(): Flow<UserPreferences> =

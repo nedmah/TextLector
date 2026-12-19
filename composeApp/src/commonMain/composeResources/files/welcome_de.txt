@@ -1,0 +1,21 @@
+Willkommen bei TextLector
+
+Hallo! Das ist eine kurze Anleitung und zugleich eine Vorführung. Drücken Sie auf Wiedergabe und hören Sie zu: TextLector liest Texte vor und hebt den Absatz hervor, der gerade gelesen wird.
+
+Tippen Sie auf den hervorgehobenen Absatz, um das Lesen zu pausieren oder fortzusetzen.
+
+Tippen Sie auf einen anderen Absatz und dann auf „Read from here“, um dorthin zu springen. Langes Drücken öffnet ein Menü, in dem Sie den Absatz auch kopieren oder teilen können.
+
+Das Lesen geht weiter, wenn Sie den Bildschirm sperren oder zu einer anderen App wechseln. Sie können es über den Sperrbildschirm oder die Benachrichtigung steuern.
+
+Um eigene Texte hinzuzufügen, öffnen Sie den Tab „Import“. Sie können PDF-, EPUB-, FB2- und TXT-Dateien importieren, eine Webseite über ihren Link, ein Foto einer Seite oder einfach Text einfügen.
+
+TextLector merkt sich in jedem Dokument, wo Sie aufgehört haben, sodass Sie jederzeit weiterlesen können.
+
+Sie möchten eine natürlichere Stimme? Öffnen Sie „Settings“, dann „Voice“, und laden Sie eine der neuronalen Stimmen herunter. Sie sind kostenlos und funktionieren komplett offline.
+
+In den Einstellungen können Sie außerdem die Lesegeschwindigkeit ändern, eine Pause zwischen Absätzen einfügen, die Schriftgröße wählen und den dunklen Modus aktivieren.
+
+Alles passiert auf Ihrem Gerät. Kein Konto, kein Abo, kein Internet nötig, und Ihre Texte verlassen niemals Ihr Telefon.
+
+Das war's. Sie können dieses Dokument jederzeit löschen. Viel Spaß beim Zuhören!

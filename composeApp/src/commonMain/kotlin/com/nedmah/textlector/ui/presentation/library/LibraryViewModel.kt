@@ -10,6 +10,7 @@ import com.nedmah.textlector.domain.usecase.document.GetRecentDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.RenameDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
+import com.nedmah.textlector.domain.usecase.importing.AddWelcomeDocumentUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -26,7 +27,8 @@ class LibraryViewModel(
     private val getRecentDocumentsUseCase: GetRecentDocumentsUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     private val updateLastOpenedUseCase: UpdateLastOpenedUseCase,
-    private val renameDocumentUseCase: RenameDocumentUseCase
+    private val renameDocumentUseCase: RenameDocumentUseCase,
+    private val addWelcomeDocumentUseCase: AddWelcomeDocumentUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LibraryState())
@@ -41,6 +43,7 @@ class LibraryViewModel(
 
     init {
         loadDocuments()
+        viewModelScope.launch { addWelcomeDocumentUseCase() }
     }
 
     fun onEvent(intent: LibraryIntent){

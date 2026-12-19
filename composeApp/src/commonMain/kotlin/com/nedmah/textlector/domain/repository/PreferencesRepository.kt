@@ -25,6 +25,8 @@ interface PreferencesRepository {
 
     suspend fun incrementFinishedDocumentsCount(): Int
 
+    suspend fun claimWelcomeDocument(): Boolean
+
     fun getPreferences(): Flow<UserPreferences>
 
 }

@@ -24,6 +24,13 @@ internal fun Settings.pinInitialLanguage(defaultEngine: TtsEngineType) {
     putString(PreferenceKeys.LANGUAGE, initialLanguage(isExistingUser, engine, systemLanguageCode()))
 }
 
+// the welcome document is for new installs only
+internal fun Settings.skipWelcomeForExistingUsers() {
+    if (hasKey(PreferenceKeys.WELCOME_DOCUMENT_ADDED)) return
+    val isExistingUser = hasKey(PreferenceKeys.LANGUAGE) || existingUserKeys.any(::hasKey)
+    if (isExistingUser) putBoolean(PreferenceKeys.WELCOME_DOCUMENT_ADDED, true)
+}
+
 internal fun initialLanguage(
     isExistingUser: Boolean,
     engine: TtsEngineType,
