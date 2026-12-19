@@ -39,6 +39,7 @@ rustoreSdk = "10.5.2"
 playReview = "2.0.2"
 playAppUpdate = "2.1.0"
 media3 = "1.11.1"
+jlayer = "1.0.1.4"
 
 [libraries]
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
@@ -123,6 +124,9 @@ play-review = { module = "com.google.android.play:review", version.ref = "playRe
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 play-appupdate = { module = "com.google.android.play:app-update", version.ref = "playAppUpdate" }
 play-appupdate-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "playAppUpdate" }
+
+# desktop for mp3
+jlayer = { module = "com.googlecode.soundlibs:jlayer", version.ref = "jlayer" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

@@ -137,6 +137,7 @@ kotlin {
             implementation(libs.pdfbox.jvm)
             implementation(files("libs/desktop/sherpa-onnx-jvm-$sherpaVersion.jar"))
             implementation(files("libs/desktop/sherpa-onnx-native-lib-$sherpaNativeClassifier-$sherpaVersion.jar"))
+            implementation(libs.jlayer)
         }
     }
 
