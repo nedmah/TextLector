@@ -155,6 +155,14 @@
     <string name="reader_read_from_here">Читать отсюда</string>
     <string name="reader_copy">Копировать</string>
     <string name="reader_share">Поделиться</string>
+    <string name="sleep_timer_title">Таймер сна</string>
+    <string name="sleep_timer_hint">Чтение остановится автоматически</string>
+    <string name="sleep_timer_minutes">%1$d мин</string>
+    <string name="sleep_timer_end_of_paragraph">До конца абзаца</string>
+    <string name="sleep_timer_stops_at">Остановится в %1$s</string>
+    <string name="sleep_timer_stops_after_paragraph">Остановится после этого абзаца</string>
+    <string name="sleep_timer_extend">+5 мин</string>
+    <string name="sleep_timer_turn_off">Выключить</string>
 
     <string name="playback_error_document_not_found">Документ не найден</string>
     <string name="playback_error_speak_failed">Не удалось озвучить абзац. Проверьте голос в настройках.</string>

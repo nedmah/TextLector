@@ -1,15 +1,22 @@
 package com.nedmah.textlector.ui.presentation.player
 
-interface PlayerIntent {
+import kotlin.time.Duration
+
+sealed interface PlayerIntent {
     data class LoadDocument(val documentId: String) :
-        com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data object Play : com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data object Pause : com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data object NextParagraph : com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data object PreviousParagraph : com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data class SeekToParagraph(val index: Int) :
-        com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data class ChangeSpeed(val speed: Float) :
-        com.nedmah.textlector.ui.presentation.player.PlayerIntent
-    data object Stop : com.nedmah.textlector.ui.presentation.player.PlayerIntent
+        PlayerIntent
+
+    data object Play : PlayerIntent
+    data object Pause : PlayerIntent
+    data object NextParagraph : PlayerIntent
+    data object PreviousParagraph : PlayerIntent
+    data class SeekToParagraph(val index: Int) : PlayerIntent
+
+    data class ChangeSpeed(val speed: Float) : PlayerIntent
+    data object Stop : PlayerIntent
+
+    data class SetSleepTimer(val duration: Duration) : PlayerIntent
+    data object SetSleepTimerToEndOfParagraph : PlayerIntent
+    data object ExtendSleepTimer : PlayerIntent
+    data object CancelSleepTimer : PlayerIntent
 }

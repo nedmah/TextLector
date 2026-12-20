@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration.Companion.minutes
 
+private val SleepTimerExtension = 5.minutes
+
 class PlayerViewModel(
     private val controller: PlaybackController
 ) : ViewModel() {
@@ -25,6 +27,11 @@ class PlayerViewModel(
             is PlayerIntent.SeekToParagraph -> controller.seekTo(intent.index)
             is PlayerIntent.ChangeSpeed -> controller.setSpeed(intent.speed)
             PlayerIntent.Stop -> controller.stop()
+
+            is PlayerIntent.SetSleepTimer -> controller.setSleepTimer(intent.duration)
+            PlayerIntent.SetSleepTimerToEndOfParagraph -> controller.setSleepTimerToEndOfParagraph()
+            PlayerIntent.ExtendSleepTimer -> controller.extendSleepTimer(SleepTimerExtension)
+            PlayerIntent.CancelSleepTimer -> controller.cancelSleepTimer()
         }
     }
 }

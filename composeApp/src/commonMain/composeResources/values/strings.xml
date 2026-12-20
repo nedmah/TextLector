@@ -153,6 +153,14 @@
     <string name="reader_read_from_here">Read from here</string>
     <string name="reader_copy">Copy</string>
     <string name="reader_share">Share</string>
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_hint">Reading will pause automatically</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_end_of_paragraph">End of paragraph</string>
+    <string name="sleep_timer_stops_at">Stops at %1$s</string>
+    <string name="sleep_timer_stops_after_paragraph">Stops after this paragraph</string>
+    <string name="sleep_timer_extend">+5 min</string>
+    <string name="sleep_timer_turn_off">Turn off</string>
 
     <string name="playback_error_document_not_found">Document not found</string>
     <string name="playback_error_speak_failed">Couldn\'t read this paragraph. Check the voice in Settings.</string>

@@ -41,7 +41,6 @@ import textlector.composeapp.generated.resources.ic_play
 import textlector.composeapp.generated.resources.ic_skip_next
 import textlector.composeapp.generated.resources.ic_skip_prev
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun PlayerControls(
     isPlaying: Boolean,
@@ -58,6 +57,7 @@ fun PlayerControls(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onSeek: (Float) -> Unit,
+    trailing: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
 
@@ -180,7 +180,7 @@ fun PlayerControls(
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(48.dp))
+                    trailing()
                 }
             }
         }

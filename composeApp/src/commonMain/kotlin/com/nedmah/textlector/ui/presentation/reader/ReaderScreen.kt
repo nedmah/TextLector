@@ -11,7 +11,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,6 +27,8 @@ import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
 import com.nedmah.textlector.ui.presentation.reader.components.PlayerControls
 import com.nedmah.textlector.ui.presentation.reader.components.ReaderTopBar
+import com.nedmah.textlector.ui.presentation.reader.components.SleepTimerButton
+import com.nedmah.textlector.ui.presentation.reader.components.SleepTimerSheet
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -91,6 +96,9 @@ fun ReaderScreen(
     onReaderIntent: (ReaderIntent) -> Unit,
     onPlayerIntent: (PlayerIntent) -> Unit
 ){
+
+    var isSleepTimerOpen by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -123,6 +131,12 @@ fun ReaderScreen(
                     val index = (fraction * playbackState.paragraphs.size).toInt()
                         .coerceIn(0, playbackState.paragraphs.lastIndex)
                     onPlayerIntent(PlayerIntent.SeekToParagraph(index))
+                },
+                trailing = {
+                    SleepTimerButton(
+                        sleepTimer = playbackState.sleepTimer,
+                        onClick = { isSleepTimerOpen = true }
+                    )
                 }
             )
         }
@@ -159,4 +173,14 @@ fun ReaderScreen(
         }
     }
 
+    if (isSleepTimerOpen) {
+        SleepTimerSheet(
+            sleepTimer = playbackState.sleepTimer,
+            onSetDuration = { onPlayerIntent(PlayerIntent.SetSleepTimer(it)) },
+            onSetEndOfParagraph = { onPlayerIntent(PlayerIntent.SetSleepTimerToEndOfParagraph) },
+            onExtend = { onPlayerIntent(PlayerIntent.ExtendSleepTimer) },
+            onTurnOff = { onPlayerIntent(PlayerIntent.CancelSleepTimer) },
+            onDismiss = { isSleepTimerOpen = false }
+        )
+    }
 }
