@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface VoiceSamplePlayer {
 
-    val playingId: StateFlow<String?>
+    val playing: StateFlow<PlayingSample?>
 
     fun play(id: String, bytes: ByteArray)
 

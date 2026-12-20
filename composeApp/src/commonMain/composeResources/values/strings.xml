@@ -82,6 +82,8 @@
     <string name="settings_voice_needs_voice">The selected voice can\'t read this language. Choose a voice below.</string>
     <string name="settings_voice_none_for_language">There are no voices for this language yet.</string>
     <string name="settings_voice_variant">Variant %1$d</string>
+    <string name="settings_voice_preview_play">Play voice sample</string>
+    <string name="settings_voice_preview_stop">Stop voice sample</string>
     <string name="settings_engine_piper_title">Piper</string>
     <string name="settings_engine_supertonic_title">Supertonic</string>
     <string name="settings_category_voice">Voice</string>

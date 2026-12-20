@@ -86,6 +86,8 @@
     <string name="settings_voice_needs_voice">Выбранный голос не читает на этом языке. Выберите голос ниже.</string>
     <string name="settings_voice_none_for_language">Для этого языка пока нет голосов.</string>
     <string name="settings_voice_variant">Вариант %1$d</string>
+    <string name="settings_voice_preview_play">Прослушать голос</string>
+    <string name="settings_voice_preview_stop">Остановить прослушивание</string>
     <string name="settings_category_voice">Голос</string>
     <string name="settings_category_reading">Чтение</string>
     <string name="settings_category_appearance">Оформление</string>

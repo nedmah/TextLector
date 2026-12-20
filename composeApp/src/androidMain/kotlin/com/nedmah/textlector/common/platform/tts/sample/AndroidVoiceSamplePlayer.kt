@@ -15,16 +15,15 @@ class AndroidVoiceSamplePlayer : VoiceSamplePlayer {
         const val TAG = "VoiceSamplePlayer"
     }
 
-    private val _playingId = MutableStateFlow<String?>(null)
-    override val playingId: StateFlow<String?> = _playingId.asStateFlow()
+    private val _playing = MutableStateFlow<PlayingSample?>(null)
+    override val playing: StateFlow<PlayingSample?> = _playing.asStateFlow()
 
     private var player: MediaPlayer? = null
 
     override fun play(id: String, bytes: ByteArray) {
         stop()
-        val mediaPlayer = createPlayer(bytes)
+        val mediaPlayer = createPlayer(id, bytes)
         player = mediaPlayer
-        _playingId.value = id
         try {
             mediaPlayer.prepareAsync()
         } catch (e: IllegalStateException) {
@@ -36,11 +35,11 @@ class AndroidVoiceSamplePlayer : VoiceSamplePlayer {
     override fun stop() {
         val current = player
         player = null
-        _playingId.value = null
+        _playing.value = null
         current?.release()
     }
 
-    private fun createPlayer(bytes: ByteArray) = MediaPlayer().apply {
+    private fun createPlayer(id: String, bytes: ByteArray) = MediaPlayer().apply {
         setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -48,13 +47,21 @@ class AndroidVoiceSamplePlayer : VoiceSamplePlayer {
                 .build()
         )
         setDataSource(ByteArrayMediaDataSource(bytes))
-        setOnPreparedListener { if (player === it) it.start() }
-        setOnCompletionListener { if (player === it) stop() }
+        setOnPreparedListener {
+            if (player !== it) return@setOnPreparedListener
+            it.start()
+            _playing.value = PlayingSample(id, it.duration.toLong().coerceAtLeast(0))
+        }
+        setOnCompletionListener { stopIfCurrent(it) }
         setOnErrorListener { mediaPlayer, what, extra ->
             CrashReporter.log("Voice sample playback error what=$what extra=$extra", TAG)
             if (player === mediaPlayer) stop()
             true
         }
+    }
+
+    private fun stopIfCurrent(mediaPlayer: MediaPlayer) {
+        if (player === mediaPlayer) stop()
     }
 
     private class ByteArrayMediaDataSource(private val data: ByteArray) : MediaDataSource() {

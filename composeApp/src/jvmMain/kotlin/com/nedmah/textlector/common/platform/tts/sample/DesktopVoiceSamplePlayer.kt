@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class DesktopVoiceSamplePlayer : VoiceSamplePlayer {
 
-    private val _playingId = MutableStateFlow<String?>(null)
-    override val playingId: StateFlow<String?> = _playingId.asStateFlow()
+    private val _playing = MutableStateFlow<PlayingSample?>(null)
+    override val playing: StateFlow<PlayingSample?> = _playing.asStateFlow()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val audioPlayer = DesktopAudioPlayer()
@@ -25,23 +25,25 @@ class DesktopVoiceSamplePlayer : VoiceSamplePlayer {
     override fun play(id: String, bytes: ByteArray) {
         stop()
         val playGeneration = generation.incrementAndGet()
-        _playingId.value = id
         scope.launch {
             try {
-                audioPlayer.play(decodeMp3ToWav(bytes))
+                val wav = decodeMp3ToWav(bytes)
+                if (generation.get() != playGeneration) return@launch
+                _playing.value = PlayingSample(id, wav.durationMs)
+                audioPlayer.play(wav.bytes)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 CrashReporter.recordException(e, "Voice sample $id failed to play")
             } finally {
-                if (generation.get() == playGeneration) _playingId.value = null
+                if (generation.get() == playGeneration) _playing.value = null
             }
         }
     }
 
     override fun stop() {
         generation.incrementAndGet()
-        _playingId.value = null
+        _playing.value = null
         audioPlayer.stop()
     }
 }

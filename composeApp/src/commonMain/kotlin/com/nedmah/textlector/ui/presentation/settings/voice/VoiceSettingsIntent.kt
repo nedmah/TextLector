@@ -7,4 +7,6 @@ sealed interface VoiceSettingsIntent {
     data class SetLanguage(val language: String) : VoiceSettingsIntent
     data class Download(val voice: VoiceChoice) : VoiceSettingsIntent
     data class Delete(val voice: VoiceChoice) : VoiceSettingsIntent
+    data class PlayPreview(val voice: VoiceChoice) : VoiceSettingsIntent
+    data object StopPreview : VoiceSettingsIntent
 }

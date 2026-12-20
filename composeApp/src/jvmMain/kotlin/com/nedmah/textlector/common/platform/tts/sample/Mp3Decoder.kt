@@ -9,9 +9,12 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 private const val WAV_HEADER_SIZE = 44
+private const val BYTES_PER_SAMPLE = 2
+
+internal class DecodedWav(val bytes: ByteArray, val durationMs: Long)
 
 /** decode an MP3 into a 16-bit PCM WAV that javax.sound can play */
-internal fun decodeMp3ToWav(mp3: ByteArray): ByteArray {
+internal fun decodeMp3ToWav(mp3: ByteArray): DecodedWav {
     val bitstream = Bitstream(ByteArrayInputStream(mp3))
     val decoder = Decoder()
     val pcm = ByteArrayOutputStream()
@@ -30,7 +33,11 @@ internal fun decodeMp3ToWav(mp3: ByteArray): ByteArray {
         bitstream.close()
     }
     check(sampleRate > 0) { "No MP3 frames found" }
-    return wavHeader(pcm.size(), sampleRate, channels) + pcm.toByteArray()
+    val bytesPerSecond = sampleRate * channels * BYTES_PER_SAMPLE
+    return DecodedWav(
+        bytes = wavHeader(pcm.size(), sampleRate, channels) + pcm.toByteArray(),
+        durationMs = pcm.size() * 1000L / bytesPerSecond,
+    )
 }
 
 private fun ByteArrayOutputStream.writeLittleEndian(samples: ShortArray, count: Int) {

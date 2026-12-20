@@ -2,7 +2,10 @@ package com.nedmah.textlector.ui.presentation.settings.voice
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.PiperVoices
 import com.nedmah.textlector.domain.model.SupertonicModel
@@ -28,6 +31,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import textlector.composeapp.generated.resources.Res
+import kotlin.coroutines.cancellation.CancellationException
 
 class VoiceSettingsViewModel(
     private val getPreferencesUseCase: GetPreferencesUseCase,
@@ -37,12 +42,15 @@ class VoiceSettingsViewModel(
     private val piperVoiceRepository: PiperVoiceRepository,
     private val supertonicRepository: SupertonicRepository,
     private val ttsEngine: TtsEngine,
+    private val voiceSamplePlayer: VoiceSamplePlayer,
+    private val playbackController: PlaybackController,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(VoiceSettingsState())
     val state = _state.asStateFlow()
 
     private val systemLanguages = MutableStateFlow<Set<String>>(emptySet())
+    private var previewVoice: VoiceChoice? = null
 
     init {
         viewModelScope.launch { systemLanguages.value = ttsEngine.availableLanguages() }
@@ -55,6 +63,8 @@ class VoiceSettingsViewModel(
             is VoiceSettingsIntent.SetLanguage -> setLanguage(intent.language)
             is VoiceSettingsIntent.Download -> download(intent.voice)
             is VoiceSettingsIntent.Delete -> delete(intent.voice)
+            is VoiceSettingsIntent.PlayPreview -> playPreview(intent.voice)
+            VoiceSettingsIntent.StopPreview -> voiceSamplePlayer.stop()
         }
     }
 
@@ -67,6 +77,10 @@ class VoiceSettingsViewModel(
                         .map { items ->
                             buildState(prefs, system, items)
                         }
+                }
+                .combine(voiceSamplePlayer.playing) { state, sample ->
+                    val voice = previewVoice
+                    state.copy(preview = if (sample != null && voice != null) VoicePreview(voice, sample.durationMs) else null)
                 }
                 .collect { _state.value = it }
         }
@@ -164,5 +178,26 @@ class VoiceSettingsViewModel(
         VoiceChoice.System -> null
         is VoiceChoice.Piper -> PiperVoices.findById(voice.modelId)?.sizeBytes
         is VoiceChoice.Supertonic -> SupertonicModel.totalBytes
+    }
+
+    private fun playPreview(voice: VoiceChoice) {
+        val path = VoiceSamples.pathFor(voice, _state.value.language) ?: return
+        if (playbackController.state.value.isPlaying) playbackController.pause()
+        viewModelScope.launch {
+            val bytes = try {
+                Res.readBytes(path)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e, "Voice sample $path is missing")
+                return@launch
+            }
+            previewVoice = voice
+            voiceSamplePlayer.play(id = path, bytes = bytes)
+        }
+    }
+
+    override fun onCleared() {
+        voiceSamplePlayer.stop()
     }
 }

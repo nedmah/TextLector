@@ -31,8 +31,8 @@ class IosVoiceSamplePlayer : VoiceSamplePlayer {
         const val TAG = "VoiceSamplePlayer"
     }
 
-    private val _playingId = MutableStateFlow<String?>(null)
-    override val playingId: StateFlow<String?> = _playingId.asStateFlow()
+    private val _playing = MutableStateFlow<PlayingSample?>(null)
+    override val playing: StateFlow<PlayingSample?> = _playing.asStateFlow()
 
     private var player: AVAudioPlayer? = null
 
@@ -47,8 +47,9 @@ class IosVoiceSamplePlayer : VoiceSamplePlayer {
         activateSession()
         audioPlayer.delegate = finishDelegate
         player = audioPlayer
-        _playingId.value = id
-        if (!audioPlayer.play()) {
+        if (audioPlayer.play()) {
+            _playing.value = PlayingSample(id, (audioPlayer.duration * 1000).toLong())
+        } else {
             CrashReporter.log("Voice sample $id failed to start", TAG)
             stop()
         }
@@ -57,7 +58,7 @@ class IosVoiceSamplePlayer : VoiceSamplePlayer {
     override fun stop() {
         val current = player
         player = null
-        _playingId.value = null
+        _playing.value = null
         current?.stop()
     }
 

@@ -11,6 +11,7 @@ data class VoiceSettingsState(
     val voices: List<VoiceItem> = emptyList(),
     val languages: List<String> = emptyList(),
     val needsVoice: Boolean = false,
+    val preview: VoicePreview? = null,
 )
 
 data class VoiceItem(
@@ -18,3 +19,7 @@ data class VoiceItem(
     val downloadState: DownloadState,
     val sizeBytes: Long?, // null for the system voice
 )
+
+data class VoicePreview(val voice: VoiceChoice, val durationMs: Long) {
+    fun durationFor(voice: VoiceChoice): Long? = durationMs.takeIf { this.voice == voice }
+}
