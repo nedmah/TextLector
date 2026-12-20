@@ -1,4 +1,4 @@
-package com.nedmah.textlector.ui.presentation.components
+package com.nedmah.textlector.ui.presentation.components.bar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

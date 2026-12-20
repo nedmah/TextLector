@@ -128,6 +128,8 @@
     <string name="settings_keep_screen_on_summary">Пока открыт текст и идёт чтение</string>
     <string name="settings_reading_pause_summary">Пауза %1$s</string>
     <string name="settings_reading_no_pause_summary">Без пауз</string>
+    <string name="settings_slider_decrease">Уменьшить: %1$s</string>
+    <string name="settings_slider_increase">Увеличить: %1$s</string>
     <string name="about_version">Версия %1$s (%2$s)</string>
     <string name="about_version_short">Версия %1$s</string>
     <string name="about_tagline">Офлайн-читалка без рекламы. Слушайте то, что неудобно читать.</string>

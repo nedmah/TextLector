@@ -126,6 +126,8 @@
     <string name="settings_keep_screen_on_summary">While a text is open and playing</string>
     <string name="settings_reading_pause_summary">Pause %1$s</string>
     <string name="settings_reading_no_pause_summary">No pauses</string>
+    <string name="settings_slider_decrease">Decrease %1$s</string>
+    <string name="settings_slider_increase">Increase %1$s</string>
     <string name="about_version">Version %1$s (%2$s)</string>
     <string name="about_version_short">Version %1$s</string>
     <string name="about_tagline">An offline reader with no ads. Listen to what\'s hard to read.</string>

@@ -1,4 +1,4 @@
-package com.nedmah.textlector.ui.presentation.components
+package com.nedmah.textlector.ui.presentation.components.bar
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalRippleConfiguration

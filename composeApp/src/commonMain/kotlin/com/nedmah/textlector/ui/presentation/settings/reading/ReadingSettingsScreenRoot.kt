@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +28,13 @@ import com.nedmah.textlector.ui.presentation.settings.components.SettingsSwitchR
 import com.nedmah.textlector.ui.presentation.settings.components.SteppedSlider
 import com.nedmah.textlector.ui.presentation.settings.components.SteppedSliderState
 import com.nedmah.textlector.ui.presentation.settings.components.rememberSteppedSliderState
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.ic_minus
+import textlector.composeapp.generated.resources.ic_plus
 import textlector.composeapp.generated.resources.settings_category_reading
 import textlector.composeapp.generated.resources.settings_follow_text
 import textlector.composeapp.generated.resources.settings_follow_text_summary
@@ -37,12 +45,16 @@ import textlector.composeapp.generated.resources.settings_paragraph_pause_none
 import textlector.composeapp.generated.resources.settings_paragraph_pause_seconds
 import textlector.composeapp.generated.resources.settings_section_playback
 import textlector.composeapp.generated.resources.settings_section_while_reading
+import textlector.composeapp.generated.resources.settings_slider_decrease
+import textlector.composeapp.generated.resources.settings_slider_increase
 import textlector.composeapp.generated.resources.settings_speed
 import kotlin.math.roundToInt
 
 private const val MinSpeed = 0.5f
 private const val MaxSpeed = 2f
-private const val SpeedStep = 0.25f
+private const val SpeedStep = 0.05f
+private val StepButtonSize = 36.dp
+private val StepIconSize = 18.dp
 
 private const val MaxPauseSeconds = 2f
 private const val PauseStepSeconds = 0.5f
@@ -112,6 +124,7 @@ private fun SpeedSetting(speed: Float, onSpeedChange: (Float) -> Unit) {
         ),
         valueLabel = { formatSpeed(it) },
         onValueCommit = onSpeedChange,
+        stepButtons = true,
     )
 }
 
@@ -135,7 +148,16 @@ private fun SliderSetting(
     state: SteppedSliderState,
     valueLabel: @Composable (Float) -> String,
     onValueCommit: (Float) -> Unit,
+    stepButtons: Boolean = false,
 ) {
+
+    val commitStep = { steps: Int ->
+        val target = state.stepped(steps)
+        state.value = target
+        onValueCommit(target)
+    }
+    val current = state.snapped()
+
     Column(modifier = Modifier.padding(SliderSettingPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -145,14 +167,23 @@ private fun SliderSetting(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = valueLabel(state.snapped()),
+                text = valueLabel(current),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
         }
         Spacer(Modifier.height(SliderTitleSpacing))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SliderEndLabel(valueLabel(state.valueRange.start))
+            if (stepButtons) {
+                StepButton(
+                    icon = Res.drawable.ic_minus,
+                    contentDescription = stringResource(Res.string.settings_slider_decrease, title),
+                    enabled = current > state.valueRange.start,
+                    onClick = { commitStep(-1) },
+                )
+            } else {
+                SliderEndLabel(valueLabel(state.valueRange.start))
+            }
             SteppedSlider(
                 state = state,
                 onValueCommit = onValueCommit,
@@ -161,8 +192,38 @@ private fun SliderSetting(
                     .weight(1f)
                     .padding(horizontal = SliderEndLabelSpacing)
             )
-            SliderEndLabel(valueLabel(state.valueRange.endInclusive))
+            if (stepButtons) {
+                StepButton(
+                    icon = Res.drawable.ic_plus,
+                    contentDescription = stringResource(Res.string.settings_slider_increase, title),
+                    enabled = current < state.valueRange.endInclusive,
+                    onClick = { commitStep(1) },
+                )
+            } else {
+                SliderEndLabel(valueLabel(state.valueRange.endInclusive))
+            }
         }
+    }
+}
+
+@Composable
+private fun StepButton(
+    icon: DrawableResource,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(StepButtonSize),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            modifier = Modifier.size(StepIconSize),
+        )
     }
 }
 

@@ -47,7 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.domain.model.ImportProgress
 import com.nedmah.textlector.getPlatform
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
-import com.nedmah.textlector.ui.presentation.components.TopBar
+import com.nedmah.textlector.ui.presentation.components.bar.TopBar
 import com.nedmah.textlector.ui.presentation.import_from.components.FileTypeCard
 import com.nedmah.textlector.ui.presentation.import_from.components.ImportRowItem
 import com.nedmah.textlector.ui.presentation.import_from.components.ImportSuccessSheet

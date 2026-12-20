@@ -40,7 +40,7 @@ import com.nedmah.textlector.ui.presentation.components.LectorConfirmDialog
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
-import com.nedmah.textlector.ui.presentation.components.TopBar
+import com.nedmah.textlector.ui.presentation.components.bar.TopBar
 import com.nedmah.textlector.ui.presentation.library.components.EmptyLibrary
 import com.nedmah.textlector.ui.presentation.library.components.FavoriteDocItem
 import com.nedmah.textlector.ui.presentation.library.components.LibrarySkeletonScreen
