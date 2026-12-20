@@ -27,11 +27,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +59,7 @@ import com.nedmah.textlector.ui.presentation.import_from.components.OcrDownloadD
 import com.nedmah.textlector.ui.presentation.import_from.components.UrlImportSheet
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
@@ -76,6 +80,7 @@ import textlector.composeapp.generated.resources.import_section_files
 import textlector.composeapp.generated.resources.import_section_manual
 import textlector.composeapp.generated.resources.import_subtitle
 import textlector.composeapp.generated.resources.import_title
+import textlector.composeapp.generated.resources.import_unsupported_file
 import textlector.composeapp.generated.resources.made_by
 
 private typealias FileTypeAction = Pair<Triple<String, String, DrawableResource>, () -> Unit>
@@ -93,6 +98,7 @@ fun ImportScreenRoot(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -112,8 +118,9 @@ fun ImportScreenRoot(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is ImportEffect.NavigateToReader -> onNavigateToReader(effect.documentId)
-                is ImportEffect.ShowError -> { /* Snackbar */
-                }
+                is ImportEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)
+                ImportEffect.UnsupportedFile ->
+                    snackbarHostState.showSnackbar(getString(Res.string.import_unsupported_file))
             }
         }
     }
@@ -133,11 +140,18 @@ fun ImportScreenRoot(
         }
     }
 
+    LaunchedEffect(viewModel) { viewModel.receiveShares() }
+
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ImportScreen(
             state,
             viewModel::onIntent,
             onPickFile = { mimeType -> fileLauncher(mimeType) }
+        )
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
         )
 
         val document = state.processedDocument

@@ -54,6 +54,7 @@
     <string name="import_pages_progress">%1$d/%2$d страниц</string>
     <string name="import_from_url">Импорт по ссылке</string>
     <string name="import_from_camera">Отсканировать с помощью камеры</string>
+    <string name="import_unsupported_file">Этот тип файлов не поддерживается. TextLector открывает PDF, EPUB, FB2 и TXT.</string>
 
     <!-- Import Success Sheet -->
     <string name="import_success_title">Импорт успешен</string>

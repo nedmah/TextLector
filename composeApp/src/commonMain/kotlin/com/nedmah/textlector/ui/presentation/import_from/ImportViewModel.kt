@@ -3,6 +3,8 @@ package com.nedmah.textlector.ui.presentation.import_from
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
+import com.nedmah.textlector.common.platform.share.IncomingShares
+import com.nedmah.textlector.common.platform.share.SharedContent
 import com.nedmah.textlector.data.source.UrlContentFetcher
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.ImportProgress
@@ -19,6 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -30,7 +33,8 @@ class ImportViewModel(
     private val urlContentFetcher: UrlContentFetcher,
     private val ocrEngine: OcrEngine,
     private val ocrDataRepository: OcrDataRepository,
-    private val downloadOcrDataUseCase: DownloadOcrDataUseCase
+    private val downloadOcrDataUseCase: DownloadOcrDataUseCase,
+    private val incomingShares: IncomingShares,
 ) : ViewModel() {
 
     private val _state =
@@ -106,6 +110,12 @@ class ImportViewModel(
         }
     }
 
+    suspend fun receiveShares() {
+        incomingShares.pending.filterNotNull().collect {
+            incomingShares.consume()?.let(::handleShared)
+        }
+    }
+
     private fun observeOcrDataState() {
         viewModelScope.launch {
             ocrDataRepository.getState().collect { modelState ->
@@ -178,7 +188,7 @@ class ImportViewModel(
             "application/x-fictionbook+xml", "text/xml", "application/xml" -> SourceType.Fb2
             else -> {
                 viewModelScope.launch {
-                    _effect.send(ImportEffect.ShowError("Unsupported file type"))
+                    viewModelScope.launch { _effect.send(ImportEffect.UnsupportedFile) }
                 }
                 return
             }
@@ -237,13 +247,11 @@ class ImportViewModel(
                             }
                         }
                         .onFailure { error ->
-                            _state.update { it.copy(isLoading = false) }
-                            _effect.send(ShowError(error.message ?: "Processing failed"))
+                            _state.update { it.copy(isLoading = false, urlError = error.message ?: "Processing failed") }
                         }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(isLoading = false) }
-                    _effect.send(ShowError(error.message ?: "Failed to fetch URL"))
+                    _state.update { it.copy(isLoading = false, urlError = error.message ?: "Failed to fetch URL") }
                 }
         }
     }
@@ -305,6 +313,17 @@ class ImportViewModel(
 
     private fun dismissImport() {
         _state.update { it.copy(processedDocument = null) }
+    }
+
+    private fun handleShared(content: SharedContent) {
+        when (content) {
+            is SharedContent.Link -> {
+                _state.update { it.copy(urlText = content.url, showUrlSheet = true, urlError = null) }
+                importFromUrl()
+            }
+            is SharedContent.Text -> _state.update { it.copy(manualText = content.text) }
+            is SharedContent.File -> importFile(content.uri, content.mimeType, content.fileName)
+        }
     }
 
 }

@@ -15,6 +15,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,12 +24,14 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.nedmah.textlector.common.platform.share.IncomingShares
 import com.nedmah.textlector.common.platform.update.AppUpdater
 import com.nedmah.textlector.ui.presentation.components.bar.BottomNavBar
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
 import com.nedmah.textlector.ui.presentation.components.ProvideWideLayout
 import com.nedmah.textlector.ui.presentation.components.bar.SideNavBar
 import com.nedmah.textlector.ui.presentation.components.UpdateReadySnackbarEffect
+import kotlinx.coroutines.flow.filterNotNull
 import org.koin.compose.koinInject
 
 @Composable
@@ -51,6 +54,7 @@ fun TextLectorNavGraph() {
     }
 
     UpdateReadyPrompt(visible = showNavigation, hostState = snackbarHostState)
+    OpenImportOnShare(navController)
 
     ProvideWideLayout {
         val isWide = LocalWideLayout.current
@@ -94,4 +98,14 @@ private fun UpdateReadyPrompt(visible: Boolean, hostState: SnackbarHostState) {
         hostState = hostState,
         onRestart = appUpdater::completeUpdate,
     )
+}
+
+@Composable
+private fun OpenImportOnShare(navController: NavController) {
+    val incomingShares: IncomingShares = koinInject()
+    LaunchedEffect(navController) {
+        incomingShares.pending.filterNotNull().collect {
+            navController.navigateToTopLevel(ImportRoute)
+        }
+    }
 }

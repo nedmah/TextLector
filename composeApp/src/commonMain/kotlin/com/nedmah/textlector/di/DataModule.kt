@@ -1,5 +1,6 @@
 package com.nedmah.textlector.di
 
+import com.nedmah.textlector.common.platform.share.IncomingShares
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.common.playback.PlaybackController
@@ -54,11 +55,12 @@ val dataModule = module {
     single { get<LectorDatabase>().documentQueries }
     single { get<LectorDatabase>().paragraphQueries }
 
-// Repositories
+    // Repositories
     singleOf(::DocumentRepositoryImpl) { bind<DocumentRepository>() }
     singleOf(::ParagraphRepositoryImpl) { bind<ParagraphRepository>() }
     singleOf(::PreferencesRepositoryImpl) { bind<PreferencesRepository>() }
     factoryOf(::UrlContentFetcher)
+    singleOf(::IncomingShares)
 
     // Playback
     single {

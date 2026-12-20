@@ -52,6 +52,7 @@
     <string name="import_pages_progress">%1$d/%2$d pages</string>
     <string name="import_from_url">Import from URL</string>
     <string name="import_from_camera">Scan via Camera</string>
+    <string name="import_unsupported_file">This file type isn\'t supported. TextLector opens PDF, EPUB, FB2 and TXT.</string>
 
     <!-- Import Success Sheet -->
     <string name="import_success_title">Import Successful</string>

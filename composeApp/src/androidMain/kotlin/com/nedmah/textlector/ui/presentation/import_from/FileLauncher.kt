@@ -1,14 +1,12 @@
 package com.nedmah.textlector.ui.presentation.import_from
 
-import android.content.Context
-import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-
-private const val FB2_MIME = "application/x-fictionbook+xml"
+import com.nedmah.textlector.common.platform.util.FB2_MIME
+import com.nedmah.textlector.common.platform.util.displayName
+import com.nedmah.textlector.common.platform.util.resolveMimeType
 
 @Composable
 actual fun rememberFileLauncher(
@@ -39,17 +37,3 @@ actual fun rememberFileLauncher(
 private fun pickerFilter(mimeType: String): Array<String> =
     if (mimeType == FB2_MIME) arrayOf("*/*") else arrayOf(mimeType)
 
-private fun Context.resolveMimeType(uri: Uri, displayName: String?): String {
-    val name = displayName?.lowercase().orEmpty()
-    return when {
-        name.endsWith(".fb2") || name.endsWith(".fb2.zip") -> FB2_MIME
-        name.endsWith(".epub") -> "application/epub+zip"
-        name.endsWith(".pdf") -> "application/pdf"
-        name.endsWith(".txt") -> "text/plain"
-        else -> contentResolver.getType(uri).orEmpty()
-    }
-}
-
-private fun Context.displayName(uri: Uri): String? =
-    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-        ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
