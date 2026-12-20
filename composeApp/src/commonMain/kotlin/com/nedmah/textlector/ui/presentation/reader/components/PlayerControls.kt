@@ -44,7 +44,6 @@ import textlector.composeapp.generated.resources.ic_skip_prev
 @Composable
 fun PlayerControls(
     isPlaying: Boolean,
-    playbackSpeed: Float,
     progress: Float,
     isEnabled: Boolean,
     isLoading: Boolean,
@@ -57,6 +56,7 @@ fun PlayerControls(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onSeek: (Float) -> Unit,
+    leading: @Composable () -> Unit,
     trailing: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,14 +104,8 @@ fun PlayerControls(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-                        text = formatSpeed(playbackSpeed),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .padding(8.dp)
-                    )
+
+                    leading()
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

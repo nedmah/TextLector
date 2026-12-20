@@ -6,6 +6,7 @@ import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
+import com.nedmah.textlector.domain.usecase.preferences.UpdatePreferencesUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,8 @@ class ReaderViewModel(
     private val getDocumentUseCase: GetDocumentUseCase,
     private val getParagraphsUseCase: GetParagraphsUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
-    private val getPreferencesUseCase: GetPreferencesUseCase
+    private val getPreferencesUseCase: GetPreferencesUseCase,
+    private val updatePreferencesUseCase: UpdatePreferencesUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReaderState())
@@ -40,6 +42,11 @@ class ReaderViewModel(
 
             is ReaderIntent.LoadDocument -> loadDocument(intent.docId)
             is ReaderIntent.ToggleFavorite -> toggleFavorite(intent.docId, intent.isFavorite)
+
+            is ReaderIntent.SetSpeed -> updatePreference { setSpeed(intent.speed) }
+            is ReaderIntent.SetFontSize -> updatePreference { setFontSize(intent.size) }
+            is ReaderIntent.SetParagraphPause -> updatePreference { setParagraphPause(intent.pauseMs) }
+            is ReaderIntent.SetFollowText -> updatePreference { setFollowText(intent.enabled) }
         }
     }
 
@@ -73,10 +80,16 @@ class ReaderViewModel(
                         fontSize = prefs.fontSize,
                         followText = prefs.followText,
                         keepScreenOn = prefs.keepScreenOn,
+                        speechSpeed = prefs.speechSpeed,
+                        paragraphPauseMs = prefs.paragraphPauseMs,
                     )
                 }
             }
         }
+    }
+
+    private fun updatePreference(update: suspend UpdatePreferencesUseCase.() -> Unit) {
+        viewModelScope.launch { updatePreferencesUseCase.update() }
     }
 
     private fun toggleFavorite(id: String, isFavorite: Boolean) = viewModelScope.launch {
