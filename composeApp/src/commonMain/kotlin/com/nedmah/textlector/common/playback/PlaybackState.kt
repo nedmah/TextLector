@@ -11,6 +11,7 @@ data class PlaybackState(
     val isLoading: Boolean = false,
     val isBuffering: Boolean = false, // generating audio
     val playbackSpeed: Float = 1f,
+    val sleepTimer: SleepTimer = SleepTimer.Off,
 ) {
     val currentParagraph: Paragraph?
         get() = paragraphs.getOrNull(currentParagraphIndex)

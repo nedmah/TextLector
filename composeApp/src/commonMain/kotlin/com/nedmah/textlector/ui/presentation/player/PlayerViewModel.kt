@@ -6,6 +6,7 @@ import com.nedmah.textlector.common.playback.PlaybackEvent
 import com.nedmah.textlector.common.playback.PlaybackState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration.Companion.minutes
 
 class PlayerViewModel(
     private val controller: PlaybackController

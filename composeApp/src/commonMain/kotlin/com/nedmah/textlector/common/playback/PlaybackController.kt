@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private fun playerLog(message: String) = debugLog("Playback", message)
@@ -49,6 +50,7 @@ class PlaybackController(
     private var saveProgressJob: Job? = null
     private var playbackJob: Job? = null
     private var loadDocumentJob: Job? = null
+    private var sleepTimerJob: Job? = null
 
     private var currentUtteranceId: Int = 0
 
@@ -99,7 +101,10 @@ class PlaybackController(
         }
     }
 
-    fun play() = play(stopCurrent = true)
+    fun play() {
+        resyncSleepTimer()
+        play(stopCurrent = true)
+    }
 
     fun pause() {
         playerLog("pause() utterance=$currentUtteranceId")
@@ -116,6 +121,7 @@ class PlaybackController(
     fun stop() {
         pause()
         ttsEngine.stop()
+        cancelSleepTimer()
         scheduleSaveProgress(_state.value.currentParagraphIndex)
     }
 
@@ -144,6 +150,25 @@ class PlaybackController(
         _state.update { it.copy(playbackSpeed = speed) }
         ttsEngine.stop() // buffered audio was generated at the old speed
         if (wasPlaying) play()
+    }
+
+    fun setSleepTimer(duration: Duration) {
+        scheduleSleepTimer(currentTimeMs() + duration.inWholeMilliseconds)
+    }
+
+    fun setSleepTimerToEndOfParagraph() {
+        sleepTimerJob?.cancel()
+        _state.update { it.copy(sleepTimer = SleepTimer.EndOfParagraph) }
+    }
+
+    fun extendSleepTimer(by: Duration) {
+        val timer = _state.value.sleepTimer as? SleepTimer.At ?: return
+        scheduleSleepTimer(maxOf(timer.endsAtMs, currentTimeMs()) + by.inWholeMilliseconds)
+    }
+
+    fun cancelSleepTimer() {
+        sleepTimerJob?.cancel()
+        _state.update { it.copy(sleepTimer = SleepTimer.Off) }
     }
 
     private fun observePreferences() {
@@ -215,7 +240,8 @@ class PlaybackController(
             }
 
             if (utteranceId == currentUtteranceId) {
-                navigateParagraph(+1, fromPlayback = true)
+                if (_state.value.sleepTimer == SleepTimer.EndOfParagraph) stopAfterParagraph()
+                else navigateParagraph(+1, fromPlayback = true)
             }
         }
     }
@@ -262,5 +288,29 @@ class PlaybackController(
             val documentId = _state.value.document?.id ?: return@launch
             saveProgressUseCase(documentId, index)
         }
+    }
+
+    private fun scheduleSleepTimer(endsAtMs: Long) {
+        sleepTimerJob?.cancel()
+        _state.update { it.copy(sleepTimer = SleepTimer.At(endsAtMs)) }
+        sleepTimerJob = scope.launch {
+            delay((endsAtMs - currentTimeMs()).milliseconds)
+            playerLog("sleep timer fired")
+            pause()
+            _state.update { it.copy(sleepTimer = SleepTimer.Off) }
+        }
+    }
+
+    // delay() doesn't count deep sleep, so a timer that ran out while paused is re-checked by wall clock
+    private fun resyncSleepTimer() {
+        val timer = _state.value.sleepTimer as? SleepTimer.At ?: return
+        if (timer.endsAtMs <= currentTimeMs()) cancelSleepTimer() else scheduleSleepTimer(timer.endsAtMs)
+    }
+
+    private fun stopAfterParagraph() {
+        playerLog("sleep timer: end of paragraph")
+        pause()
+        _state.update { it.copy(sleepTimer = SleepTimer.Off) }
+        navigateParagraph(+1) // not playing anymore: only moves the index, so Play resumes with the next paragraph
     }
 }
