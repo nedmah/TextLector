@@ -38,7 +38,7 @@ class IosVoiceSamplePlayer : VoiceSamplePlayer {
 
     // AVAudioPlayer keeps its delegate weakly
     private val finishDelegate = FinishDelegate { finished ->
-        if (player === finished) stop()
+        if (player == finished) stop()
     }
 
     override fun play(id: String, bytes: ByteArray) {
