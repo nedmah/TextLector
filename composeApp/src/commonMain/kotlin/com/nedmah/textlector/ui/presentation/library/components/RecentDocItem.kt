@@ -62,6 +62,7 @@ import textlector.composeapp.generated.resources.ic_more_ver
 import textlector.composeapp.generated.resources.ic_star_empty
 import textlector.composeapp.generated.resources.ic_star_filled
 import textlector.composeapp.generated.resources.ic_success
+import textlector.composeapp.generated.resources.library_document_completed
 import textlector.composeapp.generated.resources.library_reading_time
 
 
@@ -153,7 +154,9 @@ private fun FavoriteBackground(isFavorite: Boolean) {
                 if (isFavorite) Res.drawable.ic_star_filled
                 else Res.drawable.ic_star_empty
             ),
-            contentDescription = "Favorite",
+            contentDescription = stringResource(
+                if (isFavorite) Res.string.action_remove_favorite else Res.string.action_add_favorite
+            ),
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.padding(start = 20.dp)
         )
@@ -338,7 +341,7 @@ private fun DocProgress(progress: Float, modifier: Modifier = Modifier) {
         if (progress >= 1f) {
             Icon(
                 painter = painterResource(Res.drawable.ic_success),
-                contentDescription = "Completed",
+                contentDescription = stringResource(Res.string.library_document_completed),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp)
             )

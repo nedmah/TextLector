@@ -16,16 +16,20 @@ class InputTextManuallyUseCase(
 ) {
 
     @OptIn(ExperimentalTime::class)
-    suspend operator fun invoke(title: String, text: String): Result<ProcessedDocument> =
-        withContext(Dispatchers.IO){
+    suspend operator fun invoke(
+        title: String,
+        text: String,
+        sourceType: SourceType = SourceType.Manual,
+    ): Result<ProcessedDocument> =
+        withContext(Dispatchers.IO) {
             runCatching {
                 val segments = TextSegmenter.segment(text)
-                val documentId = uuid4().toString() // ← сначала генерируем id
+                val documentId = uuid4().toString()
 
                 val document = Document(
                     id = documentId,
                     title = title,
-                    sourceType = SourceType.Manual,
+                    sourceType = sourceType,
                     createdAt = Clock.System.now().toEpochMilliseconds(),
                     lastOpenedAt = Clock.System.now().toEpochMilliseconds(),
                     isFavorite = false,

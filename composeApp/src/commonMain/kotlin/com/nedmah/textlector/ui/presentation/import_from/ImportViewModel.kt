@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.share.IncomingShares
 import com.nedmah.textlector.common.platform.share.SharedContent
-import com.nedmah.textlector.data.source.UrlContentFetcher
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.ImportProgress
 import com.nedmah.textlector.domain.model.SourceType
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
 import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.ImportFromUrlUseCase
 import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
 import com.nedmah.textlector.domain.usecase.importing.SaveDocumentUseCase
 import com.nedmah.textlector.domain.util.FileTitle
@@ -30,7 +30,7 @@ class ImportViewModel(
     private val inputTextManuallyUseCase: InputTextManuallyUseCase,
     private val importDocumentUseCase: ImportDocumentUseCase,
     private val saveDocumentUseCase: SaveDocumentUseCase,
-    private val urlContentFetcher: UrlContentFetcher,
+    private val importFromUrlUseCase: ImportFromUrlUseCase,
     private val ocrEngine: OcrEngine,
     private val ocrDataRepository: OcrDataRepository,
     private val downloadOcrDataUseCase: DownloadOcrDataUseCase,
@@ -232,26 +232,25 @@ class ImportViewModel(
         val url = _state.value.urlText.trim()
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, urlError = null) }
-            urlContentFetcher.fetchText(url)
-                .onSuccess { (title, text) ->
-                    inputTextManuallyUseCase(title, text)
-                        .onSuccess { document ->
-                            _state.update {
-                                it.copy(
-                                    isLoading = false,
-                                    showUrlSheet = false,
-                                    processedDocument = document,
-                                    urlText = "",
-                                    urlError = null
-                                )
-                            }
-                        }
-                        .onFailure { error ->
-                            _state.update { it.copy(isLoading = false, urlError = error.message ?: "Processing failed") }
-                        }
+            importFromUrlUseCase(url)
+                .onSuccess { document ->
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            showUrlSheet = false,
+                            processedDocument = document,
+                            urlText = "",
+                            urlError = null
+                        )
+                    }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(isLoading = false, urlError = error.message ?: "Failed to fetch URL") }
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            urlError = error.message ?: "Failed to fetch URL"
+                        )
+                    }
                 }
         }
     }
@@ -318,9 +317,16 @@ class ImportViewModel(
     private fun handleShared(content: SharedContent) {
         when (content) {
             is SharedContent.Link -> {
-                _state.update { it.copy(urlText = content.url, showUrlSheet = true, urlError = null) }
+                _state.update {
+                    it.copy(
+                        urlText = content.url,
+                        showUrlSheet = true,
+                        urlError = null
+                    )
+                }
                 importFromUrl()
             }
+
             is SharedContent.Text -> _state.update { it.copy(manualText = content.text) }
             is SharedContent.File -> importFile(content.uri, content.mimeType, content.fileName)
         }

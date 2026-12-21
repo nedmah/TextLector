@@ -1,16 +1,18 @@
-package com.nedmah.textlector.data.source
+package com.nedmah.textlector.data.repository
 
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.network.parseGetRequest
+import com.nedmah.textlector.domain.model.WebPage
+import com.nedmah.textlector.domain.repository.WebPageRepository
 
-class UrlContentFetcher {
+class WebPageRepositoryImpl : WebPageRepository {
 
     private companion object {
         val BLOCK_TAGS = setOf("h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre")
         val BLOCK_SELECTOR = BLOCK_TAGS.joinToString(", ")
     }
 
-    suspend fun fetchText(url : String) : Result<Pair<String, String>> = runCatching {
+    override suspend fun fetch(url: String): Result<WebPage> = runCatching {
         val doc = Ksoup.parseGetRequest(url)
 
         val title = doc.title().ifBlank {
@@ -44,7 +46,7 @@ class UrlContentFetcher {
 
         if (text.isBlank()) error("No readable content found at $url")
 
-        title to text
+        WebPage(title = title, text = text)
     }
 
     private fun String.toShortTitle(): String =

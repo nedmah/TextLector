@@ -168,4 +168,10 @@
     <string name="playback_error_speak_failed">Couldn\'t read this paragraph. Check the voice in Settings.</string>
     <string name="playback_error_voice_not_ready">The voice isn\'t downloaded. Choose a voice in Settings → Voice.</string>
 
+    <string name="player_previous">Previous paragraph</string>
+    <string name="player_next">Next paragraph</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="library_document_completed">Read to the end</string>
+
 </resources>

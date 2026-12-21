@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.domain.model.Document
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.action_remove_favorite
 import textlector.composeapp.generated.resources.ic_star_filled
 
 @Composable
@@ -78,7 +80,7 @@ fun FavoriteDocItem(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_star_filled),
-                    contentDescription = "Remove from favorites",
+                    contentDescription = stringResource(Res.string.action_remove_favorite),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }

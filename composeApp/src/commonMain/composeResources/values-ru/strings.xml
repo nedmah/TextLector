@@ -169,4 +169,10 @@
     <string name="playback_error_document_not_found">Документ не найден</string>
     <string name="playback_error_speak_failed">Не удалось озвучить абзац. Проверьте голос в настройках.</string>
     <string name="playback_error_voice_not_ready">Голос не скачан. Выберите голос в Настройках → Голос.</string>
+
+    <string name="player_previous">Предыдущий абзац</string>
+    <string name="player_next">Следующий абзац</string>
+    <string name="player_play">Воспроизвести</string>
+    <string name="player_pause">Пауза</string>
+    <string name="library_document_completed">Прочитано до конца</string>
 </resources>

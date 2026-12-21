@@ -8,11 +8,12 @@ import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.DocumentRepositoryImpl
 import com.nedmah.textlector.data.repository.ParagraphRepositoryImpl
 import com.nedmah.textlector.data.repository.PreferencesRepositoryImpl
-import com.nedmah.textlector.data.source.UrlContentFetcher
+import com.nedmah.textlector.data.repository.WebPageRepositoryImpl
 import com.nedmah.textlector.db.LectorDatabase
 import com.nedmah.textlector.domain.repository.DocumentRepository
 import com.nedmah.textlector.domain.repository.ParagraphRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
+import com.nedmah.textlector.domain.repository.WebPageRepository
 import com.nedmah.textlector.domain.usecase.document.DeleteDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentsUseCase
@@ -26,6 +27,7 @@ import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
 import com.nedmah.textlector.domain.usecase.importing.AddWelcomeDocumentUseCase
 import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
 import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase
+import com.nedmah.textlector.domain.usecase.importing.ImportFromUrlUseCase
 import com.nedmah.textlector.domain.usecase.importing.InputTextManuallyUseCase
 import com.nedmah.textlector.domain.usecase.importing.SaveDocumentUseCase
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
@@ -59,7 +61,7 @@ val dataModule = module {
     singleOf(::DocumentRepositoryImpl) { bind<DocumentRepository>() }
     singleOf(::ParagraphRepositoryImpl) { bind<ParagraphRepository>() }
     singleOf(::PreferencesRepositoryImpl) { bind<PreferencesRepository>() }
-    factoryOf(::UrlContentFetcher)
+    factoryOf(::WebPageRepositoryImpl) { bind<WebPageRepository>() }
     singleOf(::IncomingShares)
 
     // Playback
@@ -77,7 +79,7 @@ val dataModule = module {
         )
     }
 
-// Use cases: documents
+    // Use cases: documents
     factoryOf(::GetDocumentsUseCase)
     factoryOf(::GetDocumentUseCase)
     factoryOf(::GetFavoritesUseCase)
@@ -92,6 +94,7 @@ val dataModule = module {
     // Use cases: import
     factoryOf(::ImportDocumentUseCase)
     factoryOf(::InputTextManuallyUseCase)
+    factoryOf(::ImportFromUrlUseCase)
     factoryOf(::SaveDocumentUseCase)
     factoryOf(::DownloadOcrDataUseCase)
     factoryOf(::AddWelcomeDocumentUseCase)
