@@ -15,30 +15,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.model.ThemeMode
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
 import com.nedmah.textlector.ui.presentation.settings.SettingsIntent
 import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
+import com.nedmah.textlector.ui.presentation.settings.components.FontSizeSlider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsScaffold
-import com.nedmah.textlector.ui.presentation.settings.components.SteppedSlider
 import com.nedmah.textlector.ui.presentation.settings.components.ThemeSwatch
-import com.nedmah.textlector.ui.presentation.settings.components.rememberSteppedSliderState
+import com.nedmah.textlector.ui.presentation.settings.components.rememberFontSizeSliderState
 import com.nedmah.textlector.ui.theme.LocalHighlightColor
 import com.nedmah.textlector.ui.theme.ReaderParagraphStyle
 import com.nedmah.textlector.ui.theme.previewColors
@@ -56,9 +50,6 @@ import textlector.composeapp.generated.resources.settings_theme_light
 import textlector.composeapp.generated.resources.settings_theme_system
 import kotlin.math.roundToInt
 
-private const val MinFontSize = 12
-private const val MaxFontSize = 24
-private const val FontSizeStep = 2
 private val PreviewShape = RoundedCornerShape(12.dp)
 private val HighlightBarWidth = 3.dp
 
@@ -127,38 +118,13 @@ private fun ThemeMode.label(): StringResource = when (this) {
 
 @Composable
 private fun FontSizeSetting(fontSize: Int, onFontSizeChange: (Int) -> Unit) {
-    val sliderState = rememberSteppedSliderState(
-        committedValue = fontSize.toFloat(),
-        valueRange = MinFontSize.toFloat()..MaxFontSize.toFloat(),
-        step = FontSizeStep.toFloat(),
-    )
+    val sliderState = rememberFontSizeSliderState(fontSize)
     val previewSize = sliderState.snapped()
 
     Column(modifier = Modifier.padding(16.dp)) {
         ReaderTextPreview(fontSize = previewSize)
         Spacer(Modifier.height(16.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "A",
-                style = ReaderParagraphStyle,
-                fontSize = MinFontSize.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            SteppedSlider(
-                state = sliderState,
-                onValueCommit = { onFontSizeChange(it.roundToInt()) },
-                contentDescription = stringResource(Res.string.settings_section_font_size),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 12.dp)
-            )
-            Text(
-                text = "A",
-                style = ReaderParagraphStyle,
-                fontSize = MaxFontSize.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        FontSizeSlider(state = sliderState, onFontSizeChange = onFontSizeChange)
         Text(
             text = previewSize.roundToInt().toString(),
             style = MaterialTheme.typography.bodySmall,

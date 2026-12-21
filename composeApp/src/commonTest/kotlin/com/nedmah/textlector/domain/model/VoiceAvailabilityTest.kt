@@ -1,5 +1,9 @@
 package com.nedmah.textlector.domain.model
 
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.voice.VoiceAvailability
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceGender
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

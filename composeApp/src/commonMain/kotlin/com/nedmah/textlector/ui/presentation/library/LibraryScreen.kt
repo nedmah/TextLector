@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -33,16 +35,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 import com.nedmah.textlector.ui.presentation.components.LectorConfirmDialog
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
-import com.nedmah.textlector.ui.presentation.components.TopBar
+import com.nedmah.textlector.ui.presentation.components.bar.TopBar
+import com.nedmah.textlector.ui.presentation.library.components.EmptyLibrary
 import com.nedmah.textlector.ui.presentation.library.components.FavoriteDocItem
 import com.nedmah.textlector.ui.presentation.library.components.LibrarySkeletonScreen
 import com.nedmah.textlector.ui.presentation.library.components.RenameDocumentDialog
 import com.nedmah.textlector.ui.presentation.library.components.SwipeableDocItem
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -56,9 +60,12 @@ import textlector.composeapp.generated.resources.ic_sort
 import textlector.composeapp.generated.resources.library_collection_size
 import textlector.composeapp.generated.resources.library_favorite_docs
 import textlector.composeapp.generated.resources.library_recent_docs
+import textlector.composeapp.generated.resources.library_sort
 import textlector.composeapp.generated.resources.library_sort_date_added
 import textlector.composeapp.generated.resources.library_sort_last_opened
 import textlector.composeapp.generated.resources.library_title
+
+private val SortButtonEdgeOffset = 12.dp
 
 @Composable
 fun LibraryScreenRoot(
@@ -201,66 +208,54 @@ private fun LibraryScreen(
                     }
                 }
             }
+            if (state.recentDocs.isEmpty()) {
+                item {
+                    EmptyLibrary(
+                        onImport = { onIntent(LibraryIntent.OpenImport) },
+                        modifier = Modifier.padding(top = 48.dp),
+                    )
+                }
+            } else {
+                // Recent Documents
+                item {
+                    Spacer(modifier = Modifier.height(28.dp))
 
-            // Recent Documents
-            item {
-                Spacer(modifier = Modifier.height(28.dp))
-
-                var sortMenuExpanded by remember { mutableStateOf(false) }
-
-                SectionHeader(
-                    title = stringResource(Res.string.library_recent_docs),
-                    onAction = null,
-                    trailingContent = {
-                        Box {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_sort),
-                                contentDescription = null,
-                                modifier = Modifier.clickable { sortMenuExpanded = true }
+                    SectionHeader(
+                        title = stringResource(Res.string.library_recent_docs),
+                        onAction = null,
+                        trailingContent = {
+                            SortMenuButton(
+                                sortOrder = state.sortOrder,
+                                onSortChange = { onIntent(LibraryIntent.ChangeSortType(it)) },
                             )
-                            LectorDropdownMenu(
-                                expanded = sortMenuExpanded,
-                                onDismissRequest = { sortMenuExpanded = false }
-                            ) {
-                                LectorDropdownMenuItem(
-                                    text = stringResource(Res.string.library_sort_last_opened),
-                                    selected = state.sortOrder == DocumentSortOrder.LAST_OPENED,
-                                    onClick = {
-                                        onIntent(LibraryIntent.ChangeSortType(DocumentSortOrder.LAST_OPENED))
-                                        sortMenuExpanded = false
-                                    }
-                                )
-                                LectorDropdownMenuItem(
-                                    text = stringResource(Res.string.library_sort_date_added),
-                                    selected = state.sortOrder == DocumentSortOrder.CREATED_AT,
-                                    onClick = {
-                                        onIntent(LibraryIntent.ChangeSortType(DocumentSortOrder.CREATED_AT))
-                                        sortMenuExpanded = false
-                                    }
-                                )
-                            }
                         }
-                    }
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                items(
+                    items = state.recentDocs,
+                    key = { it.id }
+                ) { document ->
+
+                    SwipeableDocItem(
+                        document = document,
+                        onClick = { onIntent(LibraryIntent.SelectDocument(document.id)) },
+                        onLongClick = { onIntent(LibraryIntent.OpenRenameDialog(document)) },
+                        onDelete = { onIntent(LibraryIntent.RequestDelete(document.id)) },
+                        onFavorite = {
+                            onIntent(
+                                LibraryIntent.ToggleFavorite(
+                                    document.id,
+                                    !document.isFavorite
+                                )
+                            )
+                        },
+                        modifier = Modifier.animateItem()
+                    )
+                }
             }
 
-            items(
-                items = state.recentDocs,
-                key = { it.id }
-            ) { document ->
-
-                SwipeableDocItem(
-                    document = document,
-                    onClick = { onIntent(LibraryIntent.SelectDocument(document.id)) },
-                    onLongClick = { onIntent(LibraryIntent.OpenRenameDialog(document)) },
-                    onDelete = { onIntent(LibraryIntent.RequestDelete(document.id)) },
-                    onFavorite = {
-                        onIntent(LibraryIntent.ToggleFavorite(document.id, !document.isFavorite))
-                    },
-                    modifier = Modifier.animateItem()
-                )
-            }
         }
     }
 }
@@ -292,4 +287,49 @@ private fun SectionHeader(
             trailingContent(modifier)
         }
     }
+}
+
+@Composable
+private fun SortMenuButton(
+    sortOrder: DocumentSortOrder,
+    onSortChange: (DocumentSortOrder) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(
+            onClick = { expanded = true },
+            modifier = Modifier.offset(x = SortButtonEdgeOffset),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_sort),
+                contentDescription = stringResource(Res.string.library_sort),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        LectorDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            SortOption(
+                textRes = Res.string.library_sort_last_opened,
+                selected = sortOrder == DocumentSortOrder.LAST_OPENED,
+                onClick = { onSortChange(DocumentSortOrder.LAST_OPENED); expanded = false },
+            )
+            SortOption(
+                textRes = Res.string.library_sort_date_added,
+                selected = sortOrder == DocumentSortOrder.CREATED_AT,
+                onClick = { onSortChange(DocumentSortOrder.CREATED_AT); expanded = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SortOption(textRes: StringResource, selected: Boolean, onClick: () -> Unit) {
+    LectorDropdownMenuItem(
+        text = stringResource(textRes),
+        selected = selected,
+        onClick = onClick,
+    )
 }

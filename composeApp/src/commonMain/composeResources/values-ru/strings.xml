@@ -14,6 +14,9 @@
     <string name="app_name">ТекстЛектор</string>
     <string name="made_by">ПРОЕКТ СОЗДАН @NEDMAH</string>
 
+    <string name="update_ready_message">Обновление загружено</string>
+    <string name="update_ready_action">Перезапустить</string>
+
     <!-- Bottom Nav -->
     <string name="nav_library">Библиотека</string>
     <string name="nav_import">Импорт</string>
@@ -33,6 +36,10 @@
     </plurals>
     <string name="library_reading_time">%1$dм</string>
     <string name="library_dialog_new_name">Введите новое название</string>
+    <string name="library_sort">Сортировать документы</string>
+    <string name="library_empty_title">Библиотека пуста</string>
+    <string name="library_empty_message">Импортируйте книгу, статью или любой текст, и ТекстЛектор прочитает его вслух.</string>
+    <string name="library_empty_action">Импортировать</string>
 
     <!-- Import -->
     <string name="import_title">Импорт</string>
@@ -47,6 +54,7 @@
     <string name="import_pages_progress">%1$d/%2$d страниц</string>
     <string name="import_from_url">Импорт по ссылке</string>
     <string name="import_from_camera">Отсканировать с помощью камеры</string>
+    <string name="import_unsupported_file">Этот тип файлов не поддерживается. TextLector открывает PDF, EPUB, FB2 и TXT.</string>
 
     <!-- Import Success Sheet -->
     <string name="import_success_title">Импорт успешен</string>
@@ -79,6 +87,8 @@
     <string name="settings_voice_needs_voice">Выбранный голос не читает на этом языке. Выберите голос ниже.</string>
     <string name="settings_voice_none_for_language">Для этого языка пока нет голосов.</string>
     <string name="settings_voice_variant">Вариант %1$d</string>
+    <string name="settings_voice_preview_play">Прослушать голос</string>
+    <string name="settings_voice_preview_stop">Остановить прослушивание</string>
     <string name="settings_category_voice">Голос</string>
     <string name="settings_category_reading">Чтение</string>
     <string name="settings_category_appearance">Оформление</string>
@@ -119,6 +129,8 @@
     <string name="settings_keep_screen_on_summary">Пока открыт текст и идёт чтение</string>
     <string name="settings_reading_pause_summary">Пауза %1$s</string>
     <string name="settings_reading_no_pause_summary">Без пауз</string>
+    <string name="settings_slider_decrease">Уменьшить: %1$s</string>
+    <string name="settings_slider_increase">Увеличить: %1$s</string>
     <string name="about_version">Версия %1$s (%2$s)</string>
     <string name="about_version_short">Версия %1$s</string>
     <string name="about_tagline">Офлайн-читалка без рекламы. Слушайте то, что неудобно читать.</string>
@@ -143,8 +155,24 @@
     <string name="reader_read_from_here">Читать отсюда</string>
     <string name="reader_copy">Копировать</string>
     <string name="reader_share">Поделиться</string>
+    <string name="reader_settings_title">Настройки чтения</string>
+    <string name="reader_settings_font_size">Размер шрифта</string>
+    <string name="sleep_timer_title">Таймер сна</string>
+    <string name="sleep_timer_hint">Чтение остановится автоматически</string>
+    <string name="sleep_timer_minutes">%1$d мин</string>
+    <string name="sleep_timer_end_of_paragraph">До конца абзаца</string>
+    <string name="sleep_timer_stops_at">Остановится в %1$s</string>
+    <string name="sleep_timer_stops_after_paragraph">Остановится после этого абзаца</string>
+    <string name="sleep_timer_extend">+5 мин</string>
+    <string name="sleep_timer_turn_off">Выключить</string>
 
     <string name="playback_error_document_not_found">Документ не найден</string>
     <string name="playback_error_speak_failed">Не удалось озвучить абзац. Проверьте голос в настройках.</string>
     <string name="playback_error_voice_not_ready">Голос не скачан. Выберите голос в Настройках → Голос.</string>
+
+    <string name="player_previous">Предыдущий абзац</string>
+    <string name="player_next">Следующий абзац</string>
+    <string name="player_play">Воспроизвести</string>
+    <string name="player_pause">Пауза</string>
+    <string name="library_document_completed">Прочитано до конца</string>
 </resources>

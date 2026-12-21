@@ -13,7 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
+import textlector.composeapp.generated.resources.action_add_favorite
+import textlector.composeapp.generated.resources.action_back
+import textlector.composeapp.generated.resources.action_remove_favorite
 import textlector.composeapp.generated.resources.ic_chevron_left
 import textlector.composeapp.generated.resources.ic_star_empty
 import textlector.composeapp.generated.resources.ic_star_filled
@@ -35,7 +39,7 @@ fun ReaderTopBar(
         IconButton(onClick = onNavigateBack) {
             Icon(
                 painter = painterResource(Res.drawable.ic_chevron_left),
-                contentDescription = "Back",
+                contentDescription = stringResource(Res.string.action_back),
                 tint = MaterialTheme.colorScheme.onBackground
             )
         }
@@ -55,7 +59,7 @@ fun ReaderTopBar(
                     if (isFavorite) Res.drawable.ic_star_filled
                     else Res.drawable.ic_star_empty
                 ),
-                contentDescription = "Favorite",
+                contentDescription = stringResource(if (isFavorite) Res.string.action_remove_favorite else Res.string.action_add_favorite),
                 tint = if (isFavorite)
                     MaterialTheme.colorScheme.primary
                 else

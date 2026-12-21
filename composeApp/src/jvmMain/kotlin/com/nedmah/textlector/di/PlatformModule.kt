@@ -10,6 +10,10 @@ import com.nedmah.textlector.common.platform.tts.DesktopPiperTtsEngine
 import com.nedmah.textlector.common.platform.tts.DesktopSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.sample.DesktopVoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.platform.update.AppUpdater
+import com.nedmah.textlector.common.platform.update.NoAppUpdater
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.FilePiperVoiceRepository
 import com.nedmah.textlector.data.repository.FileSupertonicRepository
@@ -26,6 +30,7 @@ actual val platformModule = module {
     single<ObservableSettings> {
         PreferencesSettings(Preferences.userRoot().node("com/nedmah/textlector"))
     }
+    single<AppUpdater> { NoAppUpdater() }
 
     single { desktopAppInfo() }
 
@@ -40,6 +45,7 @@ actual val platformModule = module {
     single<SupertonicRepository> { FileSupertonicRepository(AppDirs.dataDir) }
 
     // TTS engines
+    single<VoiceSamplePlayer> { DesktopVoiceSamplePlayer() }
     single { DesktopPiperTtsEngine(get()) }
     single { DesktopSupertonicTtsEngine(get()) }
     single<TtsEngine> {

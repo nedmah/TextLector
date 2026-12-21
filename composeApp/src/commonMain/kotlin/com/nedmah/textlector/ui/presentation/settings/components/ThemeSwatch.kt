@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nedmah.textlector.domain.model.ThemeMode
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
 import com.nedmah.textlector.ui.theme.LectorTheme
 import com.nedmah.textlector.ui.theme.ThemePreviewColors
 import com.nedmah.textlector.ui.theme.previewColors

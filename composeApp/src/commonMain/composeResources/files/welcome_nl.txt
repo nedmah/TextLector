@@ -1,0 +1,21 @@
+Welkom bij TextLector
+
+Hallo! Dit is een korte handleiding en tegelijk een demonstratie. Druk op afspelen en luister: TextLector leest tekst hardop voor en markeert de alinea die nu wordt voorgelezen.
+
+Tik op de gemarkeerde alinea om het voorlezen te pauzeren of te hervatten.
+
+Tik op een andere alinea en daarna op "Read from here" om ernaartoe te springen. Lang drukken opent een menu waarin je de alinea ook kunt kopiëren of delen.
+
+Het voorlezen gaat door als je het scherm vergrendelt of naar een andere app gaat. Je kunt het bedienen vanaf het vergrendelscherm of via de melding.
+
+Om je eigen tekst toe te voegen, open je het tabblad "Import". Je kunt PDF-, EPUB-, FB2- en TXT-bestanden importeren, een webpagina via de link, een foto van een pagina, of gewoon tekst plakken.
+
+TextLector onthoudt in elk document waar je gebleven was, zodat je altijd verder kunt gaan.
+
+Wil je een natuurlijkere stem? Open "Settings", daarna "Voice", en download een van de neurale stemmen. Ze zijn gratis en werken volledig offline.
+
+In de instellingen kun je ook de leessnelheid aanpassen, een pauze tussen alinea's toevoegen, de lettergrootte kiezen en de donkere modus inschakelen.
+
+Alles gebeurt op je apparaat. Geen account, geen abonnement, geen internet nodig, en je teksten verlaten nooit je telefoon.
+
+Dat was het. Je kunt dit document altijd verwijderen. Veel luisterplezier!

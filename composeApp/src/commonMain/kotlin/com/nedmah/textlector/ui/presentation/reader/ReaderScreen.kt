@@ -11,7 +11,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,7 +26,12 @@ import com.nedmah.textlector.ui.format.formatMinutes
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
 import com.nedmah.textlector.ui.presentation.reader.components.PlayerControls
+import com.nedmah.textlector.ui.presentation.reader.components.ReaderSettingsButton
+import com.nedmah.textlector.ui.presentation.reader.components.ReaderSettingsSheet
 import com.nedmah.textlector.ui.presentation.reader.components.ReaderTopBar
+import com.nedmah.textlector.ui.presentation.reader.components.SleepTimerButton
+import com.nedmah.textlector.ui.presentation.reader.components.SleepTimerSheet
+import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -37,11 +45,13 @@ fun ReaderScreenRoot(
     documentId : String,
     onNavigateBack : () -> Unit,
     readerViewModel: ReaderViewModel = koinViewModel(),
-    playerViewModel: PlayerViewModel = koinInject()
+    playerViewModel: PlayerViewModel = koinInject(),
+    settingsViewModel: SettingsViewModel = koinViewModel(),
 ){
 
     val readerState by readerViewModel.state.collectAsStateWithLifecycle()
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
+    val settingsState by settingsViewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     KeepScreenOn(enabled = readerState.keepScreenOn && playerState.isPlaying)
@@ -78,7 +88,7 @@ fun ReaderScreenRoot(
         playbackState = playerState,
         snackbarHostState = snackbarHostState,
         onReaderIntent = readerViewModel::onIntent,
-        onPlayerIntent = playerViewModel::onIntent
+        onPlayerIntent = playerViewModel::onIntent,
     )
 
 }
@@ -91,6 +101,11 @@ fun ReaderScreen(
     onReaderIntent: (ReaderIntent) -> Unit,
     onPlayerIntent: (PlayerIntent) -> Unit
 ){
+
+    var isSleepTimerOpen by rememberSaveable { mutableStateOf(false) }
+    var isReaderSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    var previewFontSize by rememberSaveable { mutableStateOf<Int?>(null) }
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -107,7 +122,6 @@ fun ReaderScreen(
         bottomBar = {
             PlayerControls(
                 isPlaying = playbackState.isPlaying,
-                playbackSpeed = playbackState.playbackSpeed,
                 progress = playbackState.progress,
                 isEnabled = playbackState.isLoaded && !playbackState.isLoading,
                 isLoading = playbackState.isLoading || playbackState.isBuffering,
@@ -123,6 +137,18 @@ fun ReaderScreen(
                     val index = (fraction * playbackState.paragraphs.size).toInt()
                         .coerceIn(0, playbackState.paragraphs.lastIndex)
                     onPlayerIntent(PlayerIntent.SeekToParagraph(index))
+                },
+                leading = {
+                    ReaderSettingsButton(
+                        speed = playbackState.playbackSpeed,
+                        onClick = { isReaderSettingsOpen = true }
+                    )
+                },
+                trailing = {
+                    SleepTimerButton(
+                        sleepTimer = playbackState.sleepTimer,
+                        onClick = { isSleepTimerOpen = true }
+                    )
                 }
             )
         }
@@ -159,4 +185,26 @@ fun ReaderScreen(
         }
     }
 
+    if (isReaderSettingsOpen) {
+        ReaderSettingsSheet(
+            state = readerState,
+            onIntent = onReaderIntent,
+            onFontSizePreview = { previewFontSize = it },
+            onDismiss = {
+                isReaderSettingsOpen = false
+                previewFontSize = null
+            }
+        )
+    }
+
+    if (isSleepTimerOpen) {
+        SleepTimerSheet(
+            sleepTimer = playbackState.sleepTimer,
+            onSetDuration = { onPlayerIntent(PlayerIntent.SetSleepTimer(it)) },
+            onSetEndOfParagraph = { onPlayerIntent(PlayerIntent.SetSleepTimerToEndOfParagraph) },
+            onExtend = { onPlayerIntent(PlayerIntent.ExtendSleepTimer) },
+            onTurnOff = { onPlayerIntent(PlayerIntent.CancelSleepTimer) },
+            onDismiss = { isSleepTimerOpen = false }
+        )
+    }
 }

@@ -7,11 +7,11 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.SupertonicModel
-import com.nedmah.textlector.domain.model.SupertonicModelPaths
-import com.nedmah.textlector.domain.model.VoiceGender
-import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.voice.SupertonicModelPaths
+import com.nedmah.textlector.domain.model.voice.VoiceGender
+import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

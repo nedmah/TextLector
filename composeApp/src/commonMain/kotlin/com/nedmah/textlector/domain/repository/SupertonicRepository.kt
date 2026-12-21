@@ -1,7 +1,7 @@
 package com.nedmah.textlector.domain.repository
 
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.SupertonicModelPaths
+import com.nedmah.textlector.domain.model.voice.SupertonicModelPaths
 import kotlinx.coroutines.flow.StateFlow
 
 interface SupertonicRepository {

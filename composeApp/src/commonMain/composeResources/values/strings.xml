@@ -14,6 +14,9 @@
     <string name="app_name">TextLector</string>
     <string name="made_by">PROJECT WAS MADE BY @NEDMAH</string>
 
+    <string name="update_ready_message">Update downloaded</string>
+    <string name="update_ready_action">Restart</string>
+
     <!-- Bottom Nav -->
     <string name="nav_library">Library</string>
     <string name="nav_import">Import</string>
@@ -31,6 +34,10 @@
     </plurals>
     <string name="library_reading_time">%1$dm</string>
     <string name="library_dialog_new_name">Enter a new name</string>
+    <string name="library_sort">Sort documents</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_message">Import a book, an article or any text, and TextLector will read it aloud.</string>
+    <string name="library_empty_action">Import</string>
 
     <!-- Import -->
     <string name="import_title">Import</string>
@@ -45,6 +52,7 @@
     <string name="import_pages_progress">%1$d/%2$d pages</string>
     <string name="import_from_url">Import from URL</string>
     <string name="import_from_camera">Scan via Camera</string>
+    <string name="import_unsupported_file">This file type isn\'t supported. TextLector opens PDF, EPUB, FB2 and TXT.</string>
 
     <!-- Import Success Sheet -->
     <string name="import_success_title">Import Successful</string>
@@ -75,6 +83,8 @@
     <string name="settings_voice_needs_voice">The selected voice can\'t read this language. Choose a voice below.</string>
     <string name="settings_voice_none_for_language">There are no voices for this language yet.</string>
     <string name="settings_voice_variant">Variant %1$d</string>
+    <string name="settings_voice_preview_play">Play voice sample</string>
+    <string name="settings_voice_preview_stop">Stop voice sample</string>
     <string name="settings_engine_piper_title">Piper</string>
     <string name="settings_engine_supertonic_title">Supertonic</string>
     <string name="settings_category_voice">Voice</string>
@@ -117,9 +127,11 @@
     <string name="settings_keep_screen_on_summary">While a text is open and playing</string>
     <string name="settings_reading_pause_summary">Pause %1$s</string>
     <string name="settings_reading_no_pause_summary">No pauses</string>
+    <string name="settings_slider_decrease">Decrease %1$s</string>
+    <string name="settings_slider_increase">Increase %1$s</string>
     <string name="about_version">Version %1$s (%2$s)</string>
     <string name="about_version_short">Version %1$s</string>
-    <string name="about_tagline">An offline reader with no ads. Listen to what\'s hard to read.</string>
+    <string name="about_tagline">An offline reader with no ads. Listen to what's hard to read.</string>
     <string name="about_source_code">Source code</string>
     <string name="about_source_code_summary">GitHub · Apache-2.0</string>
     <string name="about_privacy">Privacy policy</string>
@@ -141,9 +153,25 @@
     <string name="reader_read_from_here">Read from here</string>
     <string name="reader_copy">Copy</string>
     <string name="reader_share">Share</string>
+    <string name="reader_settings_title">Reading settings</string>
+    <string name="reader_settings_font_size">Font size</string>
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_hint">Reading will pause automatically</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_end_of_paragraph">End of paragraph</string>
+    <string name="sleep_timer_stops_at">Stops at %1$s</string>
+    <string name="sleep_timer_stops_after_paragraph">Stops after this paragraph</string>
+    <string name="sleep_timer_extend">+5 min</string>
+    <string name="sleep_timer_turn_off">Turn off</string>
 
     <string name="playback_error_document_not_found">Document not found</string>
     <string name="playback_error_speak_failed">Couldn\'t read this paragraph. Check the voice in Settings.</string>
     <string name="playback_error_voice_not_ready">The voice isn\'t downloaded. Choose a voice in Settings → Voice.</string>
+
+    <string name="player_previous">Previous paragraph</string>
+    <string name="player_next">Next paragraph</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="library_document_completed">Read to the end</string>
 
 </resources>

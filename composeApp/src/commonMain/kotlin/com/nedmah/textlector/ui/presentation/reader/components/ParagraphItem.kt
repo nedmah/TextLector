@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nedmah.textlector.common.platform.share.rememberTextSharer
 import com.nedmah.textlector.common.platform.util.plainTextClipEntry
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.theme.LectorTheme

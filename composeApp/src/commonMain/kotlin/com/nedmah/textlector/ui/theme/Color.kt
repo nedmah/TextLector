@@ -7,6 +7,7 @@ val LectorBlue = Color(0xFF3D52D5)
 val LectorBlueLight = Color(0xFF9AA7FF)
 val LectorNavy = Color(0xFF0B1252)
 val LectorBlueContainerLight = Color(0xFFDEE2FF)
+val LectorWave = Color(0xFFB8C3FF)
 
 // Light accents
 val SecondaryLight = Color(0xFF5B5F72)

@@ -1,8 +1,8 @@
 package com.nedmah.textlector.ui.presentation.import_from
 
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.ImportProgress
-import com.nedmah.textlector.domain.model.ProcessedDocument
+import com.nedmah.textlector.domain.model.document.ImportProgress
+import com.nedmah.textlector.domain.model.document.ProcessedDocument
 
 data class ImportState(
     val manualText: String = "",

@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import java.util.Properties
@@ -136,6 +137,7 @@ kotlin {
             implementation(libs.pdfbox.jvm)
             implementation(files("libs/desktop/sherpa-onnx-jvm-$sherpaVersion.jar"))
             implementation(files("libs/desktop/sherpa-onnx-native-lib-$sherpaNativeClassifier-$sherpaVersion.jar"))
+            implementation(libs.jlayer)
         }
     }
 
@@ -156,8 +158,8 @@ android {
         applicationId = "com.nedmah.textlector"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 161
-        versionName = "1.6.1"
+        versionCode = 170
+        versionName = "1.7.0"
     }
     flavorDimensions += "store"
     productFlavors {
@@ -180,7 +182,17 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
+
+            // ./gradlew assembleRustoreRelease -PskipCrashlyticsMapping to build without uploading the mapping
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = !project.hasProperty("skipCrashlyticsMapping")
+            }
         }
     }
     compileOptions {
@@ -195,6 +207,11 @@ android {
 dependencies {
     debugImplementation(libs.compose.uiTooling)
     add("rustoreImplementation", libs.rustore.review)
+    add("rustoreImplementation", libs.rustore.appupdate)
+    add("playImplementation", libs.play.review)
+    add("playImplementation", libs.play.review.ktx)
+    add("playImplementation", libs.play.appupdate)
+    add("playImplementation", libs.play.appupdate.ktx)
     add("androidMainImplementation", fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
 }
 
@@ -205,7 +222,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "TextLector"
-            packageVersion = "1.6.1"
+            packageVersion = "1.7.0"
             description = "Offline text-to-speech reader"
             vendor = "nedmah"
             modules("java.instrument", "java.management", "java.naming", "java.prefs", "java.sql", "jdk.unsupported")

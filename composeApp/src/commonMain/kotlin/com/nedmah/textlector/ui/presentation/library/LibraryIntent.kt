@@ -1,7 +1,7 @@
 package com.nedmah.textlector.ui.presentation.library
 
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 
 sealed interface LibraryIntent {
     data class ToggleFavorite(val id: String, val isFavorite: Boolean) :

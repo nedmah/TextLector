@@ -3,7 +3,7 @@
 package com.nedmah.textlector.common.platform.tts
 
 import com.nedmah.textlector.common.platform.logging.debugLog
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Paragraph
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -27,25 +27,30 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.model.ImportProgress
+import com.nedmah.textlector.domain.model.document.ImportProgress
 import com.nedmah.textlector.getPlatform
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
-import com.nedmah.textlector.ui.presentation.components.TopBar
+import com.nedmah.textlector.ui.presentation.components.bar.TopBar
 import com.nedmah.textlector.ui.presentation.import_from.components.FileTypeCard
 import com.nedmah.textlector.ui.presentation.import_from.components.ImportRowItem
 import com.nedmah.textlector.ui.presentation.import_from.components.ImportSuccessSheet
@@ -54,6 +59,7 @@ import com.nedmah.textlector.ui.presentation.import_from.components.OcrDownloadD
 import com.nedmah.textlector.ui.presentation.import_from.components.UrlImportSheet
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
@@ -74,9 +80,12 @@ import textlector.composeapp.generated.resources.import_section_files
 import textlector.composeapp.generated.resources.import_section_manual
 import textlector.composeapp.generated.resources.import_subtitle
 import textlector.composeapp.generated.resources.import_title
+import textlector.composeapp.generated.resources.import_unsupported_file
 import textlector.composeapp.generated.resources.made_by
 
 private typealias FileTypeAction = Pair<Triple<String, String, DrawableResource>, () -> Unit>
+
+private val CompactScreenPadding = 20.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,6 +98,7 @@ fun ImportScreenRoot(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -108,8 +118,9 @@ fun ImportScreenRoot(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is ImportEffect.NavigateToReader -> onNavigateToReader(effect.documentId)
-                is ImportEffect.ShowError -> { /* Snackbar */
-                }
+                is ImportEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)
+                ImportEffect.UnsupportedFile ->
+                    snackbarHostState.showSnackbar(getString(Res.string.import_unsupported_file))
             }
         }
     }
@@ -129,11 +140,18 @@ fun ImportScreenRoot(
         }
     }
 
+    LaunchedEffect(viewModel) { viewModel.receiveShares() }
+
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ImportScreen(
             state,
             viewModel::onIntent,
             onPickFile = { mimeType -> fileLauncher(mimeType) }
+        )
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
         )
 
         val document = state.processedDocument
@@ -235,7 +253,7 @@ private fun ImportScreen(
             modifier = Modifier
                 .widthIn(max = 1100.dp)
                 .fillMaxWidth()
-                .padding(horizontal = if (isWide) 40.dp else 20.dp)
+                .padding(horizontal = if (isWide) 40.dp else CompactScreenPadding)
         ) {
 
             Text(
@@ -335,8 +353,8 @@ private fun FilesSection(fileTypes: List<FileTypeAction>, asGrid: Boolean) {
     } else {
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(end = 20.dp),
-            modifier = Modifier.fillMaxWidth()
+            contentPadding = PaddingValues(horizontal = CompactScreenPadding),
+            modifier = Modifier.bleedHorizontally(CompactScreenPadding)
         ) {
             items(fileTypes) { (info, onClick) ->
                 FileTypeCard(
@@ -472,4 +490,18 @@ private fun MadeByLabel(modifier: Modifier = Modifier) {
         modifier = modifier.padding(top = 8.dp),
         textAlign = TextAlign.Center
     )
+}
+
+// stretches a child over the parent's horizontal padding (edge-to-edge scrolling rows in a padded column)
+private fun Modifier.bleedHorizontally(padding: Dp): Modifier = layout { measurable, constraints ->
+    val bleed = padding.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(
+            minWidth = constraints.minWidth + bleed * 2,
+            maxWidth = constraints.maxWidth + bleed * 2,
+        )
+    )
+    layout(placeable.width - bleed * 2, placeable.height) {
+        placeable.place(-bleed, 0)
+    }
 }

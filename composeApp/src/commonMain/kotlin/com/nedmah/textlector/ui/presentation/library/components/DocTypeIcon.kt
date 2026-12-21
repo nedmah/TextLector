@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.nedmah.textlector.domain.model.SourceType
+import com.nedmah.textlector.domain.model.document.SourceType
 import org.jetbrains.compose.resources.painterResource
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.ic_camera

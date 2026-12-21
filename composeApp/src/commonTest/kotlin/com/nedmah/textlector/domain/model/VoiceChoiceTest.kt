@@ -1,10 +1,11 @@
 package com.nedmah.textlector.domain.model
 
-import com.nedmah.textlector.domain.model.TtsEngineType.PIPER
-import com.nedmah.textlector.domain.model.TtsEngineType.SUPERTONIC
-import com.nedmah.textlector.domain.model.TtsEngineType.SYSTEM
-import com.nedmah.textlector.domain.model.VoiceGender.FEMALE
-import com.nedmah.textlector.domain.model.VoiceGender.MALE
+import com.nedmah.textlector.domain.model.voice.TtsEngineType.PIPER
+import com.nedmah.textlector.domain.model.voice.TtsEngineType.SUPERTONIC
+import com.nedmah.textlector.domain.model.voice.TtsEngineType.SYSTEM
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceGender.FEMALE
+import com.nedmah.textlector.domain.model.voice.VoiceGender.MALE
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -49,7 +50,7 @@ class VoiceChoiceTest {
         assertEquals(VoiceChoice.Piper("ru_RU-ruslan-medium"), VoiceChoice.resolve("ru", null, PIPER, MALE))
         assertEquals(VoiceChoice.Piper("ru_RU-irina-medium"), VoiceChoice.resolve("ru", null, PIPER, FEMALE))
         assertEquals(VoiceChoice.Piper("en_US-ryan-medium"), VoiceChoice.resolve("en", null, PIPER, MALE))
-        assertEquals(VoiceChoice.Piper("en_US-lessac-medium"), VoiceChoice.resolve("de", null, PIPER, MALE))
+        assertEquals(VoiceChoice.Piper("en_US-lessac-medium"), VoiceChoice.resolve("ja", null, PIPER, MALE))
         assertEquals(VoiceChoice.Supertonic("M1"), VoiceChoice.resolve("ru", null, SUPERTONIC, MALE))
         assertEquals(VoiceChoice.System, VoiceChoice.resolve("ru", null, SYSTEM, FEMALE))
     }

@@ -1,7 +1,7 @@
 package com.nedmah.textlector.common.playback
 
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.Paragraph
 
 data class PlaybackState(
     val document: Document? = null,
@@ -11,6 +11,7 @@ data class PlaybackState(
     val isLoading: Boolean = false,
     val isBuffering: Boolean = false, // generating audio
     val playbackSpeed: Float = 1f,
+    val sleepTimer: SleepTimer = SleepTimer.Off,
 ) {
     val currentParagraph: Paragraph?
         get() = paragraphs.getOrNull(currentParagraphIndex)

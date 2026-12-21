@@ -10,6 +10,10 @@ import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.tts.IosTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.sample.IosVoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.platform.update.AppUpdater
+import com.nedmah.textlector.common.platform.update.NoAppUpdater
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.IosOcrDataRepository
 import com.nedmah.textlector.data.repository.IosPiperVoiceRepository
@@ -25,6 +29,8 @@ actual val platformModule = module {
     single { DatabaseDriverFactory() }
     single<ObservableSettings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
 
+    single<AppUpdater> { NoAppUpdater() }
+
     single { iosAppInfo() }
 
     single { FileReader() }
@@ -33,6 +39,7 @@ actual val platformModule = module {
     single(createdAtStart = true) { IosNowPlaying(get()) }
     single(createdAtStart = true) { IosPlaybackInterruptions(get()) }
 
+    single<VoiceSamplePlayer> { IosVoiceSamplePlayer() }
     single<TtsEngine> {
         SwitchableTtsEngine(
             nativeEngine = IosTtsEngine(),

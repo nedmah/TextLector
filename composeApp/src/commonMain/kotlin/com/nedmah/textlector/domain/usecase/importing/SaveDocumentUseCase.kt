@@ -1,7 +1,7 @@
 package com.nedmah.textlector.domain.usecase.importing
 
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.repository.DocumentRepository
 import com.nedmah.textlector.domain.repository.ParagraphRepository
 import kotlinx.coroutines.Dispatchers

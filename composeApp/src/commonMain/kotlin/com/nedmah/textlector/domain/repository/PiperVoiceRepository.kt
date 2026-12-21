@@ -1,8 +1,8 @@
 package com.nedmah.textlector.domain.repository
 
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.PiperModelPaths
-import com.nedmah.textlector.domain.model.PiperStorageUsage
+import com.nedmah.textlector.domain.model.voice.PiperModelPaths
+import com.nedmah.textlector.domain.model.voice.PiperStorageUsage
 import kotlinx.coroutines.flow.Flow
 
 interface PiperVoiceRepository {

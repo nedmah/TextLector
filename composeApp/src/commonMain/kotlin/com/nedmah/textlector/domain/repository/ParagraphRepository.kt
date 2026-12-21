@@ -1,6 +1,6 @@
 package com.nedmah.textlector.domain.repository
 
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Paragraph
 import kotlinx.coroutines.flow.Flow
 
 interface ParagraphRepository {

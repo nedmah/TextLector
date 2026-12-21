@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,17 +35,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.ui.format.formatSpeed
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.ic_pause
 import textlector.composeapp.generated.resources.ic_play
 import textlector.composeapp.generated.resources.ic_skip_next
 import textlector.composeapp.generated.resources.ic_skip_prev
+import textlector.composeapp.generated.resources.player_next
+import textlector.composeapp.generated.resources.player_pause
+import textlector.composeapp.generated.resources.player_play
+import textlector.composeapp.generated.resources.player_previous
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun PlayerControls(
     isPlaying: Boolean,
-    playbackSpeed: Float,
     progress: Float,
     isEnabled: Boolean,
     isLoading: Boolean,
@@ -57,6 +61,8 @@ fun PlayerControls(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onSeek: (Float) -> Unit,
+    leading: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
 
@@ -66,7 +72,12 @@ fun PlayerControls(
         shadowElevation = 8.dp
     ) {
         Box(contentAlignment = Alignment.TopCenter) {
-            Column(modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+            ) {
                 PlayerProgressBar(
                     progress = progress,
                     onSeek = onSeek,
@@ -98,14 +109,8 @@ fun PlayerControls(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-                        text = formatSpeed(playbackSpeed),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .padding(8.dp)
-                    )
+
+                    leading()
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +122,7 @@ fun PlayerControls(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_skip_prev),
-                                contentDescription = "Previous",
+                                contentDescription = stringResource(Res.string.player_previous),
                                 tint = if (canGoPrevious && isEnabled)
                                     MaterialTheme.colorScheme.onSurface
                                 else
@@ -151,7 +156,9 @@ fun PlayerControls(
                                             if (playing) Res.drawable.ic_pause
                                             else Res.drawable.ic_play
                                         ),
-                                        contentDescription = if (playing) "Pause" else "Play",
+                                        contentDescription = stringResource(
+                                            if (playing) Res.string.player_pause else Res.string.player_play
+                                        ),
                                         tint = Color.White,
                                         modifier = Modifier.size(24.dp)
                                     )
@@ -164,7 +171,7 @@ fun PlayerControls(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_skip_next),
-                                contentDescription = "Next",
+                                contentDescription = stringResource(Res.string.player_next),
                                 tint = if (canGoNext && isEnabled)
                                     MaterialTheme.colorScheme.onSurface
                                 else
@@ -174,7 +181,7 @@ fun PlayerControls(
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(48.dp))
+                    trailing()
                 }
             }
         }

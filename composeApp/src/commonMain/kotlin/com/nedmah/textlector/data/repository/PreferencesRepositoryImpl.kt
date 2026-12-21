@@ -1,11 +1,11 @@
 package com.nedmah.textlector.data.repository
 
-import com.nedmah.textlector.common.platform.util.systemLanguageCode
-import com.nedmah.textlector.domain.model.ThemeMode
-import com.nedmah.textlector.domain.model.TtsEngineType
-import com.nedmah.textlector.domain.model.UserPreferences
-import com.nedmah.textlector.domain.model.VoiceChoice
-import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.domain.model.preferences.PreferenceDefaults
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
+import com.nedmah.textlector.domain.model.voice.TtsEngineType
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceGender
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import com.nedmah.textlector.getPlatform
 import com.russhwolf.settings.ExperimentalSettingsApi
@@ -34,6 +34,7 @@ class PreferencesRepositoryImpl(
     private val defaultEngine = if (hasSystemTts) TtsEngineType.SYSTEM else TtsEngineType.PIPER
 
     init {
+        settings.skipWelcomeForExistingUsers()
         settings.pinInitialLanguage(defaultEngine)
     }
 
@@ -75,6 +76,12 @@ class PreferencesRepositoryImpl(
         val count = getInt(PreferenceKeys.FINISHED_DOCUMENTS, 0) + 1
         putInt(PreferenceKeys.FINISHED_DOCUMENTS, count)
         count
+    }
+
+    override suspend fun claimWelcomeDocument(): Boolean = write {
+        val alreadyAdded = getBoolean(PreferenceKeys.WELCOME_DOCUMENT_ADDED, false)
+        if (!alreadyAdded) putBoolean(PreferenceKeys.WELCOME_DOCUMENT_ADDED, true)
+        !alreadyAdded
     }
 
     override fun getPreferences(): Flow<UserPreferences> =

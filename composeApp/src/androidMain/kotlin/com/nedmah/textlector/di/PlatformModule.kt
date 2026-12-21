@@ -1,6 +1,7 @@
 package com.nedmah.textlector.di
 
 import android.content.Context
+import com.nedmah.textlector.common.platform.activity.CurrentActivityHolder
 import com.nedmah.textlector.common.platform.file.FileReader
 import com.nedmah.textlector.common.platform.info.androidAppInfo
 import com.nedmah.textlector.common.platform.ocr.AndroidOcrEngine
@@ -12,6 +13,11 @@ import com.nedmah.textlector.common.platform.tts.AndroidSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
 import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.sample.AndroidVoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.platform.update.AndroidAppUpdater
+import com.nedmah.textlector.common.platform.update.AppUpdater
+import com.nedmah.textlector.common.platform.update.StoreAppUpdater
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.AndroidOcrDataRepository
 import com.nedmah.textlector.data.repository.FilePiperVoiceRepository
@@ -21,6 +27,7 @@ import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.SharedPreferencesSettings
+import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -34,9 +41,13 @@ actual val platformModule = module {
 
     single { androidAppInfo() }
 
+    single(createdAtStart = true) { CurrentActivityHolder(androidApplication()) }
+    single<ReviewRequester> { StoreReviewRequester(androidContext(), get()) }
+    single<AndroidAppUpdater> { StoreAppUpdater(androidContext(), get()) }
+    single<AppUpdater> { get<AndroidAppUpdater>() }
+
     single { FileReader(androidContext()) }
     single<OcrEngine> { AndroidOcrEngine(get(), get(), get()) }
-    single<ReviewRequester> { StoreReviewRequester(androidContext()) }
 
     // repository
     single<OcrDataRepository> { AndroidOcrDataRepository(get()) }
@@ -44,6 +55,7 @@ actual val platformModule = module {
     single<SupertonicRepository> { FileSupertonicRepository(androidContext().filesDir) }
 
     // TTS engines
+    single<VoiceSamplePlayer> { AndroidVoiceSamplePlayer() }
     single { AndroidTtsEngine(androidContext()) }
     single { AndroidSherpaOnnxTtsEngine(get()) }
     single { AndroidSupertonicTtsEngine(get()) }

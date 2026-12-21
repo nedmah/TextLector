@@ -2,7 +2,7 @@ package com.nedmah.textlector.ui.presentation.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 import com.nedmah.textlector.domain.usecase.document.DeleteDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetFavoritesUseCase
@@ -10,6 +10,7 @@ import com.nedmah.textlector.domain.usecase.document.GetRecentDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.RenameDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
+import com.nedmah.textlector.domain.usecase.importing.AddWelcomeDocumentUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -26,7 +27,8 @@ class LibraryViewModel(
     private val getRecentDocumentsUseCase: GetRecentDocumentsUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     private val updateLastOpenedUseCase: UpdateLastOpenedUseCase,
-    private val renameDocumentUseCase: RenameDocumentUseCase
+    private val renameDocumentUseCase: RenameDocumentUseCase,
+    private val addWelcomeDocumentUseCase: AddWelcomeDocumentUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LibraryState())
@@ -40,7 +42,10 @@ class LibraryViewModel(
     private var favoritesJob: Job? = null
 
     init {
-        loadDocuments()
+        viewModelScope.launch {
+            addWelcomeDocumentUseCase()
+            loadDocuments()
+        }
     }
 
     fun onEvent(intent: LibraryIntent){

@@ -13,15 +13,8 @@ object PreferenceKeys {
     const val ENGINE_TYPE = "engine_type"
     const val FINISHED_DOCUMENTS = "finished_documents_count"
     private const val VOICE_PREFIX = "voice."
+    const val WELCOME_DOCUMENT_ADDED = "welcome_document_added"
 
     fun voiceFor(language: String): String = VOICE_PREFIX + language
 }
 
-internal object PreferenceDefaults {
-    const val LANGUAGE = "en"
-    const val PLAYBACK_SPEED = 1f
-    const val FONT_SIZE = 16
-    const val PARAGRAPH_PAUSE_MS = 0
-    const val FOLLOW_TEXT = true
-    const val KEEP_SCREEN_ON = false
-}

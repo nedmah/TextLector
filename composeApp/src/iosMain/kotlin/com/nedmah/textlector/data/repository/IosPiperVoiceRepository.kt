@@ -4,10 +4,10 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.util.directorySize
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.PiperModelPaths
-import com.nedmah.textlector.domain.model.PiperStorageUsage
-import com.nedmah.textlector.domain.model.PiperVoice
-import com.nedmah.textlector.domain.model.PiperVoices
+import com.nedmah.textlector.domain.model.voice.PiperModelPaths
+import com.nedmah.textlector.domain.model.voice.PiperStorageUsage
+import com.nedmah.textlector.domain.model.voice.PiperVoice
+import com.nedmah.textlector.domain.model.voice.PiperVoices
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope

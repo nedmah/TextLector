@@ -36,7 +36,8 @@ private val TickRadius = 1.5.dp
 private val ThumbSize = 16.dp
 private val ThumbRingWidth = 2.dp
 private val ThumbShadow = 2.dp
-
+private const val MaxVisibleTicks = 11
+private const val ValuePrecision = 1000f  // drops float noise
 
 @Stable
 class SteppedSliderState(
@@ -48,18 +49,22 @@ class SteppedSliderState(
 
     val stopCount: Int = ((valueRange.endInclusive - valueRange.start) / step).roundToInt() + 1
 
-    val fraction: Float
-        get() = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(
-            0f,
-            1f
-        )
+    val showsTicks: Boolean = stopCount <= MaxVisibleTicks
 
-    fun snapped(): Float {
-        val stepIndex = ((value - valueRange.start) / step).roundToInt()
-        return (valueRange.start + stepIndex * step).coerceIn(
-            valueRange.start,
-            valueRange.endInclusive
-        )
+    val fraction: Float
+        get() = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
+
+
+    fun snapped(): Float = valueAt(indexOf(value))
+
+    /** The value [steps] stops away from the current one, clamped to the range */
+    fun stepped(steps: Int): Float = valueAt(indexOf(value) + steps)
+
+    private fun indexOf(value: Float): Int = ((value - valueRange.start) / step).roundToInt()
+
+    private fun valueAt(index: Int): Float {
+        val raw = valueRange.start + index.coerceIn(0, stopCount - 1) * step
+        return (raw * ValuePrecision).roundToInt() / ValuePrecision
     }
 }
 
@@ -98,7 +103,7 @@ fun SteppedSlider(
         valueRange = state.valueRange,
         modifier = modifier.semantics { this.contentDescription = contentDescription },
         thumb = { SteppedSliderThumb() },
-        track = { SteppedSliderTrack(fraction = state.fraction, stopCount = state.stopCount) },
+        track = { SteppedSliderTrack(fraction = state.fraction, if (state.showsTicks) state.stopCount else 0) },
     )
 }
 

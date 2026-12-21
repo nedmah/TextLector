@@ -14,6 +14,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import com.googlecode.tesseract.android.TessBaseAPI
+import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,7 @@ class AndroidOcrEngine(
 
             api.setImage(processed)
             val result = api.utF8Text?.trim() ?: ""
-            Log.d("OCR", "result: ${result.take(300)}")
+            debugLog("OCR", "recognized ${result.length} chars")
             api.clear()
 
             if (result.isBlank()) error("No text detected in image")

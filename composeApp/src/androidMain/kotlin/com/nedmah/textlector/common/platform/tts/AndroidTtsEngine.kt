@@ -4,8 +4,8 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
