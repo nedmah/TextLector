@@ -1,34 +1,53 @@
-# TextLector
+<div align="center">
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-4285F4?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
+  <img alt="TextLector — free, offline text-to-speech reader" src="docs/assets/header-light.svg" width="100%">
+</picture>
+
+<br>
+<br>
+
+<a href="https://www.rustore.ru/catalog/app/com.nedmah.textlector">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rustore-dark.svg">
+    <img alt="Download from RuStore" src="docs/assets/rustore-light.svg" height="56">
+  </picture>
+</a>
+&nbsp;
+<a href="https://github.com/nedmah/TextLector/releases/latest">
+  <img alt="Get it on GitHub" src="https://img.shields.io/badge/GitHub-Releases-24292F?style=for-the-badge&logo=github&logoColor=white" height="56">
+</a>
+
+<br>
+<br>
+
+[![Latest release](https://img.shields.io/github/v/release/nedmah/TextLector?label=release)](https://github.com/nedmah/TextLector/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows-green.svg)]()
 [![Offline](https://img.shields.io/badge/Offline-100%25-brightgreen)]()
-[![Latest Release](https://img.shields.io/github/v/release/nedmah/TextLector)](https://github.com/nedmah/TextLector/releases)
+[![GitHub downloads](https://img.shields.io/github/downloads/nedmah/TextLector/total?label=GitHub%20downloads)](https://github.com/nedmah/TextLector/releases)
+[![License](https://img.shields.io/github/license/nedmah/TextLector)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/nedmah/TextLector?style=flat)](https://github.com/nedmah/TextLector/stargazers)
 
-A free, offline text-to-speech reader for Android, iOS, macOS and Windows, built with Kotlin Multiplatform and Compose Multiplatform.
+**Import a PDF, a book or a web page and listen to it with natural offline voices.**<br>
+An open-source alternative to Speechify: no subscription, no account, no internet needed, nothing leaves your device.
 
-> Open-source alternative to Speechify — no subscriptions, no internet required, no data leaves your device.
-
----
-
-## Download
-
-| Platform | Where                                                                                 |
-|----------|---------------------------------------------------------------------------------------|
-| Android | [RuStore](https://www.rustore.ru/catalog/app/com.nedmah.textlector) · APK on [GitHub Releases](https://github.com/nedmah/TextLector/releases) |
-| macOS (Apple Silicon) | `.dmg` on [GitHub Releases](https://github.com/nedmah/TextLector/releases)            |
-| Windows (x64) | `.msi` on [GitHub Releases](https://github.com/nedmah/TextLector/releases)            |
-| iOS | build from source (see [Building](#ios))                                              |
-
-The desktop builds are not signed, so the OS will warn you on first launch:
-
-- **macOS** — open the app once, then go to *System Settings → Privacy & Security* and click **Open Anyway**.
-- **Windows** — if SmartScreen appears, click **More info → Run anyway**.
+</div>
 
 ---
 
-## Demo
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/library.png" width="19%" alt="Library"/>
+  <img src="screenshots/reader.png" width="19%" alt="Reader with the current paragraph highlighted"/>
+  <img src="screenshots/reading-settings.png" width="19%" alt="Reading settings"/>
+  <img src="screenshots/voices.png" width="19%" alt="Voices"/>
+  <img src="screenshots/import.png" width="19%" alt="Import"/>
+</p>
+
+<details>
+<summary><b>Demo videos</b></summary>
 
 ### Mobile
 
@@ -38,202 +57,115 @@ https://github.com/user-attachments/assets/0756bb22-88df-4ab7-adac-295487bf5d66
 
 https://github.com/user-attachments/assets/0640d881-ff36-47c6-a53e-8826d8dea5d6
 
+</details>
+
 ---
 
-## Screenshots
+## Why TextLector
 
-<p float="left">
-  <img src="screenshots/library.png" width="200"/>
-  <img src="screenshots/reader.png" width="200"/>
-  <img src="screenshots/settings.png" width="200"/>
-</p>
+- **Free.** Every feature is free. No subscription, no trial, no ads.
+- **Offline.** Voices run on your device. After a voice is downloaded, reading needs no internet at all.
+- **Private.** No account and no server. Your documents never leave the device.
+- **Open source.** The whole app is on GitHub under the Apache 2.0 license.
 
 ---
 
 ## Features
 
-- **Import** — PDF, TXT (UTF-8, UTF-16, windows-1251), EPUB, FB2 (incl. `.fb2.zip`), URL, camera (OCR), or paste text
-- **Offline voices in many languages** — pick a reading language, then a voice for it; the choice is remembered per language
-  - system voices (Android / iOS)
-  - Piper: 51 neural voices in 37 languages, 28–114 MB each
-  - Supertonic: one ~145 MB multilingual model, 31 languages, 10 voices
-- **Background playback** — keeps reading with the screen off; controls on the lock screen, in the notification and on headphones
-- **Paragraph highlighting** — the reader follows the voice; tap a paragraph to read from there, long-press to copy or share it
-- **Reading settings** — speed 0.5×–2×, pause between paragraphs, follow the text, keep the screen on
-- **Appearance** — system / light / dark theme, font size with a live preview
-- **Library** — reading progress for every document, favorites, sorting, rename and delete
-- **Storage** — see and delete downloaded voices
-- **Desktop app** — adaptive layout for wide windows with side navigation and a centered reader
+**Import anything you want to listen to**
+- PDF, EPUB, FB2 (incl. `.fb2.zip`), TXT (UTF-8, UTF-16, windows-1251)
+- Web pages by link, a photo of a page (OCR), or pasted text
+- Share a file, a link or text to TextLector from another app (Android)
 
-On desktop, system TTS and camera import are not available — Piper is the default engine.
+**Natural offline voices**
+- Pick a reading language, then a voice for it; the choice is remembered per language
+- Listen to a sample of every voice before downloading it
+- System voices (Android, iOS), **Piper** (51 neural voices in 37 languages, 28–114 MB each) and **Supertonic** (one ~145 MB model, 31 languages, 10 voices)
+
+**Comfortable listening**
+- The current paragraph is highlighted and the text follows the voice
+- Tap a paragraph to read from there, long-press to copy or share it
+- Background playback with controls on the lock screen, in the notification and on headphones
+- Sleep timer: 15–60 minutes or until the end of the paragraph
+- Quick settings right in the player: speed (0.5×–2× in 0.05 steps), font size, pause between paragraphs, follow the text
+
+**Your library**
+- Reading progress saved for every document, favorites, sorting, rename and delete
+- System, light and dark theme
+- Downloaded voices with their sizes, delete what you don't need
+
+**Desktop app** for macOS and Windows with a layout for wide windows. System voices and camera import are not available on desktop; Piper is the default voice there.
+
+---
+
+## Download
+
+| Platform | Where |
+|---|---|
+| Android | [RuStore](https://www.rustore.ru/catalog/app/com.nedmah.textlector) · APK on [GitHub Releases](https://github.com/nedmah/TextLector/releases/latest) |
+| macOS (Apple Silicon) | `.dmg` on [GitHub Releases](https://github.com/nedmah/TextLector/releases/latest) |
+| Windows (x64) | `.msi` on [GitHub Releases](https://github.com/nedmah/TextLector/releases/latest) |
+| iOS | build from source, see [Building](docs/BUILDING.md#ios) |
+
+The desktop builds are not signed, so the system warns you on the first launch:
+
+- **macOS:** open the app once, then go to *System Settings → Privacy & Security* and click **Open Anyway**.
+- **Windows:** if SmartScreen appears, click **More info → Run anyway**.
 
 ---
 
 ## Privacy
 
-Documents, reading progress and settings stay on the device; there is no account and no server.
-Network is used only to download voice models and to import a web page you ask for.
-The Android app sends anonymous crash reports and basic usage statistics via Firebase — never your documents, their names or addresses.
-See [PRIVACY.md](PRIVACY.md).
+- Documents, reading progress and settings stay on the device. There is no account and no server.
+- The network is used only to download voices and to open a web page you asked to import.
+- The Android app sends anonymous crash reports and basic usage statistics via Firebase, never your documents, their names or addresses.
 
----
-
-## TTS Architecture
-
-TextLector uses a three-tier TTS system managed by a single `SwitchableTtsEngine`.
-
-**Tier 1 — System TTS (Android / iOS)**
-Android `TextToSpeech` and iOS `AVSpeechSynthesizer` — available immediately, no downloads.
-
-**Tier 2 — Neural TTS via Piper / sherpa-onnx**
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) bundles ONNX Runtime and eSpeak-NG. Piper VITS models (~63 MB each) are downloaded on demand from HuggingFace and stored locally.
-
-**Tier 3 — Neural TTS via Supertonic / sherpa-onnx**
-[Supertonic 3](https://github.com/supertone-inc/supertonic) run through sherpa-onnx's built-in Supertonic support. Flow-matching synthesis with 10 voices (M1–M5, F1–F5); one multilingual model serves all 31 languages. The int8 model (~145 MB) is downloaded once, file by file, then works fully offline.
-
-Compared to Piper: higher naturalness, but slower generation on mobile CPU. `SupertonicModel.NUM_STEPS` trades quality for speed.
-
-Both ONNX-based engines use a shared `TtsQueue` that prefetches the next paragraph in the background while the current one plays.
-Playback is driven by `PlaybackController`; on Android it is exposed as a Media3 session (`PlaybackService`), on iOS through `MPNowPlayingInfoCenter` and remote commands.
-
-On desktop, the same models run through the sherpa-onnx JVM library and audio is played with `javax.sound`.
-
----
-
-## Tech Stack
-
-| Layer         | Technology                                                     |
-|---------------|----------------------------------------------------------------|
-| UI            | Compose Multiplatform 1.10 (Android, iOS, Desktop), Material 3 |
-| Architecture  | MVI + ViewModel (commonMain)                                   |
-| DI            | Koin Multiplatform                                             |
-| Navigation    | Navigation Compose CMP (typesafe routes)                       |
-| Database      | SQLDelight 2.x                                                 |
-| Preferences   | multiplatform-settings                                         |
-| File I/O      | okio, kmp-zip                                                  |
-| HTTP          | Ktor Client 3.x                                                |
-| HTML parsing  | Ksoup (Jsoup KMP port)                                         |
-| Neural TTS    | sherpa-onnx 1.13.8 (Piper VITS + Supertonic 3)                 |
-| Media session | AndroidX Media3 session (Android), MediaPlayer framework (iOS) |
-| PDF (Android) | PdfBox-Android                                                 |
-| PDF (iOS)     | PDFKit + Vision OCR fallback                                   |
-| PDF (Desktop) | Apache PDFBox                                                  |
-| OCR           | Tesseract4Android / Vision (iOS)                               |
-
----
-
-## Project Structure
-
-```
-composeApp/src/
-├── commonMain/          # shared UI, ViewModels, domain, data
-│   ├── domain/          # models, repository interfaces, use cases, parsers
-│   ├── data/            # SQLDelight, repository implementations, preferences
-│   ├── ui/              # Compose screens and components
-│   └── common/
-│       ├── playback/    # PlaybackController: one player for the reader, mini player and media session
-│       └── platform/    # TTS engine interfaces, TtsQueue, FileReader, OCR, review, logging
-├── jvmAndAndroidMain/   # java.io code shared by Android and Desktop: downloads, model repositories, WAV
-├── androidMain/         # Android actuals: sherpa-onnx engines, media session, OCR, PDF
-├── androidRustore/      # RuStore flavor: in-app review via RuStore SDK
-├── androidPlay/         # Google Play flavor: no-op review
-├── iosMain/             # iOS actuals: Now Playing, audio session
-├── jvmMain/             # Desktop actuals: sherpa-onnx JVM engines, audio, file dialogs, app data dir
-├── commonTest/          # unit tests for pure logic (parsers, preferences, voices)
-└── jvmTest/             # Koin module verification
-
-iosApp/iosApp/           # Swift: IosSherpaEngine, IosSupertonicEngine, SherpaOnnxTtsBridge,
-                         # PdfTextExtractor, IosOcrEngine, IosFileDownloader, IosTarExtractor
-```
-
----
-
-## Building
-
-### Prerequisites
-
-- Android Studio (recent stable)
-- JDK 21 — for desktop packaging use a vendor build (Temurin, Corretto); Homebrew's OpenJDK is rejected by the packaging check
-- Xcode 16+ (iOS only)
-
-### Local setup
-
-These files are not in the repository:
-
-- `local.properties` in the project root (optional for debug and desktop builds):
-  ```properties
-  sdk.dir=/path/to/Android/sdk
-  KEYSTORE_PASSWORD=...
-  KEY_PASSWORD=...
-  ```
-  The signing keys are only needed for signed Android release builds.
-- `composeApp/google-services.json` — Firebase config (Crashlytics), Android only.
-
-### Android
-
-The app has two product flavors: `rustore` (with RuStore in-app review) and `play`.
-
-```bash
-./gradlew :composeApp:assembleRustoreDebug
-./gradlew :composeApp:assembleRustoreRelease   # signed, needs textlector.jks
-./gradlew :composeApp:assemblePlayRelease
-./gradlew :composeApp:bundlePlayRelease        # AAB for Google Play
-```
-
-The sherpa-onnx Android library is a local AAR in `composeApp/libs/`
-(`sherpa-onnx-static-link-onnxruntime-<version>.aar` from [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases)).
-
-### iOS
-
-Open `iosApp/iosApp.xcodeproj` in Xcode and run on a device. sherpa-onnx is pulled in via Swift Package Manager — see [iosApp/README.md](iosApp/README.md).
-
-### Desktop
-
-Supported: macOS on Apple Silicon and Windows x64.
-
-```bash
-./gradlew :composeApp:run           # run from sources
-./gradlew :composeApp:packageDmg    # macOS → composeApp/build/compose/binaries/main/dmg/
-./gradlew :composeApp:packageMsi    # Windows → composeApp/build/compose/binaries/main/msi/
-```
-
-Each installer must be built on its own OS. The sherpa-onnx JVM library and its native libraries are in `composeApp/libs/desktop/`
-(`sherpa-onnx-jvm-<version>.jar` and `sherpa-onnx-native-lib-<os>-<version>.jar`); the right native jar is picked for the build machine.
-
-The [Desktop build](.github/workflows/desktop.yml) workflow builds both installers on GitHub Actions.
-
-App data (database, voice models, log) is stored in `~/Library/Application Support/TextLector` on macOS and `%APPDATA%\TextLector` on Windows.
-
-### Shared KMP module
-
-```bash
-./gradlew :composeApp:compileKotlinIosArm64
-./gradlew :composeApp:jvmTest
-```
+Details: [PRIVACY.md](PRIVACY.md).
 
 ---
 
 ## Roadmap
 
-- [x] PDF, TXT, EPUB, FB2, manual text import
-- [x] URL import
-- [x] Native TTS (Android + iOS)
-- [x] Neural TTS via Piper / sherpa-onnx (Android + iOS)
-- [x] Camera / OCR import
-- [x] Neural TTS via Supertonic — flow-matching, 31 languages
-- [x] Desktop app (macOS + Windows)
-- [x] Background playback (Media3 session / Now Playing)
-- [x] Voices for 37 languages, language-first voice picker
-- [ ] Quick reading settings inside the reader, sleep timer
-- [ ] Share text, links and files to TextLector
-- [ ] Headings, lists and images from EPUB / FB2 / Markdown
+- [x] PDF, EPUB, FB2, TXT, web page, camera (OCR) and pasted text import
+- [x] System, Piper and Supertonic voices; 37 languages; voice samples
+- [x] Background playback (Android media session, iOS Now Playing)
+- [x] Desktop app (macOS, Windows)
+- [x] Sleep timer and quick reading settings in the player
+- [x] Share files, links and text to TextLector (Android)
+- [ ] Share to TextLector on iOS
+- [ ] Headings, lists and images from EPUB, FB2 and Markdown; table of contents
 - [ ] Pronunciation dictionary
 - [ ] Desktop: drag & drop import, keyboard shortcuts, OCR for scanned PDFs
 
 ---
 
+## For developers
+
+TextLector is built with Kotlin Multiplatform and Compose Multiplatform: one codebase for Android, iOS and desktop.
+
+- [Building](docs/BUILDING.md): setup, Android flavors, iOS, desktop installers
+- [Architecture](docs/ARCHITECTURE.md): TTS engines, playback, tech stack, project structure
+
+Bug reports and ideas are welcome in [Issues](https://github.com/nedmah/TextLector/issues).
+
+---
+
+## Credits
+
+TextLector stands on the shoulders of these projects:
+
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) — on-device speech synthesis (ONNX Runtime, eSpeak NG)
+- [Piper](https://github.com/rhasspy/piper) — neural voices
+- [Supertonic](https://github.com/supertone-inc/supertonic) — multilingual neural TTS model
+- [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) — text recognition on Android
+- [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) and [Apache PDFBox](https://pdfbox.apache.org/) — PDF text
+- [Ksoup](https://github.com/fleeksoft/ksoup) — web page parsing
+
+---
+
 ## License
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+The source code is licensed under the [Apache License 2.0](LICENSE).
+The TextLector name and logo are not covered by this license.
 
-Third-party libraries and voice models are distributed under their own licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Third-party libraries and voice models are distributed under their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
