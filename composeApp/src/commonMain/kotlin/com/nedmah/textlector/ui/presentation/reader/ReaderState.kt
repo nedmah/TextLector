@@ -1,6 +1,6 @@
 package com.nedmah.textlector.ui.presentation.reader
 
-import com.nedmah.textlector.data.repository.PreferenceDefaults
+import com.nedmah.textlector.domain.model.PreferenceDefaults
 import com.nedmah.textlector.domain.model.Document
 import com.nedmah.textlector.domain.model.Paragraph
 
@@ -13,5 +13,4 @@ data class ReaderState(
     val speechSpeed: Float = PreferenceDefaults.PLAYBACK_SPEED,
     val paragraphPauseMs: Int = PreferenceDefaults.PARAGRAPH_PAUSE_MS,
     val isLoading: Boolean = false,
-    val error: String? = null
 )

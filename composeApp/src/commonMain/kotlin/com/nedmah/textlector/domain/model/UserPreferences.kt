@@ -1,7 +1,5 @@
 package com.nedmah.textlector.domain.model
 
-import com.nedmah.textlector.data.repository.PreferenceDefaults
-
 data class UserPreferences(
     val speechSpeed: Float = PreferenceDefaults.PLAYBACK_SPEED, // 0.5f..2f
     val fontSize: Int = PreferenceDefaults.FONT_SIZE,
