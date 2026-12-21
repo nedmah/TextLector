@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.voice
 
 private val ENGINE_PRIORITY = listOf(
     TtsEngineType.SUPERTONIC,

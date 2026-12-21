@@ -3,8 +3,8 @@ package com.nedmah.textlector.ui.presentation.settings.storage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.PiperVoices
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.PiperVoices
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase

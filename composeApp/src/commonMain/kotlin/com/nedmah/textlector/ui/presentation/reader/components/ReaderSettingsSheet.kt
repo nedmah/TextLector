@@ -22,12 +22,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.ui.presentation.reader.ReaderIntent
 import com.nedmah.textlector.ui.presentation.reader.ReaderState
-import com.nedmah.textlector.ui.presentation.settings.SettingsIntent
-import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
 import com.nedmah.textlector.ui.presentation.settings.components.FontSizeSlider
 import com.nedmah.textlector.ui.presentation.settings.components.ParagraphPauseSetting
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsSwitchRow
@@ -35,7 +31,6 @@ import com.nedmah.textlector.ui.presentation.settings.components.SpeedSetting
 import com.nedmah.textlector.ui.presentation.settings.components.rememberFontSizeSliderState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.reader_settings_font_size
 import textlector.composeapp.generated.resources.reader_settings_title

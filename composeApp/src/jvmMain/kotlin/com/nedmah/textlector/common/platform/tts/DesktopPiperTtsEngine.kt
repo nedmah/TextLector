@@ -5,9 +5,9 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.PiperModelPaths
-import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.voice.PiperModelPaths
+import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

@@ -1,4 +1,10 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.preferences
+
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.voice.PiperVoices
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceGender
+import com.nedmah.textlector.domain.model.voice.VoiceRequest
 
 data class UserPreferences(
     val speechSpeed: Float = PreferenceDefaults.PLAYBACK_SPEED, // 0.5f..2f

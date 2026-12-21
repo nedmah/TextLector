@@ -1,6 +1,6 @@
 package com.nedmah.textlector.data.repository
 
-import com.nedmah.textlector.domain.model.TtsEngineType
+import com.nedmah.textlector.domain.model.voice.TtsEngineType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

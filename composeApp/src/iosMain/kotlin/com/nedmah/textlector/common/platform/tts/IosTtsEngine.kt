@@ -1,7 +1,7 @@
 package com.nedmah.textlector.common.platform.tts
 
-import com.nedmah.textlector.domain.model.Paragraph
-import com.nedmah.textlector.domain.model.VoiceRequest
+import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine

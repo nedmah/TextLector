@@ -27,9 +27,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.SupertonicModel
-import com.nedmah.textlector.domain.model.VoiceChoice
-import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceGender
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider

@@ -35,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 import com.nedmah.textlector.ui.presentation.components.LectorConfirmDialog
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenu
 import com.nedmah.textlector.ui.presentation.components.LectorDropdownMenuItem

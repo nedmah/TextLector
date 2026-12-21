@@ -1,7 +1,7 @@
 package com.nedmah.textlector.domain.repository
 
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 import kotlinx.coroutines.flow.Flow
 
 interface DocumentRepository {

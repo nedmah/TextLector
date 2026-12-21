@@ -4,7 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import com.nedmah.textlector.data.db.toDomain
 import com.nedmah.textlector.db.ParagraphQueries
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.repository.ParagraphRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO

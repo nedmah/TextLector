@@ -1,11 +1,11 @@
 package com.nedmah.textlector.data.repository
 
-import com.nedmah.textlector.domain.model.PreferenceDefaults
-import com.nedmah.textlector.domain.model.ThemeMode
-import com.nedmah.textlector.domain.model.TtsEngineType
-import com.nedmah.textlector.domain.model.UserPreferences
-import com.nedmah.textlector.domain.model.VoiceChoice
-import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.domain.model.preferences.PreferenceDefaults
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
+import com.nedmah.textlector.domain.model.voice.TtsEngineType
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceGender
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import com.nedmah.textlector.getPlatform
 import com.russhwolf.settings.ExperimentalSettingsApi

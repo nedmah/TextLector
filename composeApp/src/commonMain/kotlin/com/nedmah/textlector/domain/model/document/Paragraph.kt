@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.document
 
 import kotlin.experimental.ExperimentalObjCName
 import kotlin.native.ObjCName

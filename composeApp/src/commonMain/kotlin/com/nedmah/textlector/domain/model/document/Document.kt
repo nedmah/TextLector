@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.document
 
 data class ProcessedDocument(
     val document: Document,

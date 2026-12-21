@@ -1,5 +1,7 @@
 package com.nedmah.textlector.domain.model
 
+import com.nedmah.textlector.domain.model.voice.PiperVoices
+import com.nedmah.textlector.domain.model.voice.VoiceGender
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

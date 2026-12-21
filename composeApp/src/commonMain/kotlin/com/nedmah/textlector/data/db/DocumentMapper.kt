@@ -1,7 +1,7 @@
 package com.nedmah.textlector.data.db
 
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.SourceType
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.SourceType
 
 fun com.nedmah.textlector.db.Document.toDomain(): Document =
     Document(

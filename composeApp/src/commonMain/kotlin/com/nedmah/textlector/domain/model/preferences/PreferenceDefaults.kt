@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.preferences
 
 object PreferenceDefaults {
     const val LANGUAGE = "en"

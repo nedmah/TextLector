@@ -3,8 +3,7 @@ package com.nedmah.textlector.ui.presentation.settings.reading
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nedmah.textlector.domain.model.UserPreferences
-import com.nedmah.textlector.ui.format.formatSpeed
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.ui.presentation.settings.SettingsIntent
 import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
 import com.nedmah.textlector.ui.presentation.settings.components.ParagraphPauseSetting

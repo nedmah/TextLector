@@ -2,7 +2,7 @@ package com.nedmah.textlector.data.repository
 
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.network.parseGetRequest
-import com.nedmah.textlector.domain.model.WebPage
+import com.nedmah.textlector.domain.model.document.WebPage
 import com.nedmah.textlector.domain.repository.WebPageRepository
 
 class WebPageRepositoryImpl : WebPageRepository {

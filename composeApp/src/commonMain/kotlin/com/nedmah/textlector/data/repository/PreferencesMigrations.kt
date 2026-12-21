@@ -1,9 +1,9 @@
 package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.common.platform.util.systemLanguageCode
-import com.nedmah.textlector.domain.model.PreferenceDefaults
-import com.nedmah.textlector.domain.model.ThemeMode
-import com.nedmah.textlector.domain.model.TtsEngineType
+import com.nedmah.textlector.domain.model.preferences.PreferenceDefaults
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
+import com.nedmah.textlector.domain.model.voice.TtsEngineType
 import com.russhwolf.settings.Settings
 
 private val existingUserKeys = listOf(

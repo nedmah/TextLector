@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.voice
 
 data class PiperModelPaths(
     val onnxPath: String,

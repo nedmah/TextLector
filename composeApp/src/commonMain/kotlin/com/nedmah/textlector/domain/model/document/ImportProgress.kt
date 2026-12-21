@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.document
 
 sealed class ImportProgress {
     data class Success(val processedDocument: ProcessedDocument) : ImportProgress()

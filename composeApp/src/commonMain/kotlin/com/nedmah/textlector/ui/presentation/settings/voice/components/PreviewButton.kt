@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsIntent
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.languageName
-import com.nedmah.textlector.domain.model.PiperVoices
+import com.nedmah.textlector.domain.model.voice.PiperVoices
 import com.nedmah.textlector.ui.presentation.components.LectorConfirmDialog
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup

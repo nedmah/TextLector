@@ -7,11 +7,11 @@ import com.nedmah.textlector.common.platform.tts.TtsEngine
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.PiperVoices
-import com.nedmah.textlector.domain.model.SupertonicModel
-import com.nedmah.textlector.domain.model.UserPreferences
-import com.nedmah.textlector.domain.model.VoiceAvailability
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.PiperVoices
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
+import com.nedmah.textlector.domain.model.voice.VoiceAvailability
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase

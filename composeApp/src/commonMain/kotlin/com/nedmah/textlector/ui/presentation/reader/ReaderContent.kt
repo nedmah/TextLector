@@ -33,7 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.ui.presentation.reader.components.ParagraphItem
 import com.nedmah.textlector.ui.presentation.reader.components.ReadFromHereButton
 import kotlinx.coroutines.launch

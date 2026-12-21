@@ -6,8 +6,8 @@ import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.share.IncomingShares
 import com.nedmah.textlector.common.platform.share.SharedContent
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.ImportProgress
-import com.nedmah.textlector.domain.model.SourceType
+import com.nedmah.textlector.domain.model.document.ImportProgress
+import com.nedmah.textlector.domain.model.document.SourceType
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import com.nedmah.textlector.domain.usecase.importing.DownloadOcrDataUseCase
 import com.nedmah.textlector.domain.usecase.importing.ImportDocumentUseCase

@@ -3,8 +3,8 @@ package com.nedmah.textlector.data.repository
 import com.nedmah.textlector.data.download.HttpFileDownloader
 import com.nedmah.textlector.data.download.reportDownloadFailure
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.SupertonicModel
-import com.nedmah.textlector.domain.model.SupertonicModelPaths
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.voice.SupertonicModelPaths
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

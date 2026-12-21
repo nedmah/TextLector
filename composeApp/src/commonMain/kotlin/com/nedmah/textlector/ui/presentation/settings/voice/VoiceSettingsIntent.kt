@@ -1,6 +1,6 @@
 package com.nedmah.textlector.ui.presentation.settings.voice
 
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 
 sealed interface VoiceSettingsIntent {
     data class SelectVoice(val voice: VoiceChoice) : VoiceSettingsIntent

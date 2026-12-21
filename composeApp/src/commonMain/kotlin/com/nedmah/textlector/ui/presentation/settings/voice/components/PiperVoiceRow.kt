@@ -2,8 +2,8 @@ package com.nedmah.textlector.ui.presentation.settings.voice.components
 
 import androidx.compose.runtime.Composable
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.PiperVoices
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.PiperVoices
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.ui.presentation.settings.voice.VoiceItem
 import com.nedmah.textlector.ui.presentation.settings.voice.VoiceSettingsIntent
 

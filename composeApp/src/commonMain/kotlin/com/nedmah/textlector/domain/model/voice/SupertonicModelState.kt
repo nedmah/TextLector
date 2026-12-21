@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.voice
 
 sealed class SupertonicModelState {
     object NotDownloaded : SupertonicModelState()

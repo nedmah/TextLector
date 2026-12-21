@@ -1,4 +1,4 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.preferences
 
 enum class ThemeMode(val key: String) {
     SYSTEM("system"),

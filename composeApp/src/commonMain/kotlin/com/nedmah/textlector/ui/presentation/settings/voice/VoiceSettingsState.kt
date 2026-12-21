@@ -2,7 +2,7 @@ package com.nedmah.textlector.ui.presentation.settings.voice
 
 import androidx.compose.runtime.Immutable
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 
 @Immutable
 data class VoiceSettingsState(

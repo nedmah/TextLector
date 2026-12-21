@@ -2,7 +2,7 @@ package com.nedmah.textlector.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import com.nedmah.textlector.domain.model.ThemeMode
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
 
 @Immutable
 data class ThemePreviewColors(

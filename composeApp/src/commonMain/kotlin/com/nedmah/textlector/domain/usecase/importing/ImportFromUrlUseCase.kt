@@ -1,7 +1,7 @@
 package com.nedmah.textlector.domain.usecase.importing
 
-import com.nedmah.textlector.domain.model.ProcessedDocument
-import com.nedmah.textlector.domain.model.SourceType
+import com.nedmah.textlector.domain.model.document.ProcessedDocument
+import com.nedmah.textlector.domain.model.document.SourceType
 import com.nedmah.textlector.domain.repository.WebPageRepository
 
 class ImportFromUrlUseCase(

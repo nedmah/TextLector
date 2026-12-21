@@ -1,6 +1,6 @@
 package com.nedmah.textlector.domain.usecase.preferences
 
-import com.nedmah.textlector.domain.model.UserPreferences
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.flow.Flow
 

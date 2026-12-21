@@ -1,4 +1,6 @@
-package com.nedmah.textlector.domain.model
+package com.nedmah.textlector.domain.model.voice
+
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
 
 data class VoiceRequest(
     val language: String,

@@ -2,7 +2,7 @@ package com.nedmah.textlector.ui.presentation.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 import com.nedmah.textlector.domain.usecase.document.DeleteDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetFavoritesUseCase

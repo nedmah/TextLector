@@ -21,7 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.languageName
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsDivider
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsGroup
 import com.nedmah.textlector.ui.presentation.settings.components.SettingsRow

@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.VoiceGender
+import com.nedmah.textlector.domain.model.voice.VoiceGender
 import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.action_download

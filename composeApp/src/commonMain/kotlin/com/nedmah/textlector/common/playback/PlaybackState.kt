@@ -1,7 +1,7 @@
 package com.nedmah.textlector.common.playback
 
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.Paragraph
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.Paragraph
 
 data class PlaybackState(
     val document: Document? = null,

@@ -7,8 +7,8 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.db.toDbString
 import com.nedmah.textlector.data.db.toDomain
 import com.nedmah.textlector.db.DocumentQueries
-import com.nedmah.textlector.domain.model.Document
-import com.nedmah.textlector.domain.model.DocumentSortOrder
+import com.nedmah.textlector.domain.model.document.Document
+import com.nedmah.textlector.domain.model.document.DocumentSortOrder
 import com.nedmah.textlector.domain.repository.DocumentRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO

@@ -6,8 +6,8 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.data.util.directorySize
 import com.nedmah.textlector.di.IosEngineHolder
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.SupertonicModel
-import com.nedmah.textlector.domain.model.SupertonicModelPaths
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
+import com.nedmah.textlector.domain.model.voice.SupertonicModelPaths
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellationException

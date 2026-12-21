@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.KeepScreenOn
 import com.nedmah.textlector.common.playback.PlaybackEvent
 import com.nedmah.textlector.common.playback.PlaybackState
-import com.nedmah.textlector.domain.model.UserPreferences
 import com.nedmah.textlector.ui.format.formatMinutes
 import com.nedmah.textlector.ui.presentation.player.PlayerIntent
 import com.nedmah.textlector.ui.presentation.player.PlayerViewModel
@@ -32,7 +31,6 @@ import com.nedmah.textlector.ui.presentation.reader.components.ReaderSettingsShe
 import com.nedmah.textlector.ui.presentation.reader.components.ReaderTopBar
 import com.nedmah.textlector.ui.presentation.reader.components.SleepTimerButton
 import com.nedmah.textlector.ui.presentation.reader.components.SleepTimerSheet
-import com.nedmah.textlector.ui.presentation.settings.SettingsIntent
 import com.nedmah.textlector.ui.presentation.settings.SettingsViewModel
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject

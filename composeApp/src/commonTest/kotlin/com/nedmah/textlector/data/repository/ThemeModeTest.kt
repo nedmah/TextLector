@@ -1,6 +1,6 @@
 package com.nedmah.textlector.data.repository
 
-import com.nedmah.textlector.domain.model.ThemeMode
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

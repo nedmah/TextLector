@@ -1,7 +1,7 @@
 package com.nedmah.textlector.domain.usecase.preferences
 
-import com.nedmah.textlector.domain.model.ThemeMode
-import com.nedmah.textlector.domain.model.VoiceChoice
+import com.nedmah.textlector.domain.model.preferences.ThemeMode
+import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 
 class UpdatePreferencesUseCase(
