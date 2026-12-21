@@ -1,5 +1,6 @@
 package com.nedmah.textlector.ui.presentation.settings.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -48,9 +50,12 @@ private const val FontSizeStep = 2
 
 private val DefaultSliderPadding = PaddingValues(16.dp)
 private val SliderTitleSpacing = 4.dp
-private val SliderEndLabelSpacing = 12.dp
+private val SliderSideSlotWidth = 40.dp
+private val SliderTrackSpacing = 8.dp
 private val StepButtonSize = 36.dp
 private val StepIconSize = 18.dp
+
+private enum class SliderSides { StepButtons, RangeLabels, Empty }
 
 @Composable
 fun SpeedSetting(
@@ -68,7 +73,7 @@ fun SpeedSetting(
         valueLabel = { formatSpeed(it) },
         onValueCommit = onSpeedChange,
         contentPadding = contentPadding,
-        stepButtons = true,
+        sides = SliderSides.StepButtons,
     )
 }
 
@@ -77,6 +82,7 @@ fun ParagraphPauseSetting(
     pauseMs: Int,
     onPauseChange: (Int) -> Unit,
     contentPadding: PaddingValues = DefaultSliderPadding,
+    showRangeLabels: Boolean = true,
 ) {
     SliderSetting(
         title = stringResource(Res.string.settings_paragraph_pause),
@@ -88,6 +94,7 @@ fun ParagraphPauseSetting(
         valueLabel = { pauseLabel(it) },
         onValueCommit = { onPauseChange((it * MillisPerSecond).roundToInt()) },
         contentPadding = contentPadding,
+        sides = if (showRangeLabels) SliderSides.RangeLabels else SliderSides.Empty,
     )
 }
 
@@ -105,28 +112,18 @@ fun FontSizeSlider(
     onFontSizeChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        FontSizeMark(size = MinFontSize)
+    SliderRow(
+        modifier = modifier,
+        start = { FontSizeMark(size = MinFontSize) },
+        end = { FontSizeMark(size = MaxFontSize) },
+    ) { sliderModifier ->
         SteppedSlider(
             state = state,
             onValueCommit = { onFontSizeChange(it.roundToInt()) },
             contentDescription = stringResource(Res.string.settings_section_font_size),
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = SliderEndLabelSpacing)
+            modifier = sliderModifier
         )
-        FontSizeMark(size = MaxFontSize)
     }
-}
-
-@Composable
-private fun FontSizeMark(size: Int) {
-    Text(
-        text = "A",
-        style = ReaderParagraphStyle,
-        fontSize = size.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 @Composable
@@ -136,7 +133,7 @@ private fun SliderSetting(
     valueLabel: @Composable (Float) -> String,
     onValueCommit: (Float) -> Unit,
     contentPadding: PaddingValues,
-    stepButtons: Boolean = false,
+    sides: SliderSides,
 ) {
     val commitStep = { steps: Int ->
         val target = state.stepped(steps)
@@ -160,36 +157,77 @@ private fun SliderSetting(
             )
         }
         Spacer(Modifier.height(SliderTitleSpacing))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (stepButtons) {
-                StepButton(
-                    icon = Res.drawable.ic_minus,
-                    contentDescription = stringResource(Res.string.settings_slider_decrease, title),
-                    enabled = current > state.valueRange.start,
-                    onClick = { commitStep(-1) },
-                )
-            } else {
-                SliderEndLabel(valueLabel(state.valueRange.start))
-            }
+        SliderRow(
+            start = {
+                when (sides) {
+                    SliderSides.StepButtons -> StepButton(
+                        icon = Res.drawable.ic_minus,
+                        contentDescription = stringResource(Res.string.settings_slider_decrease, title),
+                        enabled = current > state.valueRange.start,
+                        onClick = { commitStep(-1) },
+                    )
+                    SliderSides.RangeLabels -> SliderEndLabel(valueLabel(state.valueRange.start))
+                    SliderSides.Empty -> Unit
+                }
+            },
+            end = {
+                when (sides) {
+                    SliderSides.StepButtons -> StepButton(
+                        icon = Res.drawable.ic_plus,
+                        contentDescription = stringResource(Res.string.settings_slider_increase, title),
+                        enabled = current < state.valueRange.endInclusive,
+                        onClick = { commitStep(1) },
+                    )
+                    SliderSides.RangeLabels -> SliderEndLabel(valueLabel(state.valueRange.endInclusive))
+                    SliderSides.Empty -> Unit
+                }
+            },
+        ) { sliderModifier ->
             SteppedSlider(
                 state = state,
                 onValueCommit = onValueCommit,
                 contentDescription = title,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = SliderEndLabelSpacing)
+                modifier = sliderModifier
             )
-            if (stepButtons) {
-                StepButton(
-                    icon = Res.drawable.ic_plus,
-                    contentDescription = stringResource(Res.string.settings_slider_increase, title),
-                    enabled = current < state.valueRange.endInclusive,
-                    onClick = { commitStep(1) },
-                )
-            } else {
-                SliderEndLabel(valueLabel(state.valueRange.endInclusive))
-            }
         }
+    }
+}
+
+@Composable
+private fun FontSizeMark(size: Int) {
+    Text(
+        text = "A",
+        style = ReaderParagraphStyle,
+        fontSize = size.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun SliderRow(
+    start: @Composable () -> Unit,
+    end: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    slider: @Composable (Modifier) -> Unit,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        SliderSideSlot(start)
+        slider(
+            Modifier
+                .weight(1f)
+                .padding(horizontal = SliderTrackSpacing)
+        )
+        SliderSideSlot(end)
+    }
+}
+
+@Composable
+private fun SliderSideSlot(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier.width(SliderSideSlotWidth),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
     }
 }
 

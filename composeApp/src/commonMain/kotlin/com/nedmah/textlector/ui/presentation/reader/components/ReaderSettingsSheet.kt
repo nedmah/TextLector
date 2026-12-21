@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 
 private val SheetHorizontalPadding = 4.dp
 private val SheetBottomPadding = 16.dp
-private val TitlePadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+private val TitlePadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
 private val SettingPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
 private val SettingTitleSpacing = 4.dp
 private const val ScrimAlpha = 0.12f
@@ -90,6 +90,7 @@ fun ReaderSettingsSheet(
                 pauseMs = state.paragraphPauseMs,
                 onPauseChange = { onIntent(ReaderIntent.SetParagraphPause(it)) },
                 contentPadding = SettingPadding,
+                showRangeLabels = false
             )
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_follow_text),
@@ -105,7 +106,7 @@ fun ReaderSettingsSheet(
 private fun SheetTitle() {
     Text(
         text = stringResource(Res.string.reader_settings_title),
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(TitlePadding)
     )
