@@ -35,11 +35,4 @@ class ParagraphRepositoryImpl(
                 }
             }
         }
-
-    override suspend fun deleteParagraphsByDocumentId(documentId: String): Result<Unit> =
-        withContext(Dispatchers.IO){
-            runCatching {
-                queries.deleteByDocumentId(documentId)
-            }
-        }
 }

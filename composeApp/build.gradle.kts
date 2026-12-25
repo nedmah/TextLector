@@ -145,6 +145,8 @@ kotlin {
         databases {
             create("LectorDatabase") {
                 packageName.set("com.nedmah.textlector.db")
+                schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+                verifyMigrations.set(true)
             }
         }
     }
