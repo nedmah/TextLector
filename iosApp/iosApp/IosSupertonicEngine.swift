@@ -6,7 +6,7 @@ import Foundation
 import ComposeApp
 import SherpaOnnx
 
-@objc class IosSupertonicEngine: NSObject, SherpaOnnxTtsEngine {
+@objc class IosSupertonicEngine: NSObject, NeuralTtsEngine {
 
     private let repository: SupertonicRepository
     private let player = SherpaOnnxTtsBridge() // used for WAV playback only

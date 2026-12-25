@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 
 class DesktopPiperTtsEngine(
     private val modelRepository: PiperVoiceRepository,
-) : SherpaOnnxTtsEngine {
+) : NeuralTtsEngine {
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // native object must not be released while generating, otherwise crash

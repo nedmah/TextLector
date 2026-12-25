@@ -35,7 +35,7 @@ private fun ttsLog(message: String) =
  * getAudio(i) called after complete → returns immediately
  */
 class TtsQueue(
-    val engine: SherpaOnnxTtsEngine,
+    val engine: NeuralTtsEngine,
     val bufferSize: Int = 1
 ) {
 

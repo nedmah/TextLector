@@ -1,7 +1,7 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
-import com.nedmah.textlector.common.platform.tts.SherpaOnnxTtsEngine
+import com.nedmah.textlector.common.platform.tts.NeuralTtsEngine
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
@@ -25,7 +25,7 @@ internal class StubOcrEngine : OcrEngine {
         throw UnsupportedOperationException("OCR is not available on desktop")
 }
 
-internal class SilentTtsEngine : SherpaOnnxTtsEngine {
+internal class SilentTtsEngine : NeuralTtsEngine {
     override suspend fun loadVoice(request: VoiceRequest) = Unit
     override fun setPlaylist(paragraphs: List<Paragraph>) = Unit
     override suspend fun speak(index: Int, speed: Float) = Unit

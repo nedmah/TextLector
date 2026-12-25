@@ -41,7 +41,7 @@ private fun log(message: String) = debugLog("SwitchableTtsEngine", message)
  * - [TtsEngineType.PIPER] — offline VITS via sherpa-onnx, with [TtsQueue]
  * - [TtsEngineType.SUPERTONIC] — offline neural TTS via sherpa-onnx (Supertonic 3), with [TtsQueue]
  *
- * Both ONNX engines implement [SherpaOnnxTtsEngine] and work through the same
+ * Both ONNX engines implement [NeuralTtsEngine] and work through the same
  * [TtsQueue] — prefetches the next paragraph while the current one is playing.
  *
  * Switching occurs reactively by subscribing to [PreferencesRepository.getPreferences].
@@ -49,8 +49,8 @@ private fun log(message: String) = debugLog("SwitchableTtsEngine", message)
  */
 class SwitchableTtsEngine(
     private val nativeEngine: TtsEngine,
-    private val sherpaEngine: SherpaOnnxTtsEngine,
-    private val supertonicEngine: SherpaOnnxTtsEngine,
+    private val sherpaEngine: NeuralTtsEngine,
+    private val supertonicEngine: NeuralTtsEngine,
     private val preferencesRepository: PreferencesRepository,
     private val piperVoiceRepository: PiperVoiceRepository,
 ) : TtsEngine {
@@ -88,12 +88,12 @@ class SwitchableTtsEngine(
     override suspend fun availableLanguages(): Set<String> = nativeEngine.availableLanguages()
 
     /**
-     * Delegates only to the active engine if it is a [SherpaOnnxTtsEngine].
+     * Delegates only to the active engine if it is a [NeuralTtsEngine].
      * Voice changes and finished Piper downloads are handled internally, see [loadPiperVoiceWhenDownloaded].
      */
     override suspend fun loadVoice(request: VoiceRequest) {
         log("loadVoice: $request")
-        (active as? SherpaOnnxTtsEngine)?.loadVoice(request)
+        (active as? NeuralTtsEngine)?.loadVoice(request)
     }
 
     override fun setPlaylist(paragraphs: List<Paragraph>) {
@@ -148,7 +148,7 @@ class SwitchableTtsEngine(
 
             log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
             queue.prefetchAhead(index, paragraphs, speed)
-            (active as SherpaOnnxTtsEngine).playAudio(audio)
+            (active as NeuralTtsEngine).playAudio(audio)
             log("speak: playAudio finished for index=$index")
         } else {
             log("speak: native path for index=$index")
@@ -199,7 +199,7 @@ class SwitchableTtsEngine(
 
         if (active === targetEngine) {
             targetEngine.loadVoice(request)
-            if (targetEngine is SherpaOnnxTtsEngine && ttsQueue == null) ttsQueue = TtsQueue(targetEngine)
+            if (targetEngine is NeuralTtsEngine && ttsQueue == null) ttsQueue = TtsQueue(targetEngine)
             if (voiceChanged) {
                 log("voice changed within $engine")
                 ttsQueue?.clear()
@@ -214,7 +214,7 @@ class SwitchableTtsEngine(
         targetEngine.loadVoice(request)
 
         ttsQueue?.shutdown()
-        ttsQueue = if (targetEngine is SherpaOnnxTtsEngine) TtsQueue(targetEngine) else null
+        ttsQueue = if (targetEngine is NeuralTtsEngine) TtsQueue(targetEngine) else null
 
         CrashReporter.log("Engine switched to $engine", tag = "SwitchableTtsEngine")
         _engineChanged.tryEmit(Unit)

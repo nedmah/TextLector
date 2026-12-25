@@ -8,7 +8,7 @@ import com.nedmah.textlector.common.platform.ocr.AndroidOcrEngine
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.review.StoreReviewRequester
-import com.nedmah.textlector.common.platform.tts.AndroidSherpaOnnxTtsEngine
+import com.nedmah.textlector.common.platform.tts.AndroidPiperTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.AndroidTtsEngine
 import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
@@ -57,12 +57,12 @@ actual val platformModule = module {
     // TTS engines
     single<VoiceSamplePlayer> { AndroidVoiceSamplePlayer() }
     single { AndroidTtsEngine(androidContext()) }
-    single { AndroidSherpaOnnxTtsEngine(get()) }
+    single { AndroidPiperTtsEngine(get()) }
     single { AndroidSupertonicTtsEngine(get()) }
     single<TtsEngine> {
         SwitchableTtsEngine(
             nativeEngine = get<AndroidTtsEngine>(),
-            sherpaEngine = get<AndroidSherpaOnnxTtsEngine>(),
+            sherpaEngine = get<AndroidPiperTtsEngine>(),
             supertonicEngine = get<AndroidSupertonicTtsEngine>(),
             preferencesRepository = get(),
             piperVoiceRepository = get(),

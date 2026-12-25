@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 
 class AndroidSupertonicTtsEngine(
     private val modelRepository: SupertonicRepository
-) : SherpaOnnxTtsEngine {
+) : NeuralTtsEngine {
 
     private var tts: OfflineTts? = null
     private var loadedPaths: SupertonicModelPaths? = null

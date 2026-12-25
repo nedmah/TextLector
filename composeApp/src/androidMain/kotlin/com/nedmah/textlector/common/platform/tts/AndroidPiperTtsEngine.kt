@@ -21,9 +21,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class AndroidSherpaOnnxTtsEngine(
+class AndroidPiperTtsEngine(
     private val modelRepository: PiperVoiceRepository
-) : SherpaOnnxTtsEngine {
+) : NeuralTtsEngine {
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating

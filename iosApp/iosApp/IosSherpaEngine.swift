@@ -6,7 +6,7 @@ import Foundation
 import ComposeApp
 
 
-@objc class IosSherpaEngine: NSObject, SherpaOnnxTtsEngine {
+@objc class IosSherpaEngine: NSObject, NeuralTtsEngine {
 
     private let bridge = SherpaOnnxTtsBridge()
     private let repository: IosPiperVoiceRepository
