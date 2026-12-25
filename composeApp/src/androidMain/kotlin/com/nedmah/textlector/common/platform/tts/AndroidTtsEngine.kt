@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class AndroidTtsEngine(
     private val context: Context
-) : TtsEngine {
+) : SystemTtsEngine {
 
     companion object {
         private const val UTTERANCE_ID = "lector_utterance"

@@ -2,7 +2,7 @@ package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.VoiceNotReadyException
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
@@ -37,7 +37,7 @@ class PlaybackController(
     private val updateLastOpenedUseCase: UpdateLastOpenedUseCase,
     private val getPreferencesUseCase: GetPreferencesUseCase,
     private val requestReviewIfEligibleUseCase: RequestReviewIfEligibleUseCase,
-    private val ttsEngine: TtsEngine,
+    private val paragraphSpeaker: ParagraphSpeaker,
     private val isBufferingFlow: Flow<Boolean>,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) {
@@ -68,7 +68,7 @@ class PlaybackController(
 
         loadDocumentJob?.cancel()
         pause()
-        ttsEngine.stop() // buffered audio belongs to the previous document
+        paragraphSpeaker.stop() // buffered audio belongs to the previous document
 
         loadDocumentJob = scope.launch {
             _state.update { it.copy(isLoading = true) }
@@ -94,7 +94,7 @@ class PlaybackController(
                     .first()
                     .let { paragraphs ->
                         playerLog("setPlaylist called with ${paragraphs.size} paragraphs")
-                        ttsEngine.setPlaylist(paragraphs)
+                        paragraphSpeaker.setPlaylist(paragraphs)
                         _state.update { it.copy(paragraphs = paragraphs, isLoading = false) }
                     }
             }
@@ -110,7 +110,7 @@ class PlaybackController(
         playerLog("pause() utterance=$currentUtteranceId")
         currentUtteranceId++
         playbackJob?.cancel()
-        ttsEngine.stopPlayback()
+        paragraphSpeaker.stopPlayback()
         _state.update { it.copy(isPlaying = false, isBuffering = false) }
     }
 
@@ -120,7 +120,7 @@ class PlaybackController(
 
     fun stop() {
         pause()
-        ttsEngine.stop()
+        paragraphSpeaker.stop()
         cancelSleepTimer()
         scheduleSaveProgress(_state.value.currentParagraphIndex)
     }
@@ -148,7 +148,7 @@ class PlaybackController(
         val wasPlaying = _state.value.isPlaying
         if (wasPlaying) pause()
         _state.update { it.copy(playbackSpeed = speed) }
-        ttsEngine.stop() // buffered audio was generated at the old speed
+        paragraphSpeaker.stop() // buffered audio was generated at the old speed
         if (wasPlaying) play()
     }
 
@@ -187,12 +187,12 @@ class PlaybackController(
         }
 
         scope.launch {
-            ttsEngine.engineChanged.collect {
+            paragraphSpeaker.engineChanged.collect {
                 val wasPlaying = _state.value.isPlaying
                 if (wasPlaying) {
                     currentUtteranceId++
                     playbackJob?.cancel()
-                    ttsEngine.stop()
+                    paragraphSpeaker.stop()
                     _state.update { it.copy(isPlaying = false, isBuffering = false) }
                 }
                 if (wasPlaying) play()
@@ -217,14 +217,14 @@ class PlaybackController(
 
         val utteranceId = ++currentUtteranceId
         playbackJob?.cancel()
-        if (stopCurrent) ttsEngine.stopPlayback() // natural advance keeps the queue: next paragraph may be prefetched
+        if (stopCurrent) paragraphSpeaker.stopPlayback() // natural advance keeps the queue: next paragraph may be prefetched
         _state.update { it.copy(isPlaying = true) }
 
         playbackJob = scope.launch {
             if (pauseMs > 0) delay(pauseMs.milliseconds)
 
             try {
-                ttsEngine.speak(currentIndex, _state.value.playbackSpeed)
+                paragraphSpeaker.speak(currentIndex, _state.value.playbackSpeed)
             } catch (e: VoiceNotReadyException) {
                 CrashReporter.log("voice not ready at index=$currentIndex", tag = "PlaybackController")
                 _state.update { it.copy(isPlaying = false) }

@@ -3,7 +3,7 @@ package com.nedmah.textlector.ui.presentation.settings.voice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.domain.model.DownloadState
@@ -41,7 +41,7 @@ class VoiceSettingsViewModel(
     private val deletePiperVoiceUseCase: DeletePiperVoiceUseCase,
     private val piperVoiceRepository: PiperVoiceRepository,
     private val supertonicRepository: SupertonicRepository,
-    private val ttsEngine: TtsEngine,
+    private val paragraphSpeaker: ParagraphSpeaker,
     private val voiceSamplePlayer: VoiceSamplePlayer,
     private val playbackController: PlaybackController,
 ) : ViewModel() {
@@ -53,7 +53,7 @@ class VoiceSettingsViewModel(
     private var previewVoice: VoiceChoice? = null
 
     init {
-        viewModelScope.launch { systemLanguages.value = ttsEngine.availableLanguages() }
+        viewModelScope.launch { systemLanguages.value = paragraphSpeaker.availableLanguages() }
         observeState()
     }
 

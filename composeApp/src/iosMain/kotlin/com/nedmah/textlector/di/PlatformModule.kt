@@ -8,8 +8,8 @@ import com.nedmah.textlector.common.platform.playback.IosPlaybackInterruptions
 import com.nedmah.textlector.common.platform.review.IosReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.tts.IosTtsEngine
-import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeakerImpl
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.sample.IosVoiceSamplePlayer
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.platform.update.AppUpdater
@@ -40,8 +40,8 @@ actual val platformModule = module {
     single(createdAtStart = true) { IosPlaybackInterruptions(get()) }
 
     single<VoiceSamplePlayer> { IosVoiceSamplePlayer() }
-    single<TtsEngine> {
-        SwitchableTtsEngine(
+    single<ParagraphSpeaker> {
+        ParagraphSpeakerImpl(
             nativeEngine = IosTtsEngine(),
             sherpaEngine = IosEngineHolder.sherpaEngine ?: error("SherpaEngine not initialized"),
             supertonicEngine = IosEngineHolder.supertonicEngine ?: error("SupertonicEngine not initialized"),

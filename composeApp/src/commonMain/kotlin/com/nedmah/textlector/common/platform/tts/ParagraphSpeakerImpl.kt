@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 
-private fun log(message: String) = debugLog("SwitchableTtsEngine", message)
+private fun log(message: String) = debugLog("ParagraphSpeaker", message)
 
 /**
  * Single entry point for TTS in the app.
@@ -47,13 +47,13 @@ private fun log(message: String) = debugLog("SwitchableTtsEngine", message)
  * Switching occurs reactively by subscribing to [PreferencesRepository.getPreferences].
  * When the engine changes, [engineChanged] is emitted — [com.nedmah.textlector.ui.presentation.player.PlayerViewModel] restarts playback.
  */
-class SwitchableTtsEngine(
-    private val nativeEngine: TtsEngine,
+class ParagraphSpeakerImpl(
+    private val nativeEngine: SystemTtsEngine,
     private val sherpaEngine: NeuralTtsEngine,
     private val supertonicEngine: NeuralTtsEngine,
     private val preferencesRepository: PreferencesRepository,
     private val piperVoiceRepository: PiperVoiceRepository,
-) : TtsEngine {
+) : ParagraphSpeaker {
 
     private val _engineChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override val engineChanged: Flow<Unit> = _engineChanged
@@ -87,14 +87,6 @@ class SwitchableTtsEngine(
      */
     override suspend fun availableLanguages(): Set<String> = nativeEngine.availableLanguages()
 
-    /**
-     * Delegates only to the active engine if it is a [NeuralTtsEngine].
-     * Voice changes and finished Piper downloads are handled internally, see [loadPiperVoiceWhenDownloaded].
-     */
-    override suspend fun loadVoice(request: VoiceRequest) {
-        log("loadVoice: $request")
-        (active as? NeuralTtsEngine)?.loadVoice(request)
-    }
 
     override fun setPlaylist(paragraphs: List<Paragraph>) {
         log("setPlaylist: ${paragraphs.size} paragraphs")
@@ -216,7 +208,7 @@ class SwitchableTtsEngine(
         ttsQueue?.shutdown()
         ttsQueue = if (targetEngine is NeuralTtsEngine) TtsQueue(targetEngine) else null
 
-        CrashReporter.log("Engine switched to $engine", tag = "SwitchableTtsEngine")
+        CrashReporter.log("Engine switched to $engine", tag = "ParagraphSpeakerImpl")
         _engineChanged.tryEmit(Unit)
     }
 

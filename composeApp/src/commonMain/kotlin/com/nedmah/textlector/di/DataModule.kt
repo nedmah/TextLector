@@ -1,8 +1,8 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.share.IncomingShares
-import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeakerImpl
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.DocumentRepositoryImpl
@@ -66,7 +66,7 @@ val dataModule = module {
 
     // Playback
     single {
-        val engine = get<TtsEngine>()
+        val engine = get<ParagraphSpeaker>()
         PlaybackController(
             getDocumentUseCase = get(),
             getParagraphsUseCase = get(),
@@ -74,8 +74,8 @@ val dataModule = module {
             updateLastOpenedUseCase = get(),
             getPreferencesUseCase = get(),
             requestReviewIfEligibleUseCase = get(),
-            ttsEngine = engine,
-            isBufferingFlow = (engine as SwitchableTtsEngine).isBuffering
+            paragraphSpeaker = engine,
+            isBufferingFlow = (engine as ParagraphSpeakerImpl).isBuffering
         )
     }
 

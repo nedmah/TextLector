@@ -15,7 +15,7 @@ import platform.darwin.NSObject
 import kotlin.coroutines.resume
 
 @OptIn(ExperimentalForeignApi::class)
-class IosTtsEngine : TtsEngine {
+class IosTtsEngine : SystemTtsEngine {
 
     private val synthesizer = AVSpeechSynthesizer()
     private var currentContinuation: CancellableContinuation<Unit>? = null

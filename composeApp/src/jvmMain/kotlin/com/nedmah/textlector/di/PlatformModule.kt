@@ -8,8 +8,8 @@ import com.nedmah.textlector.common.platform.review.DesktopReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.tts.DesktopPiperTtsEngine
 import com.nedmah.textlector.common.platform.tts.DesktopSupertonicTtsEngine
-import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.platform.tts.sample.DesktopVoiceSamplePlayer
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.platform.update.AppUpdater
@@ -48,8 +48,8 @@ actual val platformModule = module {
     single<VoiceSamplePlayer> { DesktopVoiceSamplePlayer() }
     single { DesktopPiperTtsEngine(get()) }
     single { DesktopSupertonicTtsEngine(get()) }
-    single<TtsEngine> {
-        SwitchableTtsEngine(
+    single<ParagraphSpeaker> {
+        ParagraphSpeakerImpl(
             nativeEngine = SilentTtsEngine(),
             sherpaEngine = get<DesktopPiperTtsEngine>(),
             supertonicEngine = get<DesktopSupertonicTtsEngine>(),
