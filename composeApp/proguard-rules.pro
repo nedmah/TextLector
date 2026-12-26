@@ -20,3 +20,8 @@
 # RuStore SDK: its Unity wrappers state minification is unsupported; keep it as is to be safe (rustore flavor)
 -keep class ru.rustore.sdk.** { *; }
 -dontwarn ru.rustore.sdk.**
+
+# Don't let R8 remove "unused" members of our code. ParagraphSpeakerImpl.scope looks unused, but it is what keeps
+# the settings collector alive: without it the collector is garbage collected and voice changes are ignored.
+-keep class com.nedmah.textlector.** { *; }
+-dontobfuscate
