@@ -212,9 +212,14 @@ private fun LazyListState.visibleIndexes(): IntRange {
     else items.first().index..items.last().index
 }
 
-// a long animated scroll would run through paragraphs that arent loaded
+// animateScrollToItem moves twice when the item isn't visible: finds it first, then aligns it
+// so jump next to a distant paragraph and leave a single short animation.
 private suspend fun LazyListState.scrollToParagraph(index: Int) {
-    val isFar = abs(index - firstVisibleItemIndex) > LoadedParagraphs.PAGE_SIZE
-    if (isFar) scrollToItem(index, CURRENT_PARAGRAPH_OFFSET)
-    else animateScrollToItem(index, CURRENT_PARAGRAPH_OFFSET)
+    val visible = visibleIndexes()
+    val isNear = index in visible.first - 1..visible.last + 1
+    if (!isNear) {
+        val isBelow = index > visible.last
+        scrollToItem(index, if (isBelow) 2 * CURRENT_PARAGRAPH_OFFSET else 0)
+    }
+    animateScrollToItem(index, CURRENT_PARAGRAPH_OFFSET)
 }
