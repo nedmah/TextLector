@@ -1,8 +1,11 @@
 @file:OptIn(ExperimentalTime::class, ExperimentalAtomicApi::class, ExperimentalAtomicApi::class)
 
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.speaker
 
 import com.nedmah.textlector.common.platform.logging.debugLog
+import com.nedmah.textlector.common.platform.tts.engine.EmptyAudioException
+import com.nedmah.textlector.common.platform.tts.engine.NeuralTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.VoiceNotReadyException
 import com.nedmah.textlector.domain.model.document.Paragraph
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 /** Generates audio first and plays it separately, so the next paragraph can be prepared in advance. */
 interface NeuralTtsEngine : TtsEngine {

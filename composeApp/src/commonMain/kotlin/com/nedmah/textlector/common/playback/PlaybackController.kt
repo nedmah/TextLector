@@ -2,8 +2,8 @@ package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
-import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
-import com.nedmah.textlector.common.platform.tts.VoiceNotReadyException
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.engine.VoiceNotReadyException
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.SaveProgressUseCase

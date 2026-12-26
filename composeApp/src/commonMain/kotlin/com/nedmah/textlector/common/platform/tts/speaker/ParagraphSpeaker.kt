@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.speaker
 
 import com.nedmah.textlector.domain.model.document.Paragraph
 import kotlinx.coroutines.flow.Flow

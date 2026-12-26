@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 /** The voice built into the OS: speaks right away and doesn't give the audio back. */
 interface SystemTtsEngine : TtsEngine {

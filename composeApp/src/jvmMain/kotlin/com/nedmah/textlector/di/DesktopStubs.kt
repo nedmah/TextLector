@@ -1,9 +1,8 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
-import com.nedmah.textlector.common.platform.tts.SystemTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.SystemTtsEngine
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import kotlinx.coroutines.flow.Flow

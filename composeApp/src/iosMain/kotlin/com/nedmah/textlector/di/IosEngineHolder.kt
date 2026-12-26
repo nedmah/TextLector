@@ -4,7 +4,7 @@ import com.nedmah.textlector.common.platform.file.FileDownloader
 import com.nedmah.textlector.common.platform.file.PdfPageExtractor
 import com.nedmah.textlector.common.platform.file.TarExtractor
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
-import com.nedmah.textlector.common.platform.tts.NeuralTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.NeuralTtsEngine
 import com.nedmah.textlector.domain.repository.SupertonicRepository
 
 object IosEngineHolder {

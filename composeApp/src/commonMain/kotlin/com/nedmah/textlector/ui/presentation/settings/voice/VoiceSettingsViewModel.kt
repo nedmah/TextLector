@@ -3,7 +3,7 @@ package com.nedmah.textlector.ui.presentation.settings.voice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.domain.model.DownloadState
