@@ -5,6 +5,7 @@ sealed interface ReaderIntent {
     data object NavigateBack : ReaderIntent
 
     data class LoadDocument(val docId : String) : ReaderIntent
+    data class ShowParagraphs(val visible: IntRange, val currentIndex: Int) : ReaderIntent
     data class ToggleFavorite(val docId : String, val isFavorite: Boolean) : ReaderIntent
 
     data class SetSpeed(val speed: Float) : ReaderIntent

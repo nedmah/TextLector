@@ -106,6 +106,9 @@ fun ReaderScreen(
     var isReaderSettingsOpen by rememberSaveable { mutableStateOf(false) }
     var previewFontSize by rememberSaveable { mutableStateOf<Int?>(null) }
 
+    // the current paragraph comes from the player so wait until it opens the same document
+    val isPlayerReady = playbackState.document?.id == readerState.document?.id
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -153,7 +156,7 @@ fun ReaderScreen(
             )
         }
     ) { paddingValues ->
-        if (readerState.isLoading) {
+        if (readerState.isLoading || !isPlayerReady) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -168,10 +171,14 @@ fun ReaderScreen(
                 contentAlignment = Alignment.TopCenter
             ) {
                 ReaderContent(
-                    paragraphs = readerState.paragraphs,
+                    paragraphCount = readerState.paragraphCount,
+                    loadedParagraphs = readerState.loadedParagraphs,
                     currentParagraphIndex = playbackState.currentParagraphIndex,
                     fontSize = readerState.fontSize,
                     followText = readerState.followText,
+                    onShowParagraphs = { visible, currentIndex ->
+                        onReaderIntent(ReaderIntent.ShowParagraphs(visible, currentIndex))
+                    },
                     onReadFromHere = { index ->
                         onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                         if (!playbackState.isPlaying) onPlayerIntent(PlayerIntent.Play)

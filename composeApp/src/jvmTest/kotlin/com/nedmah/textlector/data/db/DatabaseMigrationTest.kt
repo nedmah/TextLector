@@ -89,7 +89,7 @@ class DatabaseMigrationTest {
     }
 
     private fun LectorDatabase.paragraphTexts(documentId: String): List<String> =
-        paragraphQueries.selectByDocumentId(documentId).executeAsList().map { it.text }
+        paragraphQueries.selectRange(documentId, 0, 100).executeAsList().map { it.text }
 
     private fun Connection.insertDocument(id: String, lastParagraphIndex: Int) = execute(
         "INSERT INTO document(id, title, source_type, created_at, is_favorite, word_count, " +

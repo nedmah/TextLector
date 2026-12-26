@@ -7,6 +7,6 @@ import kotlinx.coroutines.flow.Flow
 class GetParagraphsUseCase(
     private val repository: ParagraphRepository
 ) {
-    operator fun invoke(documentId: String): Flow<List<Paragraph>> =
-        repository.getParagraphsByDocumentId(documentId)
+    suspend operator fun invoke(documentId: String, range: IntRange): List<Paragraph> =
+        repository.getParagraphs(documentId, range)
 }

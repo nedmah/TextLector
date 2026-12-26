@@ -1,24 +1,16 @@
 package com.nedmah.textlector.data.repository
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
 import com.nedmah.textlector.data.db.toDomain
 import com.nedmah.textlector.db.ParagraphQueries
 import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.repository.ParagraphRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class ParagraphRepositoryImpl(
     private val queries: ParagraphQueries
 ) : ParagraphRepository {
-
-    override fun getParagraphsByDocumentId(documentId: String): Flow<List<Paragraph>> =
-        queries.selectByDocumentId(documentId).asFlow().mapToList(Dispatchers.IO)
-            .map { list -> list.map { it.toDomain() } }
 
     override suspend fun countParagraphs(documentId: String): Int = withContext(Dispatchers.IO) {
             queries.countByDocumentId(documentId).executeAsOne().toInt()
