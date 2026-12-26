@@ -7,6 +7,7 @@ import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.preferences.UpdatePreferencesUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +28,9 @@ class ReaderViewModel(
 
     private val _effect = Channel<ReaderEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
+
+    private var documentId: String? = null
+    private var loadDocumentJob: Job? = null
 
     init {
         observePreferences()
@@ -51,16 +55,16 @@ class ReaderViewModel(
     }
 
     private fun loadDocument(documentId: String) {
-        viewModelScope.launch {
+        if (this.documentId == documentId) return
+        this.documentId = documentId
+
+        loadDocumentJob?.cancel()
+        loadDocumentJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
             launch {
                 getDocumentUseCase(documentId).collect { document ->
-                    _state.update {
-                        it.copy(
-                            document = document
-                        )
-                    }
+                    _state.update { it.copy(document = document) }
                 }
             }
 
