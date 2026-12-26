@@ -14,6 +14,6 @@ interface ParagraphSpeaker {
     suspend fun speak(index: Int, speed: Float)
 
     fun stop()
-    fun stopPlayback()// stops the sound but keeps pregenerated audio
+    fun stopPlayback()  // stops the sound but keeps pregenerated audio
     fun shutdown()
 }
