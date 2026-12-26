@@ -52,6 +52,13 @@ class ParagraphRepositoryImplTest {
         assertNull(repository.getParagraphText("unknown", 0))
     }
 
+    @Test
+    fun returnsParagraphsInRange() = runBlocking<Unit> {
+        assertEquals(listOf("first 0", "first 1"), repository.getParagraphs("first", 0..1).map { it.text })
+        assertEquals(listOf("first 2"), repository.getParagraphs("first", 2..10).map { it.text })
+        assertEquals(emptyList(), repository.getParagraphs("unknown", 0..10))
+    }
+
     private fun paragraphs(documentId: String, count: Int): List<Paragraph> =
         List(count) { index ->
             Paragraph(

@@ -29,6 +29,13 @@ class ParagraphRepositoryImpl(
             queries.selectTextByIndex(documentId, index.toLong()).executeAsOneOrNull()
         }
 
+    override suspend fun getParagraphs(documentId: String, range: IntRange): List<Paragraph> =
+        withContext(Dispatchers.IO) {
+            queries.selectRange(documentId, range.first.toLong(), range.last.toLong())
+                .executeAsList()
+                .map { it.toDomain() }
+        }
+
     override suspend fun saveParagraphs(paragraphs: List<Paragraph>): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {

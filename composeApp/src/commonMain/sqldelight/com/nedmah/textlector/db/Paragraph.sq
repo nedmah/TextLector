@@ -23,3 +23,8 @@ SELECT count(*) FROM paragraph WHERE document_id = :documentId;
 selectTextByIndex:
 SELECT text FROM paragraph
 WHERE document_id = :documentId AND index_in_doc = :paragraphIndex;
+
+selectRange:
+SELECT * FROM paragraph
+WHERE document_id = :documentId AND index_in_doc >= :fromIndex AND index_in_doc <= :toIndex
+ORDER BY index_in_doc ASC;
