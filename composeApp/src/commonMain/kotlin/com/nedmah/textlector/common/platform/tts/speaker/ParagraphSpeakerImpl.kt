@@ -76,7 +76,6 @@ class ParagraphSpeakerImpl(
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     init {
-
         scope.launch(Dispatchers.IO) {
             preferencesRepository.getPreferences().collect { prefs ->
                 handleEngineSwitch(prefs)

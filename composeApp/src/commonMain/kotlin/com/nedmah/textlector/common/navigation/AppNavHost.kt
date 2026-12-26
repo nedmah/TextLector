@@ -51,7 +51,7 @@ private fun NavGraphBuilder.importScreen(navController: NavController) {
 }
 
 private fun NavGraphBuilder.readerScreen(navController: NavController) {
-    detailScreen<ReaderRoute> { entry ->
+    composable<ReaderRoute> { entry ->
         ReaderScreenRoot(
             documentId = entry.toRoute<ReaderRoute>().documentId,
             onNavigateBack = { navController.popBackStack() },
