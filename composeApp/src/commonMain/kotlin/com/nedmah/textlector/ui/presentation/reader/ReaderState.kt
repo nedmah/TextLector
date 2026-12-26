@@ -1,8 +1,8 @@
 package com.nedmah.textlector.ui.presentation.reader
 
-import com.nedmah.textlector.domain.model.preferences.PreferenceDefaults
 import com.nedmah.textlector.domain.model.document.Document
 import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.preferences.PreferenceDefaults
 
 data class ReaderState(
     val document: Document? = null,

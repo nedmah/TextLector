@@ -36,34 +36,10 @@ class AndroidPiperTtsEngine(
     private var loadingJob: Job? = null  // we need to read model and build a session before playing
     private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
-    private var paragraphs: List<Paragraph> = emptyList()
-
     override suspend fun loadVoice(request: VoiceRequest) {
         val model = request.piperVoice ?: return
         requestedVoiceId = model.id
         loadingJob = engineScope.launch { ttsMutex.withLock { ensureTts(model.id) } }
-    }
-
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
-        loadingJob?.join()
-        val id = requestedVoiceId ?: return
-        val text = paragraphs.getOrNull(index)?.text ?: return
-
-        withContext(Dispatchers.IO) {
-            val audio = ttsMutex.withLock {
-                ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
-            } ?: return@withContext
-            if (coroutineContext.isActive) {
-                AndroidTrackPlayer.play(audio.samples, audio.sampleRate) { track ->
-                    audioTrack?.release()
-                    audioTrack = track
-                }
-            }
-        }
     }
 
     override suspend fun generate(text: String, speed: Float): ByteArray {

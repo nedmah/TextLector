@@ -27,7 +27,6 @@ class AndroidTtsEngine(
     private var tts: TextToSpeech? = null
     private var isReady : Boolean = false
     private val initResult = CompletableDeferred<Boolean>()
-    private var paragraphs: List<Paragraph> = emptyList()
 
     @Volatile
     private var language: String? = null
@@ -68,15 +67,9 @@ class AndroidTtsEngine(
     }
 
 
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
+    override suspend fun speak(text: String, speed: Float) {
         val ready = withTimeoutOrNull(INIT_TIMEOUT) { initResult.await() } ?: false
         check(ready) { "System TTS is not available" }
-
-        val text = paragraphs.getOrNull(index)?.text ?: return
 
         suspendCancellableCoroutine { cont ->
             tts?.setSpeechRate(speed)

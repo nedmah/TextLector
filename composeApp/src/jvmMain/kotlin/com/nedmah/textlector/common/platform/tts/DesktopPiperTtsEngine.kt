@@ -30,7 +30,6 @@ class DesktopPiperTtsEngine(
     private var loadingJob: Job? = null
     private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val player = DesktopAudioPlayer()
-    private var paragraphs: List<Paragraph> = emptyList()
 
     override suspend fun loadVoice(request: VoiceRequest) {
         val model = request.piperVoice ?: return
@@ -45,16 +44,6 @@ class DesktopPiperTtsEngine(
                 CrashReporter.log("loadVoice: ${model.id}", tag = "DesktopPiper")
             }
         }
-    }
-
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
-        val text = paragraphs.getOrNull(index)?.text ?: return
-        val audio = generate(text, speed)
-        if (audio.isNotEmpty()) playAudio(audio)
     }
 
     override suspend fun generate(text: String, speed: Float): ByteArray {

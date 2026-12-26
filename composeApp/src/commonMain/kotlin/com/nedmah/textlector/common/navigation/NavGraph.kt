@@ -26,11 +26,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nedmah.textlector.common.platform.share.IncomingShares
 import com.nedmah.textlector.common.platform.update.AppUpdater
-import com.nedmah.textlector.ui.presentation.components.bar.BottomNavBar
 import com.nedmah.textlector.ui.presentation.components.LocalWideLayout
 import com.nedmah.textlector.ui.presentation.components.ProvideWideLayout
-import com.nedmah.textlector.ui.presentation.components.bar.SideNavBar
 import com.nedmah.textlector.ui.presentation.components.UpdateReadySnackbarEffect
+import com.nedmah.textlector.ui.presentation.components.bar.BottomNavBar
+import com.nedmah.textlector.ui.presentation.components.bar.SideNavBar
 import kotlinx.coroutines.flow.filterNotNull
 import org.koin.compose.koinInject
 

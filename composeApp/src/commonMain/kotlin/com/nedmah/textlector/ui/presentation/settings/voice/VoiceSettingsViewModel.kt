@@ -7,9 +7,9 @@ import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.domain.model.DownloadState
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.PiperVoices
 import com.nedmah.textlector.domain.model.voice.SupertonicModel
-import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.VoiceAvailability
 import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository

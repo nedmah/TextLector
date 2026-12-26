@@ -13,11 +13,6 @@ object AndroidTrackPlayer {
         playPcm(samples, sampleRate, trackRef)
     }
 
-    fun play(samples: FloatArray, sampleRate: Int, trackRef: (AudioTrack) -> Unit) {
-        if (samples.isEmpty()) return
-        playPcm(samples, sampleRate, trackRef)
-    }
-
     fun stop(track: AudioTrack?) {
         track?.apply {
             pause()

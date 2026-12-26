@@ -6,10 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nedmah.textlector.common.platform.util.languageName
 import com.nedmah.textlector.domain.model.AppInfo
-import com.nedmah.textlector.domain.model.voice.PiperVoices
-import com.nedmah.textlector.domain.model.voice.SupertonicModel
 import com.nedmah.textlector.domain.model.preferences.ThemeMode
 import com.nedmah.textlector.domain.model.preferences.UserPreferences
+import com.nedmah.textlector.domain.model.voice.PiperVoices
+import com.nedmah.textlector.domain.model.voice.SupertonicModel
 import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.model.voice.VoiceGender
 import com.nedmah.textlector.ui.format.formatSeconds

@@ -4,9 +4,9 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.domain.model.DownloadState
 import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.PiperVoices
 import com.nedmah.textlector.domain.model.voice.TtsEngineType
-import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
@@ -91,17 +91,12 @@ class ParagraphSpeakerImpl(
     override fun setPlaylist(paragraphs: List<Paragraph>) {
         log("setPlaylist: ${paragraphs.size} paragraphs")
         this.paragraphs = paragraphs
-        nativeEngine.setPlaylist(paragraphs)
-        sherpaEngine.setPlaylist(paragraphs)
-        supertonicEngine.setPlaylist(paragraphs)
     }
 
     /**
      * Plays paragraph [index].
      *
-     * If the ONNX engine is active, it takes audio from the [TtsQueue] (cache or generated),
-     * then runs a prefetch of the next paragraph in the background.
-     * If the SYSTEM engine is active, it delegates directly without buffering.
+     * Neural engines go through the [TtsQueue], the system engine speaks the text directly.
      */
     override suspend fun speak(index: Int, speed: Float) {
         val queue = ttsQueue
@@ -112,41 +107,17 @@ class ParagraphSpeakerImpl(
         }}, paragraphs=${paragraphs.size}")
 
         val text = paragraphs.getOrNull(index)?.text
-        if (text != null && !text.hasSpeakableText()) {
-            log("speak: nothing to speak at index=$index, skip")
-            queue?.prefetchAhead(index, paragraphs, speed)
-            return
-        }
 
-        if (queue != null) {
-            if (text == null) {
-                log("speak: index out of bounds! index=$index, size=${paragraphs.size}")
-                return
+        when {
+            text == null -> log("speak: index out of bounds! index=$index, size=${paragraphs.size}")
+            !text.hasSpeakableText() -> {
+                log("speak: nothing to speak at index=$index, skip")
+                queue?.prefetchAhead(index, paragraphs, speed)
             }
-
-            val cached = queue.getCachedAudio(index)
-            log("speak: cache ${if (cached != null) "HIT" else "MISS"} for index=$index")
-            if (cached == null) _isBuffering.emit(true)
-
-            val audio = try {
-                queue.getAudio(index, paragraphs[index].text, speed)
-            } catch (e: Exception) {
-                log("speak: getAudio failed — ${e.message}")
-                withContext(NonCancellable) { _isBuffering.emit(false) }
-                throw e
-            } finally {
-                withContext(NonCancellable) { _isBuffering.emit(false) }
-            }
-
-            log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
-            queue.prefetchAhead(index, paragraphs, speed)
-            (active as NeuralTtsEngine).playAudio(audio)
-            log("speak: playAudio finished for index=$index")
-        } else {
-            log("speak: native path for index=$index")
-            nativeEngine.speak(index, speed)
-            log("speak: native finished for index=$index")
+            queue != null -> speakFromQueue(queue, index, text, speed)
+            else -> nativeEngine.speak(text, speed)
         }
+        log("speak: finished for index=$index")
     }
 
     override fun stop() {
@@ -172,6 +143,26 @@ class ParagraphSpeakerImpl(
         nativeEngine.shutdown()
         sherpaEngine.shutdown()
         supertonicEngine.shutdown()
+    }
+
+    // takes cached audio or generates it, and prefetches the next paragraph while this one is playing
+    private suspend fun speakFromQueue(queue: TtsQueue, index: Int, text: String, speed: Float) {
+        val cached = queue.getCachedAudio(index)
+        log("speak: cache ${if (cached != null) "HIT" else "MISS"} for index=$index")
+        if (cached == null) _isBuffering.emit(true)
+
+        val audio = try {
+            queue.getAudio(index, text, speed)
+        } catch (e: Exception) {
+            log("speak: getAudio failed — ${e.message}")
+            throw e
+        } finally {
+            withContext(NonCancellable) { _isBuffering.emit(false) }
+        }
+
+        log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
+        queue.prefetchAhead(index, paragraphs, speed)
+        (active as NeuralTtsEngine).playAudio(audio)
     }
 
     private suspend fun handleEngineSwitch(prefs: UserPreferences) {

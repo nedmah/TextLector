@@ -14,13 +14,11 @@ import platform.AVFAudio.AVSpeechUtteranceDefaultSpeechRate
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
 
-@OptIn(ExperimentalForeignApi::class)
 class IosTtsEngine : SystemTtsEngine {
 
     private val synthesizer = AVSpeechSynthesizer()
     private var currentContinuation: CancellableContinuation<Unit>? = null
     private var activeUtterance: AVSpeechUtterance? = null
-    private var paragraphs: List<Paragraph> = emptyList()
     private var voice: AVSpeechSynthesisVoice? = null
 
 
@@ -51,12 +49,8 @@ class IosTtsEngine : SystemTtsEngine {
         voice = voiceFor(request.language)
     }
 
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
 
-    override suspend fun speak(index: Int, speed: Float) {
-        val text = paragraphs.getOrNull(index)?.text ?: return
+    override suspend fun speak(text: String, speed: Float) {
         suspendCancellableCoroutine { continuation ->
             val utterance = AVSpeechUtterance(string = text)
             utterance.rate = AVSpeechUtteranceDefaultSpeechRate * speed

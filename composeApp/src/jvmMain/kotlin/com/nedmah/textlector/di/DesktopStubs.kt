@@ -27,8 +27,7 @@ internal class StubOcrEngine : OcrEngine {
 internal class SilentTtsEngine : SystemTtsEngine {
     override suspend fun loadVoice(request: VoiceRequest) = Unit
     override suspend fun availableLanguages(): Set<String> = emptySet()
-    override fun setPlaylist(paragraphs: List<Paragraph>) = Unit
-    override suspend fun speak(index: Int, speed: Float) = Unit
+    override suspend fun speak(text: String, speed: Float) = Unit
     override fun stop() = Unit
     override fun shutdown() = Unit
 }

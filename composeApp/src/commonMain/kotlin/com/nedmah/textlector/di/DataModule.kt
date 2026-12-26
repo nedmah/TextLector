@@ -1,8 +1,8 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.share.IncomingShares
-import com.nedmah.textlector.common.platform.tts.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.platform.tts.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.DocumentRepositoryImpl

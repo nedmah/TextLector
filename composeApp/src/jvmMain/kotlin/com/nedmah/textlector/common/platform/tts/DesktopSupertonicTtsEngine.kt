@@ -36,22 +36,10 @@ class DesktopSupertonicTtsEngine(
     @Volatile private var lang = "en"
     private var speakerId = SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
-    private var paragraphs: List<Paragraph> = emptyList()
-
     override suspend fun loadVoice(request: VoiceRequest) {
         lang = request.supertonicLanguage
         speakerId = request.supertonicSpeakerId
         engineScope.launch { ttsMutex.withLock { ensureTts() } } // warm up, model load takes a while
-    }
-
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
-        val text = paragraphs.getOrNull(index)?.text ?: return
-        val audio = generate(text, speed)
-        if (audio.isNotEmpty()) playAudio(audio)
     }
 
     override suspend fun generate(text: String, speed: Float): ByteArray = withContext(Dispatchers.IO) {
