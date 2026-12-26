@@ -4,6 +4,7 @@ import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.engine.VoiceNotReadyException
+import com.nedmah.textlector.domain.model.document.Document
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.SaveProgressUseCase
@@ -76,16 +77,7 @@ class PlaybackController(
 
             launch {
                 getDocumentUseCase(documentId).collect { document ->
-                    if (document == null) {
-                        _events.emit(PlaybackEvent.DocumentNotFound)
-                        return@collect
-                    }
-                    _state.update {
-                        it.copy(
-                            document = document,
-                            currentParagraphIndex = document.lastParagraphIndex
-                        )
-                    }
+                    if (document == null) onDocumentMissing() else onDocumentChanged(document)
                 }
             }
 
@@ -312,5 +304,28 @@ class PlaybackController(
         pause()
         _state.update { it.copy(sleepTimer = SleepTimer.Off) }
         navigateParagraph(+1) // not playing anymore: only moves the index, so Play resumes with the next paragraph
+    }
+
+    // emits on every change of the documents table, and the saved index lags behind the current one
+    private fun onDocumentChanged(document: Document) {
+        _state.update {
+            val isJustOpened = it.document?.id != document.id
+            it.copy(
+                document = document,
+                currentParagraphIndex = if (isJustOpened) document.lastParagraphIndex else it.currentParagraphIndex
+            )
+        }
+    }
+
+    // the document was deleted, maybe while it was playing
+    private suspend fun onDocumentMissing() {
+        pause()
+        paragraphSpeaker.stop()
+        cancelSleepTimer()
+        saveProgressJob?.cancel()
+        _state.update {
+            it.copy(document = null, paragraphs = emptyList(), currentParagraphIndex = 0, isLoading = false)
+        }
+        _events.emit(PlaybackEvent.DocumentNotFound)
     }
 }
