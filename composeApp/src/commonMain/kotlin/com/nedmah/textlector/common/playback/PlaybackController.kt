@@ -2,11 +2,11 @@ package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
-import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.engine.VoiceNotReadyException
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
 import com.nedmah.textlector.domain.model.document.Document
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
-import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
+import com.nedmah.textlector.domain.usecase.document.GetParagraphCountUseCase
 import com.nedmah.textlector.domain.usecase.document.SaveProgressUseCase
 import com.nedmah.textlector.domain.usecase.document.UpdateLastOpenedUseCase
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -33,7 +32,7 @@ private fun playerLog(message: String) = debugLog("Playback", message)
 
 class PlaybackController(
     private val getDocumentUseCase: GetDocumentUseCase,
-    private val getParagraphsUseCase: GetParagraphsUseCase,
+    private val getParagraphCountUseCase: GetParagraphCountUseCase,
     private val saveProgressUseCase: SaveProgressUseCase,
     private val updateLastOpenedUseCase: UpdateLastOpenedUseCase,
     private val getPreferencesUseCase: GetPreferencesUseCase,
@@ -69,26 +68,17 @@ class PlaybackController(
 
         loadDocumentJob?.cancel()
         pause()
-        paragraphSpeaker.stop() // buffered audio belongs to the previous document
+        paragraphSpeaker.setDocument(documentId)
 
         loadDocumentJob = scope.launch {
             _state.update { it.copy(isLoading = true) }
             updateLastOpenedUseCase(documentId)
+            val paragraphCount = getParagraphCountUseCase(documentId)
 
             launch {
                 getDocumentUseCase(documentId).collect { document ->
-                    if (document == null) onDocumentMissing() else onDocumentChanged(document)
+                    if (document == null) onDocumentMissing() else onDocumentChanged(document, paragraphCount)
                 }
-            }
-
-            launch {
-                getParagraphsUseCase(documentId)
-                    .first()
-                    .let { paragraphs ->
-                        playerLog("setPlaylist called with ${paragraphs.size} paragraphs")
-                        paragraphSpeaker.setPlaylist(paragraphs)
-                        _state.update { it.copy(paragraphs = paragraphs, isLoading = false) }
-                    }
             }
         }
     }
@@ -122,9 +112,9 @@ class PlaybackController(
     fun previous() = navigateParagraph(-1)
 
     fun seekTo(index: Int) {
-        if (_state.value.paragraphs.isEmpty()) return
-        val safeIndex = index.coerceIn(0, _state.value.paragraphs.lastIndex)
-        val wasPlaying = _state.value.isPlaying
+        val current = _state.value
+        if (current.paragraphCount <= 0) return
+        val safeIndex = index.coerceIn(0, current.lastIndex)
 
         currentUtteranceId++
         _state.update { it.copy(currentParagraphIndex = safeIndex) }
@@ -132,7 +122,7 @@ class PlaybackController(
 
         playerLog("seekTo($safeIndex): clear queue")
 
-        if (wasPlaying) play()
+        if (current.isPlaying) play()
     }
 
     fun setSpeed(speed: Float) {
@@ -195,7 +185,7 @@ class PlaybackController(
     // pauseMs is part of playbackJob, so every cancel path also cancels it
     private fun play(stopCurrent: Boolean, pauseMs: Long = 0L) {
         if (!_state.value.isLoaded) {
-            playerLog("play() aborted: isLoaded=false, paragraphs=${_state.value.paragraphs.size}, document=${_state.value.document?.id}")
+            playerLog("play() aborted: isLoaded=false, paragraphs=${_state.value.paragraphCount}, document=${_state.value.document?.id}")
             return
         }
         if (_state.value.isLoading) {
@@ -203,7 +193,7 @@ class PlaybackController(
             return
         }
         val currentIndex = _state.value.currentParagraphIndex
-        playerLog("play() started: index=$currentIndex, pauseMs=${pauseMs}ms, paragraphs=${_state.value.paragraphs.size}")
+        playerLog("play() started: index=$currentIndex, pauseMs=${pauseMs}ms, paragraphs=${_state.value.paragraphCount}")
 
         CrashReporter.log("play: index=$currentIndex", tag = "PlaybackController")
 
@@ -240,24 +230,23 @@ class PlaybackController(
 
     private fun navigateParagraph(delta: Int, fromPlayback: Boolean = false) {
         val current = _state.value
-        if (current.paragraphs.isEmpty()) return
+        if (current.paragraphCount <= 0) return
 
         val newIndex = current.currentParagraphIndex + delta
-        val wasPlaying = _state.value.isPlaying
 
-        if (newIndex > current.paragraphs.lastIndex) {
+        if (newIndex > current.lastIndex) {
             finishPlayback(fromPlayback)
             return
         }
 
-        val safeIndex = newIndex.coerceIn(0, current.paragraphs.lastIndex)
+        val safeIndex = newIndex.coerceIn(0, current.lastIndex)
         currentUtteranceId++
         playbackJob?.cancel()
 
         _state.update { it.copy(currentParagraphIndex = safeIndex) }
         scheduleSaveProgress(safeIndex)
 
-        if (wasPlaying) {
+        if (current.isPlaying) {
             play(
                 stopCurrent = !fromPlayback,
                 pauseMs = if (fromPlayback) paragraphPauseMs else 0L
@@ -307,12 +296,14 @@ class PlaybackController(
     }
 
     // emits on every change of the documents table, and the saved index lags behind the current one
-    private fun onDocumentChanged(document: Document) {
+    private fun onDocumentChanged(document: Document, paragraphCount: Int) {
         _state.update {
             val isJustOpened = it.document?.id != document.id
             it.copy(
                 document = document,
-                currentParagraphIndex = if (isJustOpened) document.lastParagraphIndex else it.currentParagraphIndex
+                paragraphCount = paragraphCount,
+                currentParagraphIndex = if (isJustOpened) document.lastParagraphIndex else it.currentParagraphIndex,
+                isLoading = false
             )
         }
     }
@@ -324,7 +315,7 @@ class PlaybackController(
         cancelSleepTimer()
         saveProgressJob?.cancel()
         _state.update {
-            it.copy(document = null, paragraphs = emptyList(), currentParagraphIndex = 0, isLoading = false)
+            it.copy(document = null, paragraphCount = 0, currentParagraphIndex = 0, isLoading = false)
         }
         _events.emit(PlaybackEvent.DocumentNotFound)
     }

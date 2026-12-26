@@ -6,7 +6,6 @@ import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.common.platform.tts.engine.EmptyAudioException
 import com.nedmah.textlector.common.platform.tts.engine.NeuralTtsEngine
 import com.nedmah.textlector.common.platform.tts.engine.VoiceNotReadyException
-import com.nedmah.textlector.domain.model.document.Paragraph
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,23 +58,25 @@ class TtsQueue(
      * calls AFTER we began to play [currentIndex].
      * Launches background operations for [bufferSize] paragraphs.
      * If paragraph already pending — skip.
+     *
+     * [textAt] returns the paragraph text, or null after the last paragraph.
      */
-    fun prefetchAhead(currentIndex: Int, paragraphs: List<Paragraph>, speed: Float) {
+    fun prefetchAhead(currentIndex: Int, speed: Float, textAt: suspend (Int) -> String?) {
+        val capturedGeneration = generationId.load()
         scope.launch {
-            val capturedGeneration = generationId.load()
             evictStale(currentIndex)
 
             val from = currentIndex + 1
-            val until = minOf(from + bufferSize, paragraphs.size)
-
-            if (from >= paragraphs.size) {
-                ttsLog("prefetchAhead($currentIndex): end of the doc")
-                return@launch
-            }
-            ttsLog("prefetchAhead($currentIndex): buffering paragraphs [$from, ${until - 1}]")
+            val until = from + bufferSize
 
             for (i in from until until) {
+                val text = readText(i, textAt)
+                if (text == null) {
+                    ttsLog("prefetchAhead($currentIndex): no paragraph[$i], stop")
+                    break
+                }
 
+                // checked after reading the text bc the document may have changed meanwhile
                 val isStale = generationId.load() != capturedGeneration
                 if (isStale) {
                     ttsLog("  paragraph[$i]: is old (clear called), cancelling")
@@ -92,7 +93,7 @@ class TtsQueue(
                 val startMs = Clock.System.now().toEpochMilliseconds()
 
                 try {
-                    val audio = engine.generate(paragraphs[i].text, speed)
+                    val audio = engine.generate(text, speed)
                     if (audio.isEmpty()) {
                         ttsLog("  paragraph[$i]: generate returned empty array (stop was called), cancelling")
                         deferred.cancel()
@@ -165,7 +166,11 @@ class TtsQueue(
                 if (!deferred.isCompleted) {
                     val startMs = Clock.System.now().toEpochMilliseconds()
                     val result = deferred.await()
-                    ttsLog("getAudio($index): waited for ${Clock.System.now().toEpochMilliseconds() - startMs}ms")
+                    ttsLog(
+                        "getAudio($index): waited for ${
+                            Clock.System.now().toEpochMilliseconds() - startMs
+                        }ms"
+                    )
                     result
                 } else {
                     ttsLog("getAudio($index): CACHE HIT - return instant")
@@ -210,6 +215,17 @@ class TtsQueue(
         scope.coroutineContext[Job]?.cancel()
         clear()
     }
+
+    // a failed read only skips the prefetch: speak() reads the same text again and reports the error
+    private suspend fun readText(index: Int, textAt: suspend (Int) -> String?): String? =
+        try {
+            textAt(index)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ttsLog("  paragraph[$index]: can't read the text — ${e.message}")
+            null
+        }
 
     /**
      * Returns existing deferred (shouldGenerate=false),

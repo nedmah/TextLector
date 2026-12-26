@@ -11,9 +11,9 @@ import com.nedmah.textlector.common.platform.review.StoreReviewRequester
 import com.nedmah.textlector.common.platform.tts.engine.AndroidPiperTtsEngine
 import com.nedmah.textlector.common.platform.tts.engine.AndroidSupertonicTtsEngine
 import com.nedmah.textlector.common.platform.tts.engine.AndroidTtsEngine
-import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.sample.AndroidVoiceSamplePlayer
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
 import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.platform.update.AndroidAppUpdater
 import com.nedmah.textlector.common.platform.update.AppUpdater
@@ -66,6 +66,7 @@ actual val platformModule = module {
             supertonicEngine = get<AndroidSupertonicTtsEngine>(),
             preferencesRepository = get(),
             piperVoiceRepository = get(),
+            paragraphRepository = get(),
         )
     }
 

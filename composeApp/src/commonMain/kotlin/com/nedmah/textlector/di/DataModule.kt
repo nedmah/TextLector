@@ -18,6 +18,7 @@ import com.nedmah.textlector.domain.usecase.document.DeleteDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetFavoritesUseCase
+import com.nedmah.textlector.domain.usecase.document.GetParagraphCountUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetRecentDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.RenameDocumentUseCase
@@ -69,7 +70,7 @@ val dataModule = module {
         val engine = get<ParagraphSpeaker>()
         PlaybackController(
             getDocumentUseCase = get(),
-            getParagraphsUseCase = get(),
+            getParagraphCountUseCase = get(),
             saveProgressUseCase = get(),
             updateLastOpenedUseCase = get(),
             getPreferencesUseCase = get(),
@@ -90,6 +91,7 @@ val dataModule = module {
     factoryOf(::DeleteDocumentUseCase)
     factoryOf(::SaveProgressUseCase)
     factoryOf(::UpdateLastOpenedUseCase)
+    factoryOf(::GetParagraphCountUseCase)
 
     // Use cases: import
     factoryOf(::ImportDocumentUseCase)

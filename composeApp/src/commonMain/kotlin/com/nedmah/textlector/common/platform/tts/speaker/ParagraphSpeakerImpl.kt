@@ -6,12 +6,12 @@ import com.nedmah.textlector.common.platform.tts.engine.NeuralTtsEngine
 import com.nedmah.textlector.common.platform.tts.engine.SystemTtsEngine
 import com.nedmah.textlector.common.platform.tts.engine.TtsEngine
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.PiperVoices
 import com.nedmah.textlector.domain.model.voice.TtsEngineType
 import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
+import com.nedmah.textlector.domain.repository.ParagraphRepository
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +56,7 @@ class ParagraphSpeakerImpl(
     private val supertonicEngine: NeuralTtsEngine,
     private val preferencesRepository: PreferencesRepository,
     private val piperVoiceRepository: PiperVoiceRepository,
+    private val paragraphRepository: ParagraphRepository,
 ) : ParagraphSpeaker {
 
     private val _engineChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -67,7 +68,7 @@ class ParagraphSpeakerImpl(
     @Volatile
     private var active: TtsEngine = nativeEngine
     private var ttsQueue: TtsQueue? = null
-    private var paragraphs: List<Paragraph> = emptyList()
+    private var documentId: String? = null
 
     @Volatile
     private var lastRequest: VoiceRequest? = null
@@ -91,44 +92,62 @@ class ParagraphSpeakerImpl(
     override suspend fun availableLanguages(): Set<String> = nativeEngine.availableLanguages()
 
 
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        log("setPlaylist: ${paragraphs.size} paragraphs")
-        this.paragraphs = paragraphs
+    override fun setDocument(documentId: String) {
+        log("setDocument: $documentId")
+        this.documentId = documentId
+        stop()
     }
 
     /**
-     * Plays paragraph [index].
+     * Plays paragraph [index] of the current document.
      *
      * Neural engines go through the [TtsQueue], the system engine speaks the text directly.
      */
     override suspend fun speak(index: Int, speed: Float) {
-        val queue = ttsQueue
-        log("speak: index=$index, speed=$speed, queue=${when {
-            queue != null && active === supertonicEngine -> "Supertonic"
-            queue != null -> "Piper"
-            else -> "Native"
-        }}, paragraphs=${paragraphs.size}")
+        val documentId = documentId ?: return
+        val textAt: suspend (Int) -> String? = { index ->
+            paragraphRepository.getParagraphText(documentId, index)
+        }
 
-        val text = paragraphs.getOrNull(index)?.text
+        val text = textAt(index)
+        val queue = ttsQueue
+        log(
+            "speak: index=$index, speed=$speed, queue=${
+                when {
+                    queue != null && active === supertonicEngine -> "Supertonic"
+                    queue != null -> "Piper"
+                    else -> "Native"
+                }}")
+
 
         when {
-            text == null -> log("speak: index out of bounds! index=$index, size=${paragraphs.size}")
+            text == null -> log("speak: no paragraph at index=$index")
             !text.hasSpeakableText() -> {
                 log("speak: nothing to speak at index=$index, skip")
-                queue?.prefetchAhead(index, paragraphs, speed)
+                queue?.prefetchAhead(index, speed, textAt)
             }
-            queue != null -> speakFromQueue(queue, index, text, speed)
+
+            queue != null -> {
+                val audio = audioFromQueue(queue, index, text, speed)
+                log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
+                queue.prefetchAhead(index, speed, textAt)
+                (active as NeuralTtsEngine).playAudio(audio)
+            }
             else -> nativeEngine.speak(text, speed)
         }
         log("speak: finished for index=$index")
     }
 
     override fun stop() {
-        log("stop() called, active=${when (active) {
-            sherpaEngine -> "Piper"
-            supertonicEngine -> "Supertonic"
-            else -> "Native"
-        }}")
+        log(
+            "stop() called, active=${
+                when (active) {
+                    sherpaEngine -> "Piper"
+                    supertonicEngine -> "Supertonic"
+                    else -> "Native"
+                }
+            }"
+        )
         ttsQueue?.clear()
         active.stop()
         // don't emit buffering false here because it interrupts, pause() in playerVM already cancels loading
@@ -148,13 +167,11 @@ class ParagraphSpeakerImpl(
         supertonicEngine.shutdown()
     }
 
-    // takes cached audio or generates it, and prefetches the next paragraph while this one is playing
-    private suspend fun speakFromQueue(queue: TtsQueue, index: Int, text: String, speed: Float) {
+    private suspend fun audioFromQueue(queue: TtsQueue, index: Int, text: String, speed: Float): ByteArray {
         val cached = queue.getCachedAudio(index)
         log("speak: cache ${if (cached != null) "HIT" else "MISS"} for index=$index")
         if (cached == null) _isBuffering.emit(true)
-
-        val audio = try {
+        return try {
             queue.getAudio(index, text, speed)
         } catch (e: Exception) {
             log("speak: getAudio failed — ${e.message}")
@@ -162,10 +179,6 @@ class ParagraphSpeakerImpl(
         } finally {
             withContext(NonCancellable) { _isBuffering.emit(false) }
         }
-
-        log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
-        queue.prefetchAhead(index, paragraphs, speed)
-        (active as NeuralTtsEngine).playAudio(audio)
     }
 
     private suspend fun handleEngineSwitch(prefs: UserPreferences) {

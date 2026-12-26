@@ -1,11 +1,10 @@
 package com.nedmah.textlector.common.playback
 
 import com.nedmah.textlector.domain.model.document.Document
-import com.nedmah.textlector.domain.model.document.Paragraph
 
 data class PlaybackState(
     val document: Document? = null,
-    val paragraphs: List<Paragraph> = emptyList(),
+    val paragraphCount: Int = 0,
     val currentParagraphIndex: Int = 0,
     val isPlaying: Boolean = false,
     val isLoading: Boolean = false,
@@ -13,15 +12,12 @@ data class PlaybackState(
     val playbackSpeed: Float = 1f,
     val sleepTimer: SleepTimer = SleepTimer.Off,
 ) {
-    val currentParagraph: Paragraph?
-        get() = paragraphs.getOrNull(currentParagraphIndex)
+    val lastIndex: Int
+        get() = paragraphCount - 1
 
     val progress: Float
-        get() = when {
-            paragraphs.isEmpty() -> 0f
-            paragraphs.size == 1 -> 0f
-            else -> currentParagraphIndex.toFloat() / (paragraphs.size - 1)
-        }
+        get() = if (paragraphCount <= 1) 0f else currentParagraphIndex.toFloat() / lastIndex
+
 
     val elapsedMinutes: Float
         get() {
@@ -36,5 +32,5 @@ data class PlaybackState(
         }
 
     val isLoaded: Boolean
-        get() = document != null && paragraphs.isNotEmpty()
+        get() = document != null && paragraphCount > 0
 }

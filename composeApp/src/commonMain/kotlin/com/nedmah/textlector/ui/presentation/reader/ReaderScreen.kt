@@ -125,7 +125,7 @@ fun ReaderScreen(
                 progress = playbackState.progress,
                 isEnabled = playbackState.isLoaded && !playbackState.isLoading,
                 isLoading = playbackState.isLoading || playbackState.isBuffering,
-                canGoNext = playbackState.currentParagraphIndex < playbackState.paragraphs.lastIndex,
+                canGoNext = playbackState.currentParagraphIndex < playbackState.lastIndex,
                 canGoPrevious = playbackState.currentParagraphIndex > 0,
                 elapsed = formatMinutes(playbackState.elapsedMinutes),
                 remaining = "-${formatMinutes(playbackState.remainingMinutes)}",
@@ -134,8 +134,8 @@ fun ReaderScreen(
                 onNext = { onPlayerIntent(PlayerIntent.NextParagraph) },
                 onPrevious = { onPlayerIntent(PlayerIntent.PreviousParagraph) },
                 onSeek = { fraction ->
-                    val index = (fraction * playbackState.paragraphs.size).toInt()
-                        .coerceIn(0, playbackState.paragraphs.lastIndex)
+                    val index = (fraction * playbackState.paragraphCount).toInt()
+                        .coerceIn(0, playbackState.lastIndex)
                     onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                 },
                 leading = {
