@@ -16,3 +16,10 @@ ORDER BY index_in_doc ASC;
 insertParagraph:
 INSERT INTO paragraph(id, document_id, index_in_doc, text)
 VALUES (?, ?, ?, ?);
+
+countByDocumentId:
+SELECT count(*) FROM paragraph WHERE document_id = :documentId;
+
+selectTextByIndex:
+SELECT text FROM paragraph
+WHERE document_id = :documentId AND index_in_doc = :paragraphIndex;

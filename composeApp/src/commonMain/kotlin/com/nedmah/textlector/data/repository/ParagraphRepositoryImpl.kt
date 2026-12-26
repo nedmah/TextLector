@@ -20,6 +20,15 @@ class ParagraphRepositoryImpl(
         queries.selectByDocumentId(documentId).asFlow().mapToList(Dispatchers.IO)
             .map { list -> list.map { it.toDomain() } }
 
+    override suspend fun countParagraphs(documentId: String): Int = withContext(Dispatchers.IO) {
+            queries.countByDocumentId(documentId).executeAsOne().toInt()
+        }
+
+    override suspend fun getParagraphText(documentId: String, index: Int): String? =
+        withContext(Dispatchers.IO) {
+            queries.selectTextByIndex(documentId, index.toLong()).executeAsOneOrNull()
+        }
+
     override suspend fun saveParagraphs(paragraphs: List<Paragraph>): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
