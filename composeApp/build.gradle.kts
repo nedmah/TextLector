@@ -160,8 +160,8 @@ android {
         applicationId = "com.nedmah.textlector"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 170
-        versionName = "1.7.0"
+        versionCode = 180
+        versionName = "1.8.0"
     }
     flavorDimensions += "store"
     productFlavors {
@@ -224,7 +224,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
             packageName = "TextLector"
-            packageVersion = "1.7.0"
+            packageVersion = "1.8.0"
             description = "Offline text-to-speech reader"
             vendor = "nedmah"
             modules("java.instrument", "java.management", "java.naming", "java.prefs", "java.sql", "jdk.unsupported")
