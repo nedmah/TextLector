@@ -2,7 +2,7 @@
 
 ## TTS engines
 
-TextLector uses three kinds of voices behind a single `SwitchableTtsEngine`.
+TextLector uses three kinds of voices behind a single `ParagraphSpeakerImpl`.
 
 **System TTS (Android, iOS)**
 Android `TextToSpeech` and iOS `AVSpeechSynthesizer` — available immediately, no downloads.

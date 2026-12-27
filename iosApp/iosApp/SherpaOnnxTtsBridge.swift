@@ -87,12 +87,6 @@ import SherpaOnnx
         }
     }
 
-    @objc public func speak(text: String, speed: Float) {
-        guard let tts = tts else { return }
-        let audio = tts.generate(text: text, sid: 0, speed: speed)
-        playAudioSync(samples: audio.samples, sampleRate: Int(audio.sampleRate))
-    }
-
     @objc public func stop() {
         currentToken += 1
         audioPlayer?.stop()
@@ -180,18 +174,6 @@ import SherpaOnnx
         print("[SherpaOnnxBridge] decode error: \(error?.localizedDescription ?? "unknown")")
         currentSemaphore?.signal()
         currentSemaphore = nil
-    }
-
-    private func playAudioSync(samples: [Float], sampleRate: Int) {
-        var data = Data(capacity: samples.count * 2)
-        for sample in samples {
-            let clamped = max(-1.0, min(1.0, sample))
-            let intSample = Int16(clamped * Float(Int16.max))
-            withUnsafeBytes(of: intSample) { data.append(contentsOf: $0) }
-        }
-        var wav = Self.makeWavHeader(dataSize: data.count, sampleRate: sampleRate)
-        wav.append(data)
-        playWavData(wav)
     }
 
     private func playWavData(_ data: Data) {

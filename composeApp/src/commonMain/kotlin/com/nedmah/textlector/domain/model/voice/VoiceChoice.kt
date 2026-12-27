@@ -1,7 +1,5 @@
 package com.nedmah.textlector.domain.model.voice
 
-import com.nedmah.textlector.domain.model.voice.SupertonicModel
-
 private const val SYSTEM_KEY = "system"
 private const val PIPER_PREFIX = "piper:"
 private const val SUPERTONIC_PREFIX = "supertonic:"

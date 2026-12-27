@@ -1,8 +1,8 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.share.IncomingShares
-import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.playback.PlaybackController
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
 import com.nedmah.textlector.data.repository.DocumentRepositoryImpl
@@ -18,6 +18,7 @@ import com.nedmah.textlector.domain.usecase.document.DeleteDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
 import com.nedmah.textlector.domain.usecase.document.GetDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetFavoritesUseCase
+import com.nedmah.textlector.domain.usecase.document.GetParagraphCountUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.GetRecentDocumentsUseCase
 import com.nedmah.textlector.domain.usecase.document.RenameDocumentUseCase
@@ -66,16 +67,16 @@ val dataModule = module {
 
     // Playback
     single {
-        val engine = get<TtsEngine>()
+        val engine = get<ParagraphSpeaker>()
         PlaybackController(
             getDocumentUseCase = get(),
-            getParagraphsUseCase = get(),
+            getParagraphCountUseCase = get(),
             saveProgressUseCase = get(),
             updateLastOpenedUseCase = get(),
             getPreferencesUseCase = get(),
             requestReviewIfEligibleUseCase = get(),
-            ttsEngine = engine,
-            isBufferingFlow = (engine as SwitchableTtsEngine).isBuffering
+            paragraphSpeaker = engine,
+            isBufferingFlow = (engine as ParagraphSpeakerImpl).isBuffering
         )
     }
 
@@ -90,6 +91,7 @@ val dataModule = module {
     factoryOf(::DeleteDocumentUseCase)
     factoryOf(::SaveProgressUseCase)
     factoryOf(::UpdateLastOpenedUseCase)
+    factoryOf(::GetParagraphCountUseCase)
 
     // Use cases: import
     factoryOf(::ImportDocumentUseCase)

@@ -7,11 +7,11 @@ import com.nedmah.textlector.common.platform.playback.IosNowPlaying
 import com.nedmah.textlector.common.platform.playback.IosPlaybackInterruptions
 import com.nedmah.textlector.common.platform.review.IosReviewRequester
 import com.nedmah.textlector.common.platform.review.ReviewRequester
-import com.nedmah.textlector.common.platform.tts.IosTtsEngine
-import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.IosTtsEngine
 import com.nedmah.textlector.common.platform.tts.sample.IosVoiceSamplePlayer
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.platform.update.AppUpdater
 import com.nedmah.textlector.common.platform.update.NoAppUpdater
 import com.nedmah.textlector.data.db.DatabaseDriverFactory
@@ -40,13 +40,15 @@ actual val platformModule = module {
     single(createdAtStart = true) { IosPlaybackInterruptions(get()) }
 
     single<VoiceSamplePlayer> { IosVoiceSamplePlayer() }
-    single<TtsEngine> {
-        SwitchableTtsEngine(
+    single<ParagraphSpeaker> {
+        ParagraphSpeakerImpl(
             nativeEngine = IosTtsEngine(),
             sherpaEngine = IosEngineHolder.sherpaEngine ?: error("SherpaEngine not initialized"),
-            supertonicEngine = IosEngineHolder.supertonicEngine ?: error("SupertonicEngine not initialized"),
+            supertonicEngine = IosEngineHolder.supertonicEngine
+                ?: error("SupertonicEngine not initialized"),
             preferencesRepository = get(),
             piperVoiceRepository = get(),
+            paragraphRepository = get(),
         )
     }
     single<OcrEngine> {

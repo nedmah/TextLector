@@ -8,13 +8,13 @@ import com.nedmah.textlector.common.platform.ocr.AndroidOcrEngine
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
 import com.nedmah.textlector.common.platform.review.ReviewRequester
 import com.nedmah.textlector.common.platform.review.StoreReviewRequester
-import com.nedmah.textlector.common.platform.tts.AndroidSherpaOnnxTtsEngine
-import com.nedmah.textlector.common.platform.tts.AndroidSupertonicTtsEngine
-import com.nedmah.textlector.common.platform.tts.AndroidTtsEngine
-import com.nedmah.textlector.common.platform.tts.SwitchableTtsEngine
-import com.nedmah.textlector.common.platform.tts.TtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.AndroidPiperTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.AndroidSupertonicTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.AndroidTtsEngine
 import com.nedmah.textlector.common.platform.tts.sample.AndroidVoiceSamplePlayer
 import com.nedmah.textlector.common.platform.tts.sample.VoiceSamplePlayer
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeaker
+import com.nedmah.textlector.common.platform.tts.speaker.ParagraphSpeakerImpl
 import com.nedmah.textlector.common.platform.update.AndroidAppUpdater
 import com.nedmah.textlector.common.platform.update.AppUpdater
 import com.nedmah.textlector.common.platform.update.StoreAppUpdater
@@ -57,15 +57,16 @@ actual val platformModule = module {
     // TTS engines
     single<VoiceSamplePlayer> { AndroidVoiceSamplePlayer() }
     single { AndroidTtsEngine(androidContext()) }
-    single { AndroidSherpaOnnxTtsEngine(get()) }
+    single { AndroidPiperTtsEngine(get()) }
     single { AndroidSupertonicTtsEngine(get()) }
-    single<TtsEngine> {
-        SwitchableTtsEngine(
+    single<ParagraphSpeaker> {
+        ParagraphSpeakerImpl(
             nativeEngine = get<AndroidTtsEngine>(),
-            sherpaEngine = get<AndroidSherpaOnnxTtsEngine>(),
+            sherpaEngine = get<AndroidPiperTtsEngine>(),
             supertonicEngine = get<AndroidSupertonicTtsEngine>(),
             preferencesRepository = get(),
             piperVoiceRepository = get(),
+            paragraphRepository = get(),
         )
     }
 

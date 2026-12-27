@@ -35,7 +35,6 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
-import textlector.composeapp.generated.resources.ic_bedtime
 import textlector.composeapp.generated.resources.ic_bedtime_filled
 import textlector.composeapp.generated.resources.sleep_timer_end_of_paragraph
 import textlector.composeapp.generated.resources.sleep_timer_extend

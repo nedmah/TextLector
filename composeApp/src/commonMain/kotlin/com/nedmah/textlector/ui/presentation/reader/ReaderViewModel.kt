@@ -3,10 +3,12 @@ package com.nedmah.textlector.ui.presentation.reader
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nedmah.textlector.domain.usecase.document.GetDocumentUseCase
+import com.nedmah.textlector.domain.usecase.document.GetParagraphCountUseCase
 import com.nedmah.textlector.domain.usecase.document.GetParagraphsUseCase
 import com.nedmah.textlector.domain.usecase.document.ToggleFavoriteUseCase
 import com.nedmah.textlector.domain.usecase.preferences.GetPreferencesUseCase
 import com.nedmah.textlector.domain.usecase.preferences.UpdatePreferencesUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +19,7 @@ import kotlinx.coroutines.launch
 class ReaderViewModel(
     private val getDocumentUseCase: GetDocumentUseCase,
     private val getParagraphsUseCase: GetParagraphsUseCase,
+    private val getParagraphCountUseCase: GetParagraphCountUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     private val getPreferencesUseCase: GetPreferencesUseCase,
     private val updatePreferencesUseCase: UpdatePreferencesUseCase,
@@ -27,6 +30,11 @@ class ReaderViewModel(
 
     private val _effect = Channel<ReaderEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
+
+    private var loadDocumentJob: Job? = null
+    private var loadParagraphsJob: Job? = null
+    private var documentId: String? = null
+    private var neededPages: Set<Int> = emptySet()
 
     init {
         observePreferences()
@@ -41,6 +49,7 @@ class ReaderViewModel(
             }
 
             is ReaderIntent.LoadDocument -> loadDocument(intent.docId)
+            is ReaderIntent.ShowParagraphs -> loadParagraphs(intent.visible, intent.currentIndex)
             is ReaderIntent.ToggleFavorite -> toggleFavorite(intent.docId, intent.isFavorite)
 
             is ReaderIntent.SetSpeed -> updatePreference { setSpeed(intent.speed) }
@@ -51,24 +60,37 @@ class ReaderViewModel(
     }
 
     private fun loadDocument(documentId: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
+        if (this.documentId == documentId) return
+        this.documentId = documentId
 
-            launch {
-                getDocumentUseCase(documentId).collect { document ->
-                    _state.update {
-                        it.copy(
-                            document = document
-                        )
-                    }
+        neededPages = emptySet()
+        loadParagraphsJob?.cancel()
+        loadDocumentJob?.cancel()
+
+        loadDocumentJob = viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, loadedParagraphs = LoadedParagraphs()) }
+            val paragraphCount = getParagraphCountUseCase(documentId)
+
+            getDocumentUseCase(documentId).collect { document ->
+                _state.update {
+                    it.copy(document = document, paragraphCount = paragraphCount, isLoading = false)
                 }
             }
+        }
+    }
 
-            launch {
-                getParagraphsUseCase(documentId).collect { paragraphs ->
-                    _state.update { it.copy(paragraphs = paragraphs, isLoading = false) }
-                }
+    private fun loadParagraphs(visible: IntRange, currentIndex: Int) {
+        val documentId = documentId ?: return
+        val needed = LoadedParagraphs.neededPages(visible, currentIndex, _state.value.paragraphCount)
+        if (needed == neededPages) return
+        neededPages = needed
+
+        loadParagraphsJob?.cancel()
+        loadParagraphsJob = viewModelScope.launch {
+            val loaded = _state.value.loadedParagraphs.missingPages(needed).associateWith { page ->
+                getParagraphsUseCase(documentId, LoadedParagraphs.paragraphsOf(page))
             }
+            _state.update { it.copy(loadedParagraphs = it.loadedParagraphs.update(needed, loaded)) }
         }
     }
 

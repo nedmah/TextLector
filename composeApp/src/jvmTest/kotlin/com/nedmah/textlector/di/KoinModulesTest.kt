@@ -13,7 +13,7 @@ class KoinModulesTest {
     @Test
     fun dataAndDesktopModulesResolve() {
         module { includes(platformModule, dataModule) }.verify(
-            // PlaybackController.isBufferingFlow is taken from SwitchableTtsEngine inside its definition
+            // PlaybackController.isBufferingFlow is taken from ParagraphSpeakerImpl inside its definition
             extraTypes = listOf(Flow::class, RateTarget::class),
         )
     }

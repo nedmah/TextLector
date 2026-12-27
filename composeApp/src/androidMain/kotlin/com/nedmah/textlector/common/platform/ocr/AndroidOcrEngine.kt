@@ -9,7 +9,6 @@ import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.os.Build
 import android.provider.MediaStore
-import android.util.Log
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import androidx.core.net.toUri

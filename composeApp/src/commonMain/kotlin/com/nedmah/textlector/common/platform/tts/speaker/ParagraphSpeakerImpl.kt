@@ -1,14 +1,17 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.speaker
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
 import com.nedmah.textlector.common.platform.logging.debugLog
+import com.nedmah.textlector.common.platform.tts.engine.NeuralTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.SystemTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.TtsEngine
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.document.Paragraph
+import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.PiperVoices
 import com.nedmah.textlector.domain.model.voice.TtsEngineType
-import com.nedmah.textlector.domain.model.preferences.UserPreferences
 import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
+import com.nedmah.textlector.domain.repository.ParagraphRepository
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import com.nedmah.textlector.domain.repository.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
@@ -31,29 +34,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 
-private fun log(message: String) = debugLog("SwitchableTtsEngine", message)
+private fun log(message: String) = debugLog("ParagraphSpeaker", message)
 
 /**
  * Single entry point for TTS in the app.
  *
  * Switches between three engines depending on the selected voice ([UserPreferences.voice]):
  * - [TtsEngineType.SYSTEM] — Android system TTS, no buffering
- * - [TtsEngineType.PIPER] — offline VITS via sherpa-onnx, with [TtsQueue]
- * - [TtsEngineType.SUPERTONIC] — offline neural TTS via sherpa-onnx (Supertonic 3), with [TtsQueue]
+ * - [TtsEngineType.PIPER] — offline VITS via sherpa-onnx, with [com.nedmah.textlector.common.platform.tts.speaker.TtsQueue]
+ * - [TtsEngineType.SUPERTONIC] — offline neural TTS via sherpa-onnx (Supertonic 3), with [com.nedmah.textlector.common.platform.tts.speaker.TtsQueue]
  *
- * Both ONNX engines implement [SherpaOnnxTtsEngine] and work through the same
- * [TtsQueue] — prefetches the next paragraph while the current one is playing.
+ * Both ONNX engines implement [com.nedmah.textlector.common.platform.tts.engine.NeuralTtsEngine] and work through the same
+ * [com.nedmah.textlector.common.platform.tts.speaker.TtsQueue] — prefetches the next paragraph while the current one is playing.
  *
  * Switching occurs reactively by subscribing to [PreferencesRepository.getPreferences].
  * When the engine changes, [engineChanged] is emitted — [com.nedmah.textlector.ui.presentation.player.PlayerViewModel] restarts playback.
  */
-class SwitchableTtsEngine(
-    private val nativeEngine: TtsEngine,
-    private val sherpaEngine: SherpaOnnxTtsEngine,
-    private val supertonicEngine: SherpaOnnxTtsEngine,
+class ParagraphSpeakerImpl(
+    private val nativeEngine: SystemTtsEngine,
+    private val sherpaEngine: NeuralTtsEngine,
+    private val supertonicEngine: NeuralTtsEngine,
     private val preferencesRepository: PreferencesRepository,
     private val piperVoiceRepository: PiperVoiceRepository,
-) : TtsEngine {
+    private val paragraphRepository: ParagraphRepository,
+) : ParagraphSpeaker {
 
     private val _engineChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override val engineChanged: Flow<Unit> = _engineChanged
@@ -64,7 +68,7 @@ class SwitchableTtsEngine(
     @Volatile
     private var active: TtsEngine = nativeEngine
     private var ttsQueue: TtsQueue? = null
-    private var paragraphs: List<Paragraph> = emptyList()
+    private var documentId: String? = null
 
     @Volatile
     private var lastRequest: VoiceRequest? = null
@@ -72,7 +76,6 @@ class SwitchableTtsEngine(
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     init {
-
         scope.launch(Dispatchers.IO) {
             preferencesRepository.getPreferences().collect { prefs ->
                 handleEngineSwitch(prefs)
@@ -87,82 +90,63 @@ class SwitchableTtsEngine(
      */
     override suspend fun availableLanguages(): Set<String> = nativeEngine.availableLanguages()
 
-    /**
-     * Delegates only to the active engine if it is a [SherpaOnnxTtsEngine].
-     * Voice changes and finished Piper downloads are handled internally, see [loadPiperVoiceWhenDownloaded].
-     */
-    override suspend fun loadVoice(request: VoiceRequest) {
-        log("loadVoice: $request")
-        (active as? SherpaOnnxTtsEngine)?.loadVoice(request)
-    }
 
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        log("setPlaylist: ${paragraphs.size} paragraphs")
-        this.paragraphs = paragraphs
-        nativeEngine.setPlaylist(paragraphs)
-        sherpaEngine.setPlaylist(paragraphs)
-        supertonicEngine.setPlaylist(paragraphs)
+    override fun setDocument(documentId: String) {
+        log("setDocument: $documentId")
+        this.documentId = documentId
+        stop()
     }
 
     /**
-     * Plays paragraph [index].
+     * Plays paragraph [index] of the current document.
      *
-     * If the ONNX engine is active, it takes audio from the [TtsQueue] (cache or generated),
-     * then runs a prefetch of the next paragraph in the background.
-     * If the SYSTEM engine is active, it delegates directly without buffering.
+     * Neural engines go through the [TtsQueue], the system engine speaks the text directly.
      */
     override suspend fun speak(index: Int, speed: Float) {
+        val documentId = documentId ?: return
+        val textAt: suspend (Int) -> String? = { index ->
+            paragraphRepository.getParagraphText(documentId, index)
+        }
+
+        val text = textAt(index)
         val queue = ttsQueue
-        log("speak: index=$index, speed=$speed, queue=${when {
-            queue != null && active === supertonicEngine -> "Supertonic"
-            queue != null -> "Piper"
-            else -> "Native"
-        }}, paragraphs=${paragraphs.size}")
+        log(
+            "speak: index=$index, speed=$speed, queue=${
+                when {
+                    queue != null && active === supertonicEngine -> "Supertonic"
+                    queue != null -> "Piper"
+                    else -> "Native"
+                }}")
 
-        val text = paragraphs.getOrNull(index)?.text
-        if (text != null && !text.hasSpeakableText()) {
-            log("speak: nothing to speak at index=$index, skip")
-            queue?.prefetchAhead(index, paragraphs, speed)
-            return
-        }
 
-        if (queue != null) {
-            if (text == null) {
-                log("speak: index out of bounds! index=$index, size=${paragraphs.size}")
-                return
+        when {
+            text == null -> log("speak: no paragraph at index=$index")
+            !text.hasSpeakableText() -> {
+                log("speak: nothing to speak at index=$index, skip")
+                queue?.prefetchAhead(index, speed, textAt)
             }
 
-            val cached = queue.getCachedAudio(index)
-            log("speak: cache ${if (cached != null) "HIT" else "MISS"} for index=$index")
-            if (cached == null) _isBuffering.emit(true)
-
-            val audio = try {
-                queue.getAudio(index, paragraphs[index].text, speed)
-            } catch (e: Exception) {
-                log("speak: getAudio failed — ${e.message}")
-                withContext(NonCancellable) { _isBuffering.emit(false) }
-                throw e
-            } finally {
-                withContext(NonCancellable) { _isBuffering.emit(false) }
+            queue != null -> {
+                val audio = audioFromQueue(queue, index, text, speed)
+                log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
+                queue.prefetchAhead(index, speed, textAt)
+                (active as NeuralTtsEngine).playAudio(audio)
             }
-
-            log("speak: audio ready, size=${audio.size}b, starting prefetch and playback")
-            queue.prefetchAhead(index, paragraphs, speed)
-            (active as SherpaOnnxTtsEngine).playAudio(audio)
-            log("speak: playAudio finished for index=$index")
-        } else {
-            log("speak: native path for index=$index")
-            nativeEngine.speak(index, speed)
-            log("speak: native finished for index=$index")
+            else -> nativeEngine.speak(text, speed)
         }
+        log("speak: finished for index=$index")
     }
 
     override fun stop() {
-        log("stop() called, active=${when (active) {
-            sherpaEngine -> "Piper"
-            supertonicEngine -> "Supertonic"
-            else -> "Native"
-        }}")
+        log(
+            "stop() called, active=${
+                when (active) {
+                    sherpaEngine -> "Piper"
+                    supertonicEngine -> "Supertonic"
+                    else -> "Native"
+                }
+            }"
+        )
         ttsQueue?.clear()
         active.stop()
         // don't emit buffering false here because it interrupts, pause() in playerVM already cancels loading
@@ -182,6 +166,20 @@ class SwitchableTtsEngine(
         supertonicEngine.shutdown()
     }
 
+    private suspend fun audioFromQueue(queue: TtsQueue, index: Int, text: String, speed: Float): ByteArray {
+        val cached = queue.getCachedAudio(index)
+        log("speak: cache ${if (cached != null) "HIT" else "MISS"} for index=$index")
+        if (cached == null) _isBuffering.emit(true)
+        return try {
+            queue.getAudio(index, text, speed)
+        } catch (e: Exception) {
+            log("speak: getAudio failed — ${e.message}")
+            throw e
+        } finally {
+            withContext(NonCancellable) { _isBuffering.emit(false) }
+        }
+    }
+
     private suspend fun handleEngineSwitch(prefs: UserPreferences) {
         val engine = prefs.voice.engine
         val targetEngine = when (engine) {
@@ -199,7 +197,8 @@ class SwitchableTtsEngine(
 
         if (active === targetEngine) {
             targetEngine.loadVoice(request)
-            if (targetEngine is SherpaOnnxTtsEngine && ttsQueue == null) ttsQueue = TtsQueue(targetEngine)
+            if (targetEngine is NeuralTtsEngine && ttsQueue == null) ttsQueue =
+                TtsQueue(targetEngine)
             if (voiceChanged) {
                 log("voice changed within $engine")
                 ttsQueue?.clear()
@@ -214,9 +213,9 @@ class SwitchableTtsEngine(
         targetEngine.loadVoice(request)
 
         ttsQueue?.shutdown()
-        ttsQueue = if (targetEngine is SherpaOnnxTtsEngine) TtsQueue(targetEngine) else null
+        ttsQueue = if (targetEngine is NeuralTtsEngine) TtsQueue(targetEngine) else null
 
-        CrashReporter.log("Engine switched to $engine", tag = "SwitchableTtsEngine")
+        CrashReporter.log("Engine switched to $engine", tag = "ParagraphSpeakerImpl")
         _engineChanged.tryEmit(Unit)
     }
 
@@ -241,4 +240,7 @@ class SwitchableTtsEngine(
                 }
             }
     }
+
+    // "* * *", "—", "...": engines produce no audio for these, so playback skips them
+    private fun String.hasSpeakableText(): Boolean = any { it.isLetterOrDigit() }
 }

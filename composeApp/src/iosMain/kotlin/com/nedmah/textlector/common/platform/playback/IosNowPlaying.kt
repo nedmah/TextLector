@@ -54,7 +54,7 @@ class IosNowPlaying(private val controller: PlaybackController) {
         }
         center.nowPlayingInfo = mapOf<Any?, Any?>(
             MPMediaItemPropertyTitle to document.title,
-            MPMediaItemPropertyArtist to "${state.currentParagraphIndex + 1} / ${state.paragraphs.size}",
+            MPMediaItemPropertyArtist to "${state.currentParagraphIndex + 1} / ${state.paragraphCount}",
             MPNowPlayingInfoPropertyPlaybackRate to if (state.isPlaying) 1.0 else 0.0
         )
     }

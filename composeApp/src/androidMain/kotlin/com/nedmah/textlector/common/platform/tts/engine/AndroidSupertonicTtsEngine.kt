@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 import android.media.AudioTrack
 import com.k2fsa.sherpa.onnx.GenerationConfig
@@ -7,7 +7,6 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.SupertonicModel
 import com.nedmah.textlector.domain.model.voice.SupertonicModelPaths
 import com.nedmah.textlector.domain.model.voice.VoiceGender
@@ -23,7 +22,7 @@ import kotlinx.coroutines.withContext
 
 class AndroidSupertonicTtsEngine(
     private val modelRepository: SupertonicRepository
-) : SherpaOnnxTtsEngine {
+) : NeuralTtsEngine {
 
     private var tts: OfflineTts? = null
     private var loadedPaths: SupertonicModelPaths? = null
@@ -39,7 +38,6 @@ class AndroidSupertonicTtsEngine(
         SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
     private var audioTrack: AudioTrack? = null
-    private var paragraphs: List<Paragraph> = emptyList()
 
     override suspend fun loadVoice(request: VoiceRequest) {
         lang = request.supertonicLanguage
@@ -70,16 +68,6 @@ class AndroidSupertonicTtsEngine(
                 audioTrack = track
             }
         }
-    }
-
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
-        val text = paragraphs.getOrNull(index)?.text ?: return
-        val audio = generate(text, speed)
-        if (audio.isNotEmpty()) playAudio(audio)
     }
 
     override fun stop() {

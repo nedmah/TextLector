@@ -2,6 +2,7 @@ package com.nedmah.textlector.common.platform.update
 
 import android.app.Activity
 import android.content.Context
+import com.nedmah.textlector.common.platform.logging.debugLog
 import com.nedmah.textlector.common.platform.review.awaitResult
 import com.russhwolf.settings.ObservableSettings
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +28,7 @@ class StoreAppUpdater(
 
     private val manager = RuStoreAppUpdateManagerFactory.create(context)
     private val declines = UpdateDeclines(settings)
+    private val checks = UpdateChecks(settings)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _updateReady = MutableStateFlow(false)
@@ -40,12 +42,21 @@ class StoreAppUpdater(
     }
 
     override fun checkForUpdate(activity: Activity) {
+        if (checks.recently()) {
+            debugLog("Update", "RuStore check skipped: already checked today")
+            return
+        }
+        checks.remember() // before the call: if it hangs, the next start must not hang too
+
         scope.launch {
             runStoreCall("RuStore update check") {
                 val info = manager.getAppUpdateInfo().awaitResult()
                 when {
                     // downloaded earlier but not installed yet
-                    info.installStatus == InstallStatus.DOWNLOADED -> _updateReady.value = true
+                    info.installStatus == InstallStatus.DOWNLOADED -> {
+                        _updateReady.value = true
+                        checks.forget()
+                    }
                     info.updateAvailability == UpdateAvailability.UPDATE_AVAILABLE && !declines.recently() ->
                         offerUpdate(info)
                 }
@@ -66,7 +77,10 @@ class StoreAppUpdater(
     private suspend fun offerUpdate(info: AppUpdateInfo) {
         val resultCode =
             manager.startUpdateFlow(info, AppUpdateOptions.Builder().build()).awaitResult()
-        if (resultCode == Activity.RESULT_CANCELED) declines.remember()
+        when (resultCode) {
+            Activity.RESULT_OK -> checks.forget() // the next start has to notice the downloaded update
+            Activity.RESULT_CANCELED -> declines.remember()
+        }
     }
 
 }

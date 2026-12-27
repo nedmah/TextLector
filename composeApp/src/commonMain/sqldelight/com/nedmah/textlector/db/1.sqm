@@ -1,0 +1,5 @@
+DELETE FROM paragraph WHERE document_id NOT IN (SELECT id FROM document);
+
+DROP INDEX idx_paragraph_document_id;
+
+CREATE INDEX idx_paragraph_document_index ON paragraph(document_id, index_in_doc);

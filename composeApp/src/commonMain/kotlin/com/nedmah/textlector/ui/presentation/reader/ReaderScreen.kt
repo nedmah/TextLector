@@ -106,6 +106,9 @@ fun ReaderScreen(
     var isReaderSettingsOpen by rememberSaveable { mutableStateOf(false) }
     var previewFontSize by rememberSaveable { mutableStateOf<Int?>(null) }
 
+    // the current paragraph comes from the player so wait until it opens the same document
+    val isPlayerReady = playbackState.document?.id == readerState.document?.id
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -125,7 +128,7 @@ fun ReaderScreen(
                 progress = playbackState.progress,
                 isEnabled = playbackState.isLoaded && !playbackState.isLoading,
                 isLoading = playbackState.isLoading || playbackState.isBuffering,
-                canGoNext = playbackState.currentParagraphIndex < playbackState.paragraphs.lastIndex,
+                canGoNext = playbackState.currentParagraphIndex < playbackState.lastIndex,
                 canGoPrevious = playbackState.currentParagraphIndex > 0,
                 elapsed = formatMinutes(playbackState.elapsedMinutes),
                 remaining = "-${formatMinutes(playbackState.remainingMinutes)}",
@@ -134,8 +137,8 @@ fun ReaderScreen(
                 onNext = { onPlayerIntent(PlayerIntent.NextParagraph) },
                 onPrevious = { onPlayerIntent(PlayerIntent.PreviousParagraph) },
                 onSeek = { fraction ->
-                    val index = (fraction * playbackState.paragraphs.size).toInt()
-                        .coerceIn(0, playbackState.paragraphs.lastIndex)
+                    val index = (fraction * playbackState.paragraphCount).toInt()
+                        .coerceIn(0, playbackState.lastIndex)
                     onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                 },
                 leading = {
@@ -153,7 +156,7 @@ fun ReaderScreen(
             )
         }
     ) { paddingValues ->
-        if (readerState.isLoading) {
+        if (readerState.isLoading || !isPlayerReady) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -168,10 +171,14 @@ fun ReaderScreen(
                 contentAlignment = Alignment.TopCenter
             ) {
                 ReaderContent(
-                    paragraphs = readerState.paragraphs,
+                    paragraphCount = readerState.paragraphCount,
+                    loadedParagraphs = readerState.loadedParagraphs,
                     currentParagraphIndex = playbackState.currentParagraphIndex,
                     fontSize = readerState.fontSize,
                     followText = readerState.followText,
+                    onShowParagraphs = { visible, currentIndex ->
+                        onReaderIntent(ReaderIntent.ShowParagraphs(visible, currentIndex))
+                    },
                     onReadFromHere = { index ->
                         onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                         if (!playbackState.isPlaying) onPlayerIntent(PlayerIntent.Play)

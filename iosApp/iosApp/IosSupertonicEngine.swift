@@ -6,7 +6,7 @@ import Foundation
 import ComposeApp
 import SherpaOnnx
 
-@objc class IosSupertonicEngine: NSObject, SherpaOnnxTtsEngine {
+@objc class IosSupertonicEngine: NSObject, NeuralTtsEngine {
 
     private let repository: SupertonicRepository
     private let player = SherpaOnnxTtsBridge() // used for WAV playback only
@@ -18,8 +18,6 @@ import SherpaOnnx
     private var loadedPaths: SupertonicModelPaths?
     private var lang = "en"
     private var speakerId = Int(SupertonicModel.shared.speakerId(style: "M1"))
-
-    private var paragraphs: [LectorParagraph] = []
 
     init(repository: SupertonicRepository) {
         self.repository = repository
@@ -33,16 +31,6 @@ import SherpaOnnx
             self.speakerId = speakerId
             _ = self.ensureTts() // warm up, model load takes a while
         }
-    }
-
-    func setPlaylist(paragraphs: [LectorParagraph]) {
-        self.paragraphs = paragraphs
-    }
-
-    func speak(index: Int32, speed: Float) async throws {
-        guard index >= 0 && Int(index) < paragraphs.count else { return }
-        let audio = try await generate(text: paragraphs[Int(index)].text, speed: speed)
-        if audio.size > 0 { try await playAudio(audio: audio) }
     }
 
     func generate(text: String, speed: Float) async throws -> KotlinByteArray {

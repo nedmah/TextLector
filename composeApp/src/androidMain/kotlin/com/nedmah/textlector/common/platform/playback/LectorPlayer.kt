@@ -55,7 +55,7 @@ class LectorPlayer(
 
         val metadata = MediaMetadata.Builder()
             .setTitle(document.title)
-            .setArtist("${playback.currentParagraphIndex + 1} / ${playback.paragraphs.size}")
+            .setArtist("${playback.currentParagraphIndex + 1} / ${playback.paragraphCount}")
             .build()
 
         val item = MediaItemData.Builder(document.id)

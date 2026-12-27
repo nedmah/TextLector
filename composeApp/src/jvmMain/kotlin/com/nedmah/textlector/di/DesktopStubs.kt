@@ -1,15 +1,13 @@
 package com.nedmah.textlector.di
 
 import com.nedmah.textlector.common.platform.ocr.OcrEngine
-import com.nedmah.textlector.common.platform.tts.SherpaOnnxTtsEngine
+import com.nedmah.textlector.common.platform.tts.engine.SystemTtsEngine
 import com.nedmah.textlector.domain.model.DownloadState
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.OcrDataRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
-// Temporary stubs so the desktop app starts. Replaced one by one in phase 2.
 
 private const val NOT_YET = "Not available on desktop yet"
 
@@ -25,12 +23,10 @@ internal class StubOcrEngine : OcrEngine {
         throw UnsupportedOperationException("OCR is not available on desktop")
 }
 
-internal class SilentTtsEngine : SherpaOnnxTtsEngine {
+internal class SilentTtsEngine : SystemTtsEngine {
     override suspend fun loadVoice(request: VoiceRequest) = Unit
-    override fun setPlaylist(paragraphs: List<Paragraph>) = Unit
-    override suspend fun speak(index: Int, speed: Float) = Unit
-    override suspend fun generate(text: String, speed: Float): ByteArray = ByteArray(0)
-    override suspend fun playAudio(audio: ByteArray) = Unit
+    override suspend fun availableLanguages(): Set<String> = emptySet()
+    override suspend fun speak(text: String, speed: Float) = Unit
     override fun stop() = Unit
     override fun shutdown() = Unit
 }

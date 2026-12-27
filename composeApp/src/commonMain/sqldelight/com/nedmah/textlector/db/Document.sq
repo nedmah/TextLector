@@ -44,9 +44,14 @@ INSERT OR REPLACE INTO document(
     total_paragraphs, last_paragraph_index
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
-deleteById:
-DELETE FROM document
-WHERE id = ?;
+-- foreign keys are not enforced, so ON DELETE CASCADE never runs
+deleteById {
+    DELETE FROM paragraph
+    WHERE document_id = :id;
+
+    DELETE FROM document
+    WHERE id = :id;
+}
 
 updateFavorite:
 UPDATE document

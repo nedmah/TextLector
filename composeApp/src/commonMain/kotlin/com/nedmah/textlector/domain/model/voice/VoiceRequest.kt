@@ -1,7 +1,5 @@
 package com.nedmah.textlector.domain.model.voice
 
-import com.nedmah.textlector.domain.model.voice.SupertonicModel
-
 data class VoiceRequest(
     val language: String,
     val piperVoice: PiperVoice?,

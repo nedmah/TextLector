@@ -1,11 +1,10 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.PiperModelPaths
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
@@ -22,7 +21,7 @@ import kotlinx.coroutines.withContext
 
 class DesktopPiperTtsEngine(
     private val modelRepository: PiperVoiceRepository,
-) : SherpaOnnxTtsEngine {
+) : NeuralTtsEngine {
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // native object must not be released while generating, otherwise crash
@@ -30,7 +29,6 @@ class DesktopPiperTtsEngine(
     private var loadingJob: Job? = null
     private val engineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val player = DesktopAudioPlayer()
-    private var paragraphs: List<Paragraph> = emptyList()
 
     override suspend fun loadVoice(request: VoiceRequest) {
         val model = request.piperVoice ?: return
@@ -45,16 +43,6 @@ class DesktopPiperTtsEngine(
                 CrashReporter.log("loadVoice: ${model.id}", tag = "DesktopPiper")
             }
         }
-    }
-
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
-        val text = paragraphs.getOrNull(index)?.text ?: return
-        val audio = generate(text, speed)
-        if (audio.isNotEmpty()) playAudio(audio)
     }
 
     override suspend fun generate(text: String, speed: Float): ByteArray {

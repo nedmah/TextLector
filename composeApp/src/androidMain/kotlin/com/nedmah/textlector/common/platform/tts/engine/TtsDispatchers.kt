@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 import android.os.Process
 import kotlinx.coroutines.ExecutorCoroutineDispatcher

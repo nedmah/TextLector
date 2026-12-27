@@ -10,7 +10,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -36,23 +40,27 @@ import androidx.compose.ui.unit.dp
 import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.ui.presentation.reader.components.ParagraphItem
 import com.nedmah.textlector.ui.presentation.reader.components.ReadFromHereButton
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import textlector.composeapp.generated.resources.Res
 import textlector.composeapp.generated.resources.ic_chevron_left
 import textlector.composeapp.generated.resources.reader_back_to_current
+import kotlin.math.abs
 
 private const val CURRENT_PARAGRAPH_OFFSET = -200
 private val BackToCurrentSize = 48.dp
-private val FloatingButtonPadding = 16.dp
+private val UnloadedParagraphHeight = 120.dp
 
 @Composable
 fun ReaderContent(
-    paragraphs: List<Paragraph>,
+    paragraphCount: Int,
+    loadedParagraphs: LoadedParagraphs,
     currentParagraphIndex: Int,
     fontSize: Int,
     followText: Boolean,
+    onShowParagraphs: (visible: IntRange, currentIndex: Int) -> Unit,
     onReadFromHere: (Int) -> Unit,
     onTogglePlayback: () -> Unit,
     modifier: Modifier = Modifier
@@ -72,6 +80,7 @@ fun ReaderContent(
     val isCurrentVisible by remember(currentParagraphIndex) {
         derivedStateOf { listState.isItemVisible(currentParagraphIndex) }
     }
+    val isCurrentLoaded = loadedParagraphs[currentParagraphIndex] != null
     val shouldAutoScroll = followText && isFollowing
     val showBackToCurrent = if (followText) !isFollowing else !isCurrentVisible
 
@@ -86,13 +95,18 @@ fun ReaderContent(
         if (selectedIndex == currentParagraphIndex) selectedIndex = null
     }
 
-    LaunchedEffect(currentParagraphIndex, shouldAutoScroll, paragraphs.size) {
-        if (paragraphs.isEmpty()) return@LaunchedEffect
+    LaunchedEffect(currentParagraphIndex, paragraphCount) {
+        snapshotFlow { listState.visibleIndexes() }
+            .collect { visible -> onShowParagraphs(visible, currentParagraphIndex) }
+    }
+
+    LaunchedEffect(currentParagraphIndex, shouldAutoScroll, isCurrentLoaded) {
+        if (!isCurrentLoaded) return@LaunchedEffect // scrolling to an empty place would jump once the text appears
         if (!isPositioned) {
             listState.scrollToItem(currentParagraphIndex, CURRENT_PARAGRAPH_OFFSET)
             isPositioned = true
         } else if (shouldAutoScroll) {
-            listState.animateScrollToItem(currentParagraphIndex, CURRENT_PARAGRAPH_OFFSET)
+            listState.scrollToParagraph(currentParagraphIndex)
         }
     }
 
@@ -106,7 +120,7 @@ fun ReaderContent(
         if (followText) {
             isFollowing = true
         } else {
-            scope.launch { listState.animateScrollToItem(currentParagraphIndex, CURRENT_PARAGRAPH_OFFSET) }
+            scope.launch { listState.scrollToParagraph(currentParagraphIndex) }
         }
     }
 
@@ -116,27 +130,32 @@ fun ReaderContent(
             modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = 16.dp, bottom = 160.dp)
         ) {
-            itemsIndexed(
-                items = paragraphs,
-                key = { _, paragraph -> paragraph.id }
-            ) { index, paragraph ->
-                ParagraphItem(
-                    paragraph = paragraph,
-                    isHighlighted = index == currentParagraphIndex,
-                    isSelected = index == selectedIndex,
-                    fontSize = fontSize,
-                    onReadFromHere = { readFrom(index) },
-                    onClick = {
-                        selectedIndex = when (index) {
-                            currentParagraphIndex -> {
-                                onTogglePlayback()
-                                null
+            items(
+                count = paragraphCount,
+                key = { index -> index }
+            ) { index ->
+                val paragraph = loadedParagraphs[index]
+                if (paragraph == null) {
+                    Spacer(modifier = Modifier.fillMaxWidth().height(UnloadedParagraphHeight))
+                } else {
+                    ParagraphItem(
+                        paragraph = paragraph,
+                        isHighlighted = index == currentParagraphIndex,
+                        isSelected = index == selectedIndex,
+                        fontSize = fontSize,
+                        onReadFromHere = { readFrom(index) },
+                        onClick = {
+                            selectedIndex = when (index) {
+                                currentParagraphIndex -> {
+                                    onTogglePlayback()
+                                    null
+                                }
+                                selectedIndex -> null
+                                else -> index
                             }
-                            selectedIndex -> null
-                            else -> index
                         }
-                    }
-                )
+                    )
+                }
             }
         }
 
@@ -186,3 +205,21 @@ private fun BackToCurrentButton(isCurrentAbove: Boolean, onClick: () -> Unit) {
 
 private fun LazyListState.isItemVisible(index: Int): Boolean =
     layoutInfo.visibleItemsInfo.any { it.index == index }
+
+private fun LazyListState.visibleIndexes(): IntRange {
+    val items = layoutInfo.visibleItemsInfo
+    return if (items.isEmpty()) firstVisibleItemIndex..firstVisibleItemIndex
+    else items.first().index..items.last().index
+}
+
+// animateScrollToItem moves twice when the item isn't visible: finds it first, then aligns it
+// so jump next to a distant paragraph and leave a single short animation.
+private suspend fun LazyListState.scrollToParagraph(index: Int) {
+    val visible = visibleIndexes()
+    val isNear = index in visible.first - 1..visible.last + 1
+    if (!isNear) {
+        val isBelow = index > visible.last
+        scrollToItem(index, if (isBelow) 2 * CURRENT_PARAGRAPH_OFFSET else 0)
+    }
+    animateScrollToItem(index, CURRENT_PARAGRAPH_OFFSET)
+}

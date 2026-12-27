@@ -1,7 +1,7 @@
 package com.nedmah.textlector.common.platform.tts.sample
 
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.common.platform.tts.DesktopAudioPlayer
+import com.nedmah.textlector.common.platform.tts.engine.DesktopAudioPlayer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

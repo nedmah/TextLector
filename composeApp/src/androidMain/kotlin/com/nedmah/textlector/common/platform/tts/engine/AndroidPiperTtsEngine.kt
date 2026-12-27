@@ -1,4 +1,4 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 import android.media.AudioTrack
 import com.k2fsa.sherpa.onnx.OfflineTts
@@ -6,24 +6,21 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.PiperModelPaths
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import com.nedmah.textlector.domain.repository.PiperVoiceRepository
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class AndroidSherpaOnnxTtsEngine(
+class AndroidPiperTtsEngine(
     private val modelRepository: PiperVoiceRepository
-) : SherpaOnnxTtsEngine {
+) : NeuralTtsEngine {
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
@@ -36,34 +33,10 @@ class AndroidSherpaOnnxTtsEngine(
     private var loadingJob: Job? = null  // we need to read model and build a session before playing
     private val engineScope = CoroutineScope(SynthesisDispatcher + SupervisorJob())
 
-    private var paragraphs: List<Paragraph> = emptyList()
-
     override suspend fun loadVoice(request: VoiceRequest) {
         val model = request.piperVoice ?: return
         requestedVoiceId = model.id
         loadingJob = engineScope.launch { ttsMutex.withLock { ensureTts(model.id) } }
-    }
-
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
-        loadingJob?.join()
-        val id = requestedVoiceId ?: return
-        val text = paragraphs.getOrNull(index)?.text ?: return
-
-        withContext(Dispatchers.IO) {
-            val audio = ttsMutex.withLock {
-                ensureTts(id)?.generate(text = text, sid = 0, speed = speed)
-            } ?: return@withContext
-            if (coroutineContext.isActive) {
-                AndroidTrackPlayer.play(audio.samples, audio.sampleRate) { track ->
-                    audioTrack?.release()
-                    audioTrack = track
-                }
-            }
-        }
     }
 
     override suspend fun generate(text: String, speed: Float): ByteArray {

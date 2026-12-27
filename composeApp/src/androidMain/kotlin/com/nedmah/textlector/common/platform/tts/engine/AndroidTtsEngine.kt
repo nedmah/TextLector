@@ -1,10 +1,9 @@
-package com.nedmah.textlector.common.platform.tts
+package com.nedmah.textlector.common.platform.tts.engine
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.nedmah.textlector.common.platform.logging.CrashReporter
-import com.nedmah.textlector.domain.model.document.Paragraph
 import com.nedmah.textlector.domain.model.voice.VoiceRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +16,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class AndroidTtsEngine(
     private val context: Context
-) : TtsEngine {
+) : SystemTtsEngine {
 
     companion object {
         private const val UTTERANCE_ID = "lector_utterance"
@@ -27,7 +26,6 @@ class AndroidTtsEngine(
     private var tts: TextToSpeech? = null
     private var isReady : Boolean = false
     private val initResult = CompletableDeferred<Boolean>()
-    private var paragraphs: List<Paragraph> = emptyList()
 
     @Volatile
     private var language: String? = null
@@ -68,15 +66,9 @@ class AndroidTtsEngine(
     }
 
 
-    override fun setPlaylist(paragraphs: List<Paragraph>) {
-        this.paragraphs = paragraphs
-    }
-
-    override suspend fun speak(index: Int, speed: Float) {
+    override suspend fun speak(text: String, speed: Float) {
         val ready = withTimeoutOrNull(INIT_TIMEOUT) { initResult.await() } ?: false
         check(ready) { "System TTS is not available" }
-
-        val text = paragraphs.getOrNull(index)?.text ?: return
 
         suspendCancellableCoroutine { cont ->
             tts?.setSpeechRate(speed)

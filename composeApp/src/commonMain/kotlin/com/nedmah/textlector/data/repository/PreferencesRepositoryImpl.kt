@@ -2,8 +2,8 @@ package com.nedmah.textlector.data.repository
 
 import com.nedmah.textlector.domain.model.preferences.PreferenceDefaults
 import com.nedmah.textlector.domain.model.preferences.ThemeMode
-import com.nedmah.textlector.domain.model.voice.TtsEngineType
 import com.nedmah.textlector.domain.model.preferences.UserPreferences
+import com.nedmah.textlector.domain.model.voice.TtsEngineType
 import com.nedmah.textlector.domain.model.voice.VoiceChoice
 import com.nedmah.textlector.domain.model.voice.VoiceGender
 import com.nedmah.textlector.domain.repository.PreferencesRepository
