@@ -25,3 +25,6 @@
 # the settings collector alive: without it the collector is garbage collected and voice changes are ignored.
 -keep class com.nedmah.textlector.** { *; }
 -dontobfuscate
+
+# Play-review-ktx
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
