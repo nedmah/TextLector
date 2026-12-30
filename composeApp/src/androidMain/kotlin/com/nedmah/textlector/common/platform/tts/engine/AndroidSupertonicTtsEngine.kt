@@ -37,7 +37,7 @@ class AndroidSupertonicTtsEngine(
     private var speakerId =
         SupertonicModel.speakerId(SupertonicModel.defaultStyle(VoiceGender.MALE))
 
-    private var audioTrack: AudioTrack? = null
+    private val audioTrack = AudioTrackHolder()
 
     override suspend fun loadVoice(request: VoiceRequest) {
         lang = request.supertonicLanguage
@@ -63,21 +63,17 @@ class AndroidSupertonicTtsEngine(
 
     override suspend fun playAudio(audio: ByteArray) {
         withContext(AudioOutputDispatcher) {
-            AndroidTrackPlayer.play(audio) { track ->
-                audioTrack?.release()
-                audioTrack = track
-            }
+            AndroidTrackPlayer.play(audio, audioTrack::replace)
         }
     }
 
     override fun stop() {
-        AndroidTrackPlayer.stop(audioTrack)
+        audioTrack.pause()
     }
 
     override fun shutdown() {
         engineScope.coroutineContext[Job]?.cancel()
-        audioTrack?.release()
-        audioTrack = null
+        audioTrack.release()
         tts?.release()
         tts = null
         loadedPaths = null

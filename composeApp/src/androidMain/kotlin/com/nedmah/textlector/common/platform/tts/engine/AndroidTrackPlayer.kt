@@ -29,13 +29,6 @@ object AndroidTrackPlayer {
         if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
     }
 
-    fun stop(track: AudioTrack?) {
-        track?.apply {
-            pause()
-            flush()
-        }
-    }
-
     // writes by chunks: if stop() is called, the loop ends
     private fun writeSamples(track: AudioTrack, wav: ByteArray, chunkSize: Int) {
         var offset = WavHeaderSize

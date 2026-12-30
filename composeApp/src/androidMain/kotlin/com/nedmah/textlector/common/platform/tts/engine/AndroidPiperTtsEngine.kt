@@ -24,7 +24,7 @@ class AndroidPiperTtsEngine(
 
     private var tts: OfflineTts? = null
     private val ttsMutex = Mutex() // guards tts: native object must not be released while generating
-    private var audioTrack: AudioTrack? = null
+    private val audioTrack = AudioTrackHolder()
     private var currentVoiceId: String? = null
     private var loadedModelStamp = 0L // onnx lastModified: a re-downloaded voice must be rebuilt
     @Volatile
@@ -52,24 +52,17 @@ class AndroidPiperTtsEngine(
 
     override suspend fun playAudio(audio: ByteArray) {
         withContext(AudioOutputDispatcher) {
-            AndroidTrackPlayer.play(audio) { track ->
-                audioTrack?.release()
-                audioTrack = track
-            }
+            AndroidTrackPlayer.play(audio, audioTrack::replace)
         }
     }
 
     override fun stop() {
-        audioTrack?.apply {
-            pause()
-            flush()
-        }
+        audioTrack.pause()
     }
 
     override fun shutdown() {
         engineScope.coroutineContext[Job]?.cancel()
-        audioTrack?.release()
-        audioTrack = null
+        audioTrack.release()
         tts?.release()
         tts = null
         currentVoiceId = null
