@@ -77,6 +77,7 @@ fun PlayerControls(
                 PlayerProgressBar(
                     progress = progress,
                     onSeek = onSeek,
+                    enabled = isEnabled,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
@@ -188,6 +189,7 @@ fun PlayerControls(
 @Composable
 private fun PlayerProgressBar(
     progress: Float,
+    enabled: Boolean,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -196,6 +198,7 @@ private fun PlayerProgressBar(
         value = progress,
         onValueChange = onSeek,
         modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
         thumb = {
             Box(
                 modifier = Modifier

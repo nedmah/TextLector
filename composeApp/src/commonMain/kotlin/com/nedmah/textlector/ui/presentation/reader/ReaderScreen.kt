@@ -138,7 +138,6 @@ fun ReaderScreen(
                 onPrevious = { onPlayerIntent(PlayerIntent.PreviousParagraph) },
                 onSeek = { fraction ->
                     val index = (fraction * playbackState.paragraphCount).toInt()
-                        .coerceIn(0, playbackState.lastIndex)
                     onPlayerIntent(PlayerIntent.SeekToParagraph(index))
                 },
                 leading = {
